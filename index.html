@@ -334,13 +334,16 @@ html.qcam-on body{overflow:hidden}
 .gf-entry{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:12px 16px}
 .gf-entry .gf-ei{font-size:calc(26px*var(--fs))}.gf-entry b{display:block}
 .gmap{height:min(110vw,460px)}
-.gf-pin{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1b5e20;box-sizing:border-box}
-.gf-pin.ours{width:34px;height:34px;background:#2e9e5b;border:3px solid #fff;color:#fff;font:800 14px/28px sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.gf-ov{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+.gf-pin{position:relative;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #2e7d32;box-sizing:border-box;font:14px/22px sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.gf-pin.ours{width:34px;height:34px;background:#2e9e5b;border:3px solid #fff;color:#fff;font:800 14px/28px sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.6)}
+.gf-km{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#ffeb3b;font:800 12px/17px sans-serif;padding:0 6px;border-radius:9px;white-space:nowrap}
 .gf-pin.on{background:#e8590c}
+.gf-hotel{width:40px;height:40px;border-radius:50%;background:#1565c0;border:3px solid #fff;color:#fff;font:800 12px/34px sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.5);box-sizing:border-box}
 .gf-dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:14px}
 .gf-dot.ours{background:#2e9e5b;color:#fff;font-weight:800;border:2px solid #fff}
 .gf-row.ours b{color:var(--pri)}.gf-when{color:var(--pri);font-weight:700}
-.gf-key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;vertical-align:middle}
+.gf-key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #2e7d32;font-size:11px;vertical-align:middle}
 .gf-key.ours{background:#2e9e5b;color:#fff;font-weight:800}.gf-key.hotel{background:#1f3f6e;color:#fff;font-weight:800}
 .w-tap{cursor:pointer}
 .w-row{display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
@@ -979,7 +982,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-144';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-145';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2145,7 +2148,7 @@ function golfOurs() {   // 일정의 골프장: 장소별로 묶음 { name, lat,
   var out = [];
   (S.D.items || []).filter(function (i) { return i.type === 'golf' && hasLL(i); }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }).forEach(function (i) {
     var o = out.filter(function (x) { return haversine(x, i) < 0.3; })[0];
-    if (!o) { o = { name: nameOf(i) || i.title, lat: Number(i.lat), lng: Number(i.lng), days: [] }; out.push(o); }
+    if (!o) { o = { name: nameOf(i) || i.title, place: i.place || '', lat: Number(i.lat), lng: Number(i.lng), days: [] }; out.push(o); }
     o.days.push({ date: i.date, time: i.time });
   });
   return out;
@@ -2156,22 +2159,63 @@ function golfLoad(refresh) {
     .catch(function (er) { S.golfBusy = 0; S.golfErr = er.message; if (S.tab === 'golfmap') renderMain(); });
 }
 function golfAll() {   // 지도·목록에 쓸 골프장: [{ key, name, lat, lng, rating, n, uri, ours(일정 묶음 또는 null), km(숙소에서 직선) }]
-  var st = S.D.settings, hotel = { lat: Number(st.hotel_lat), lng: Number(st.hotel_lng) }, ours = golfOurs(), used = {};
-  var list = ((S.golf && S.golf.list) || []).map(function (g) {
-    var o = ours.filter(function (x) { return haversine(x, g) < 1.5; })[0];
+  var st = S.D.settings, hotel = { lat: Number(st.hotel_lat), lng: Number(st.hotel_lng) }, ours = golfOurs(), used = {}, src = (S.golf && S.golf.list) || [];
+  /* 우리 골프장 하나에 검색 결과 하나만 (2026-12-03 폰: 시암은 플랜테이션·올드 코스 등이 1.5km 안에 모여 있어 두 번 보였음)
+     1.5km 안 후보 중 이름 낱말이 가장 많이 겹치는 곳, 같으면 가까운 곳 */
+  var tok = function (t) { return String(t || '').toLowerCase().split(/[\s·&(),.\-]+/).filter(function (w) { return w.length >= 2 && !/^(골프|클럽|컨트리|리조트|golf|club|country|resort|and|the)$/.test(w); }); };
+  var pick = {};   // 검색 결과 id → 우리 골프장
+  ours.forEach(function (o) {
+    var ow = tok(o.name + ' ' + o.place), best = null, bs = -1, bd = 9;
+    src.forEach(function (g) {
+      var d = haversine(o, g); if (d >= 1.5 || pick[g.id]) return;
+      var sc = tok(g.name).filter(function (w) { return ow.some(function (x) { return x.indexOf(w) >= 0 || w.indexOf(x) >= 0; }); }).length;
+      if (sc > bs || (sc === bs && d < bd)) { best = g; bs = sc; bd = d; }
+    });
+    if (best) pick[best.id] = o;
+  });
+  var list = src.map(function (g) {
+    var o = pick[g.id] || null;
     if (o) used[ours.indexOf(o)] = 1;
     return { key: g.id, name: g.name, lat: g.lat, lng: g.lng, rating: g.rating, n: g.n, uri: g.uri || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(g.name) + '&query_place_id=' + encodeURIComponent(g.id)), ours: o || null };
   });
   ours.forEach(function (o, i) { if (!used[i]) list.push({ key: 'our' + i, name: o.name, lat: o.lat, lng: o.lng, uri: 'https://www.google.com/maps/search/?api=1&query=' + o.lat + ',' + o.lng, ours: o }); });
-  list.forEach(function (g) { g.km = hasLL(hotel) ? haversine(hotel, g) : null; if (g.ours) g.oname = g.ours.name; });
+  list.forEach(function (g) { g.km = hasLL(hotel) ? haversine(hotel, g) : null; g.road = hasLL(hotel) ? S.groutes[gKey(hotel, g)] || null : null; if (g.road && !g.road.km) g.road = null; if (g.ours) g.oname = g.ours.name; });
   return list;
+}
+/* 🚗 숙소 → 골프장 차 길 (2026-12-03 사용자: 거리는 직선 말고 차로 가는 거리, 차 길도 가늘게) — OSRM(일정 화면 차 거리와 같은 곳), 한 번 받으면 폰에 기억.
+   S.groutes[숙소>골프장] = { km, min, line:[[lat,lng]…](우리 골프장만) } · 모자란 것만 차례로 받고 다 받으면 한 번 다시 그림 */
+S.groutes = LS.get('trip_groutes', {});
+function gKey(a, b) { return ll(a) + '>' + ll(b); }
+function golfRoutesLoad(list, hotel) {
+  if (S.gRouteBusy || !hasLL(hotel)) return;
+  var need = list.filter(function (g) { var r = S.groutes[gKey(hotel, g)]; return !r || (g.ours && !r.line && !r.fail); });
+  if (!need.length) return;
+  S.gRouteBusy = 1;
+  var one = function (i) {
+    if (i >= need.length) { S.gRouteBusy = 0; LS.set('trip_groutes', S.groutes); if (S.tab === 'golfmap') renderMain(); return; }
+    var g = need[i], k = gKey(hotel, g);
+    fetch('https://router.project-osrm.org/route/v1/driving/' + hotel.lng + ',' + hotel.lat + ';' + g.lng + ',' + g.lat + '?overview=' + (g.ours ? 'simplified&geometries=geojson' : 'false'))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var rt = j.routes && j.routes[0]; if (!rt) throw 0;
+        S.groutes[k] = { km: Math.round(rt.distance / 100) / 10, min: Math.max(1, Math.round(rt.duration / 60)), line: g.ours && rt.geometry ? rt.geometry.coordinates.map(function (c) { return [Math.round(c[1] * 1e5) / 1e5, Math.round(c[0] * 1e5) / 1e5]; }) : null };
+      })
+      .catch(function () { if (!S.groutes[k]) S.groutes[k] = { fail: 1 }; else S.groutes[k].fail = 1; })
+      .then(function () { setTimeout(function () { one(i + 1); }, 250); });   // 공개 서버라 천천히
+  };
+  one(0);
+}
+function gfDist(g) {   // '18.4km · 25분' (차 길) · 아직 없으면 ''
+  var r = g.road; if (!r || !r.km) return '';
+  return (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + 'km';
 }
 function viewGolfMap() {
   if (!S.golf || (S.golf.at && Date.now() - S.golf.at > 864e5 * 7)) golfLoad();
   var all = golfAll(), ours = all.filter(function (g) { return g.ours; }).sort(function (a, b) { return a.ours.days[0].date.localeCompare(b.ours.days[0].date); }),
-      rest = all.filter(function (g) { return !g.ours && (g.km === null || g.km < 60); }).sort(function (a, b) { return (a.km || 0) - (b.km || 0); });
+      rest = all.filter(function (g) { return !g.ours && (g.km === null || g.km < 60); }).sort(function (a, b) { return ((a.road && a.road.km) || (a.km || 0) * 1.3) - ((b.road && b.road.km) || (b.km || 0) * 1.3); });
+  golfRoutesLoad(ours.concat(rest), { lat: Number(S.D.settings.hotel_lat), lng: Number(S.D.settings.hotel_lng) });
   setTimeout(drawGolfMap, 0);
-  var kmTxt = function (g) { return g.km === null ? '' : '숙소에서 약 ' + (g.km < 10 ? g.km.toFixed(1) : Math.round(g.km)) + 'km'; };
+  var kmTxt = function (g) { return g.road ? '🚗 숙소에서 ' + gfDist(g) + ' · 약 ' + durText(g.road.min) : (g.km === null ? '' : (S.gRouteBusy ? '차 거리 계산 중…' : '')); };
   var row = function (g) {
     var o = g.ours;
     return '<div class="w-row gf-row' + (o ? ' ours' : '') + (S.gSel === g.key ? ' on' : '') + '" data-grow="' + esc(g.key) + '">' +
@@ -2181,52 +2225,76 @@ function viewGolfMap() {
         '<div class="small muted">' + [kmTxt(g), g.rating ? '★ ' + g.rating + (g.n ? ' (' + Number(g.n).toLocaleString() + ')' : '') : ''].filter(Boolean).join(' · ') + '</div></div>' +
       '<div class="row wrap-row mt6"><a class="btn sm" target="_blank" href="' + esc(g.uri) + '">🗺️ 장소 정보</a></div></div></div>';
   };
-  return '<div class="card"><div class="small muted"><span class="gf-key ours">12</span> 우리가 가는 골프장(날짜) · <span class="gf-key">⛳</span> 다른 골프장 · <span class="gf-key hotel">숙</span> 숙소</div>' +
+  return '<div class="card"><div class="small muted"><span class="gf-key ours">12</span> 우리가 가는 골프장(날짜) · <span class="gf-key">⛳</span> 다른 골프장 · <span class="gf-key hotel">숙</span> 숙소 · <b style="color:#f9a825">km</b> 숙소에서 차로 가는 거리</div>' +
       '<div class="map-wrap mt8"><div id="gmap" class="wmap gmap"></div><div class="map-cover"><span>👆 지도를 움직이려면 한 번 누르세요</span></div></div>' +
       (S.golfBusy && !all.length ? '<p class="small muted mt6">골프장을 찾는 중…</p>' : '') +
       (S.golf && S.golf.nokey ? '<p class="small muted mt6">구글 장소 검색 키가 없어 우리 골프장만 보여요.</p>' : '') +
       (S.golfErr ? '<p class="small mt6" style="color:var(--bad)">' + esc(S.golfErr) + '</p>' : '') + '</div>' +
     (ours.length ? '<div class="card"><b>⛳ 우리가 가는 골프장 ' + ours.length + '곳</b><div class="small muted">이름을 누르면 지도에서 보여요.</div>' + ours.map(row).join('') + '</div>' : '') +
-    (rest.length ? '<div class="card"><b>그 밖의 골프장 ' + rest.length + '곳</b><div class="small muted">숙소에서 가까운 순 (직선거리)</div>' + rest.map(row).join('') + '</div>' : '') +
+    (rest.length ? '<div class="card"><b>그 밖의 골프장 ' + rest.length + '곳</b><div class="small muted">숙소에서 가까운 순 (차로 가는 거리)</div>' + rest.map(row).join('') + '</div>' : '') +
     (S.me.isAdmin && S.golf && !S.golf.nokey ? '<div class="small muted" style="text-align:center;margin:6px 0 14px">구글에서 받은 목록 · ' + (S.golf.at ? (new Date(S.golf.at).getMonth() + 1) + '/' + new Date(S.golf.at).getDate() + ' 받음' : '') + ' <button class="linkbtn small" data-golf-refresh>다시 받기</button></div>' : '');
 }
 var gPins = {};
+/* 핀 모양 (구글·Leaflet 같이): 우리 골프장 = 초록 원 + 날짜 + 아래 '14km'(숙소에서 직선거리), 다른 골프장 = 흰 원 ⛳, 숙소 = 파란 원 '숙소'
+   (2026-12-03 사용자: 노란 점선 대신 거리 숫자(차로 가는 거리) · 다른 골프장이 위성 지도 표시들 사이에서 잘 안 보임 → 흰 원을 키우고 구글 가게 표시는 숨김) */
+function gfPinHtml(x, on) {
+  var o = x.ours;
+  if (!o) return '<div class="gf-pin' + (on ? ' on' : '') + '">⛳</div>';
+  return '<div class="gf-pin ours' + (on ? ' on' : '') + '">' + md(o.days[0].date).replace(/^\d+\//, '') + (x.road ? '<span class="gf-km">' + gfDist(x) + '</span>' : '') + '</div>';
+}
 function drawGolfMap() {
   var box = el('#gmap'); if (!box) return;
   var all = golfAll().filter(function (g) { return g.ours || g.km === null || g.km < 60; }), st = S.D.settings, hotel = { lat: Number(st.hotel_lat), lng: Number(st.hotel_lng) };
   var near = all.filter(function (g) { return g.km === null || g.km < (g.ours ? 40 : 25); });   // 처음 보이는 범위: 숙소 둘레(우리 골프장 40km·다른 곳 25km) — 멀리 있는 방파콩(약 70km)은 목록에서 누르면 보임
+  var title = function (x) { return '<b style="color:#000">' + esc(x.oname || x.name) + '</b>' + (x.ours ? '<div style="color:#2e7d32;font-weight:700">' + x.ours.days.map(function (d) { return md(d.date) + ' ' + (d.time || ''); }).join(' · ') + '</div>' : '') + (x.road ? '<div style="color:#555">🚗 숙소에서 ' + gfDist(x) + ' · 약 ' + durText(x.road.min) + '</div>' : ''); };
   var fail = function (e) { box.innerHTML = '<div class="small muted" style="padding:16px">' + esc(e.message) + '</div>'; };
   var leaf = function () { loadLeaflet().then(function (L) {
     box.innerHTML = '';
     var m = L.map(box, { zoomControl: true, attributionControl: false }), b = [];
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 }).addTo(m);   // 위성 (미리보기 등 구글 키가 없을 때)
-    var ic = function (g, on) { var o = g.ours; return L.divIcon({ className: '', html: '<div class="gf-pin' + (o ? ' ours' : '') + (on ? ' on' : '') + '">' + (o ? md(o.days[0].date).replace(/^\d+\//, '') : '') + '</div>', iconSize: o ? [34, 34] : [14, 14], iconAnchor: o ? [17, 17] : [7, 7] }); };
+    var ic = function (x, on) { var sz = x.ours ? 34 : 26; return L.divIcon({ className: '', html: gfPinHtml(x, on), iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2] }); };
     gPins = {};
-    all.forEach(function (g) {
-      var ll = [Number(g.lat), Number(g.lng)]; if (near.indexOf(g) >= 0) b.push(ll);
-      var mk = L.marker(ll, { icon: ic(g), zIndexOffset: g.ours ? 500 : 0 }).addTo(m).bindPopup('<b>' + esc(g.oname || g.name) + '</b>');
-      gPins[g.key] = function (on) { mk.setIcon(ic(g, on)); mk.setZIndexOffset(on ? 1000 : (g.ours ? 500 : 0)); if (on) { m.setView(ll, 14); mk.openPopup(); } };
+    all.forEach(function (x) {
+      var ll = [Number(x.lat), Number(x.lng)]; if (near.indexOf(x) >= 0) b.push(ll);
+      var mk = L.marker(ll, { icon: ic(x), zIndexOffset: x.ours ? 500 : 0 }).addTo(m).bindPopup(title(x));
+      var pl = x.road && x.road.line ? L.polyline(x.road.line, { color: '#ffeb3b', weight: 2, opacity: .75 }).addTo(m) : null;   // 차 길 가늘게
+      gPins[x.key] = function (on) { mk.setIcon(ic(x, on)); mk.setZIndexOffset(on ? 1000 : (x.ours ? 500 : 0)); if (pl) pl.setStyle(on ? { color: '#ff9800', weight: 5, opacity: 1 } : { color: '#ffeb3b', weight: 2, opacity: .75 }); if (on) { if (pl) m.fitBounds(pl.getBounds(), { padding: [30, 30] }); else m.setView(ll, 14); mk.openPopup(); } };
     });
-    if (hasLL(hotel)) { b.push([hotel.lat, hotel.lng]); L.marker([hotel.lat, hotel.lng], { icon: L.divIcon({ className: '', html: '<div class="w-pin hotel">숙</div>', iconSize: [30, 30], iconAnchor: [15, 15] }), zIndexOffset: 800 }).addTo(m).bindPopup('숙소'); }
-    if (b.length > 1) m.fitBounds(b, { padding: [26, 26] }); else if (b.length) m.setView(b[0], 12);
+    if (hasLL(hotel)) { b.push([hotel.lat, hotel.lng]); L.marker([hotel.lat, hotel.lng], { icon: L.divIcon({ className: '', html: '<div class="gf-hotel">숙소</div>', iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 900 }).addTo(m).bindPopup('숙소'); }
+    if (b.length > 1) m.fitBounds(b, { padding: [30, 30] }); else if (b.length) m.setView(b[0], 12);
     if (S.gSel && gPins[S.gSel]) gPins[S.gSel](true);
   }).catch(fail); };
   if (!S.D.mapsKey) return leaf();
-  loadGmaps(S.D.mapsKey).then(function (g) {   // 실제 앱: 구글 위성 지도(이름 글자 포함)
+  loadGmaps(S.D.mapsKey).then(function (g) {   // 실제 앱: 구글 위성 지도(길·지명 글씨는 두고 가게·버스 표시는 숨김)
     box.innerHTML = '';
-    var m = new g.maps.Map(box, { center: hotel, zoom: 11, mapTypeId: 'hybrid', disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false }), bd = new g.maps.LatLngBounds(), iw = new g.maps.InfoWindow();
-    var sym = function (o, on) { return { path: g.maps.SymbolPath.CIRCLE, scale: o ? (on ? 20 : 16) : (on ? 10 : 6), fillColor: o ? (on ? '#e8590c' : '#2e9e5b') : (on ? '#e8590c' : '#ffffff'), fillOpacity: 1, strokeColor: o ? '#fff' : '#1b5e20', strokeWeight: o ? 3 : 2 }; };
+    var m = new g.maps.Map(box, { center: hotel, zoom: 11, mapTypeId: 'hybrid', disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false,
+      styles: [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }, { featureType: 'transit', stylers: [{ visibility: 'off' }] }] }), bd = new g.maps.LatLngBounds(), iw = new g.maps.InfoWindow({ pixelOffset: new g.maps.Size(0, -16) });
+    /* 글자·모양을 마음대로 쓰는 핀 (구글 기본 핀은 아래에 거리 글씨를 못 붙임) */
+    var pinOv = function (pos, html, z, onTap) {
+      var ov = new g.maps.OverlayView(), div = null;
+      ov.onAdd = function () { div = document.createElement('div'); div.className = 'gf-ov'; div.style.zIndex = z; div.innerHTML = html;
+        div.addEventListener('click', function (ev) { ev.stopPropagation(); if (onTap) onTap(); }); this.getPanes().overlayMouseTarget.appendChild(div); };
+      ov.draw = function () { if (!div) return; var p = this.getProjection().fromLatLngToDivPixel(new g.maps.LatLng(pos.lat, pos.lng)); div.style.left = p.x + 'px'; div.style.top = p.y + 'px'; };
+      ov.onRemove = function () { if (div) div.remove(); div = null; };
+      ov.put = function (h, zz) { html = h; z = zz; if (div) { div.innerHTML = h; div.style.zIndex = zz; } };
+      ov.setMap(m); return ov;
+    };
     gPins = {};
     all.forEach(function (x) {
-      var ll = { lat: Number(x.lat), lng: Number(x.lng) }, o = x.ours, lb = o ? md(o.days[0].date).replace(/^\d+\//, '') : '';
+      var ll = { lat: Number(x.lat), lng: Number(x.lng) }, o = x.ours;
       if (near.indexOf(x) >= 0) bd.extend(ll);
-      var mk = new g.maps.Marker({ position: ll, map: m, icon: sym(o), label: o ? { text: lb, color: '#fff', fontWeight: '800', fontSize: '14px' } : null, zIndex: o ? 500 : 1, title: x.oname || x.name });
-      var info = function () { iw.setContent('<b style="color:#000">' + esc(x.oname || x.name) + '</b>' + (o ? '<div style="color:#2e7d32;font-weight:700">' + o.days.map(function (d) { return md(d.date) + ' ' + (d.time || ''); }).join(' · ') + '</div>' : '')); iw.open(m, mk); };
-      mk.addListener('click', info);
-      gPins[x.key] = function (on) { mk.setIcon(sym(o, on)); mk.setZIndex(on ? 1000 : (o ? 500 : 1)); if (on) { m.setCenter(ll); m.setZoom(14); info(); } };
+      var info = function () { iw.setContent(title(x)); iw.setPosition(ll); iw.open(m); };
+      var ov = pinOv(ll, gfPinHtml(x), o ? 500 : 10, info);
+      var pl = x.road && x.road.line ? new g.maps.Polyline({ map: m, path: x.road.line.map(function (c) { return { lat: c[0], lng: c[1] }; }), strokeColor: '#ffeb3b', strokeOpacity: .75, strokeWeight: 2, zIndex: 3, clickable: false }) : null;   // 차 길 가늘게
+      gPins[x.key] = function (on) {
+        ov.put(gfPinHtml(x, on), on ? 1000 : (o ? 500 : 10));
+        if (pl) pl.setOptions(on ? { strokeColor: '#ff9800', strokeOpacity: 1, strokeWeight: 5, zIndex: 4 } : { strokeColor: '#ffeb3b', strokeOpacity: .75, strokeWeight: 2, zIndex: 3 });
+        if (on) { if (pl) { var rb = new g.maps.LatLngBounds(); pl.getPath().forEach(function (q) { rb.extend(q); }); m.fitBounds(rb, 30); } else { m.setCenter(ll); m.setZoom(14); } info(); }
+      };
     });
-    if (hasLL(hotel)) { bd.extend(hotel); var hm = new g.maps.Marker({ position: hotel, map: m, zIndex: 800, label: { text: '숙', color: '#fff', fontWeight: '800', fontSize: '13px' }, icon: { path: g.maps.SymbolPath.CIRCLE, scale: 14, fillColor: '#1f3f6e', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } }); hm.addListener('click', function () { iw.setContent('<b style="color:#000">숙소</b>'); iw.open(m, hm); }); }
-    m.fitBounds(bd, 26);
+    if (hasLL(hotel)) { bd.extend(hotel); pinOv(hotel, '<div class="gf-hotel">숙소</div>', 900, function () { iw.setContent('<b style="color:#000">숙소</b>'); iw.setPosition(hotel); iw.open(m); }); }
+    m.fitBounds(bd, 30);
+    g.maps.event.addListenerOnce(m, 'idle', function () { if (hasLL(hotel) && m.getBounds() && !m.getBounds().contains(hotel)) m.fitBounds(bd, 30); });   // 지도 크기가 늦게 잡혀 숙소가 빠지면 다시 맞춤
     if (S.gSel && gPins[S.gSel]) gPins[S.gSel](true);
   }).catch(leaf);
 }
