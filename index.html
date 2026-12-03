@@ -967,7 +967,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-141';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-142';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1493,7 +1493,7 @@ function qcamOpen() {
   function onVis() { if (document.hidden) close(); }   // 다른 앱으로 가면 카메라를 끔 (배터리·개인정보)
   document.addEventListener('visibilitychange', onVis);
   el('#qc-x', box).onclick = close;
-  el('#qc-last', box).onclick = function () { close(); go(d); };   // 왼쪽 칸 = 이날 사진 보기 (2026-12-03 사용자: 눌러도 아무 일 없음)
+  el('#qc-last', box).onclick = function () { close(); go(d); setTimeout(function () { var c = document.querySelector('.card[data-pdate="' + d + '"]:not([data-pround])'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 350); };   // 그날 사진 칸이 바로 보이게 (2026-12-03 사용자)   // 왼쪽 칸 = 이날 사진 보기 (2026-12-03 사용자: 눌러도 아무 일 없음)
   el('#qc-sys', box).onclick = function () { close(); var i = el('#cam-in'); if (i) i.click(); };   // 폰 카메라 앱 (예전 방식)
   navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4032 }, height: { ideal: 3024 } } }).then(function (s) {
     if (!el('#qcam')) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -2692,12 +2692,21 @@ function itemHtml(it, letter, stay) {
 /* ═════════ ⏱ 머무는 시간 · 🚩 출발 시각 · 🚦 막힘 반영 차 시간 (오사카 앱 OS-22·25·54에서 옮김, 2026-12-03) ═════════
    끝 시각(end_time)을 적었으면 그대로(진하게), 아니면 바로 다음 일정 시작 − 차 시간으로 짐작(약 …) */
 /* 차 시간: 위 🚗 줄(segHtml)과 같은 출발점(i 또는 그 앞에서 위치가 있는 마지막 일정) → j */
+/* 🚶 가까운 곳은 걸어서 (2026-12-03 사용자: 걸어갈 수 있는 거리도 차 시간으로만 보임) — 길 거리 1.5km 이하면 걸어서(시속 4.5km), 3km까지는 차 시간 옆에 걸어서 시간도 */
+var WALK_KM = 1.5;
+function walkMin(r) { return r && r.km <= WALK_KM ? Math.max(1, Math.round(r.km / 4.5 * 60)) : 0; }
 function moveMin(its, i, j) {
   var a = null, b = its[j];
   for (var k = i; k >= 0; k--) if (hasLL(its[k])) { a = its[k]; break; }
   if (!a || !hasLL(b) || haversine(a, b) > 300) return 0;
   var r = S.routes[ll(a) + '>' + ll(b)]; if (!r) return 0;
+  var w = walkMin(r); if (w) return w;
   var t = trafficOf(a, b, r); return t && t.min - r.min >= 5 ? t.min : r.min;   // 🚗 줄과 같게 5분 넘게 늘 때만
+}
+function moveWalk(its, i, j) {
+  var a = null, b = its[j];
+  for (var k = i; k >= 0; k--) if (hasLL(its[k])) { a = its[k]; break; }
+  return !!(a && hasLL(b) && walkMin(S.routes[ll(a) + '>' + ll(b)]));
 }
 /* 🚦 막힘 반영 차 시간 (구글 Routes API, 서버 trafficTime)
    물어보는 출발 시각 = 도착할 일정 시각 − 막힘 없는 시간 (10분 단위로 당김). 지난 날짜는 다음 주 같은 요일·시각으로 물어봄
@@ -2756,7 +2765,7 @@ function stayOf(its, i) {
   if (!nx || (it.type === 'move' && nx.type === 'flight')) return null;   // 공항 이동 → 비행기: 비행기 카드가 따로 알려 줌
   var md0 = moveDep(its, i);
   if (it.type === 'move') {
-    if (md0) return { txt: '차로 약 ' + durText(md0.mv) + ' · ' + fromMin(md0.arr) + ' 도착', dep: fromMin(md0.dep), to: to, was: md0.dep > s ? it.time : '' };
+    if (md0) return { txt: (moveWalk(its, i, i + 1) ? '걸어서 약 ' : '차로 약 ') + durText(md0.mv) + ' · ' + fromMin(md0.arr) + ' 도착', dep: fromMin(md0.dep), to: to, was: md0.dep > s ? it.time : '' };
     var g = toMin(nx.time) - s; return g >= 10 && g <= 720 ? { txt: '약 ' + durText(Math.round(g / 5) * 5) + ' 걸림', dep: nx.type === 'move' ? '' : it.time, to: to } : null;   // 공항 미팅 → 이동: 🚩는 이동 카드에만
   }
   var nd = moveDep(its, i + 1);   // 다음이 이동 일정이면 그 출발까지 머묾
@@ -2794,9 +2803,15 @@ function segHtml(its, i) {
   var key = ll(a) + '>' + ll(b), r = S.routes[key];
   var prev = its[i - 1];
   var txt, late = false, slack = null;
-  if (r) {
+  var wk = walkMin(r);
+  if (wk) {   // 🚶 가까우면 걸어서 (차 시간은 작게)
+    txt = '🚶 ' + r.km.toFixed(1) + 'km · 걸어서 약 ' + durText(wk) + ' <span class="muted">(차 약 ' + durText(r.min) + ')</span>';
+    r = { km: r.km, min: wk };
+    if (prev.time && b.time) { slack = toMin(b.time) - toMin(prev.time); if (prev === a && slack < r.min) late = true; }
+  } else if (r) {
     txt = '🚗 ' + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + 'km · 약 ' + durText(r.min);
     var tf = trafficOf(a, b, r);
+    if (r.km <= 3) txt += ' <span class="muted">(걸어서 약 ' + durText(Math.round(r.km / 4.5 * 60)) + ')</span>';
     if (tf && tf.min - r.min >= 5) { txt += ' → <b class="tf">🚦 막히면 약 ' + durText(tf.min) + '</b>'; r = { km: r.km, min: tf.min }; }   // 5분 넘게 늘 때만
     if (prev.time && b.time) {
       slack = toMin(b.time) - toMin(prev.time);
@@ -2807,7 +2822,7 @@ function segHtml(its, i) {
     fetchRoute(a, b);
   }
   return '<li class="seg' + (late ? ' late' : '') + '"><span>' + txt + '</span>' +
-    '<a class="live" target="_blank" href="' + esc(gmapDir(a, b)) + '">🚦 실시간 확인하기</a>' +
+    (wk ? '<a class="live" target="_blank" href="' + esc(gmapDir(a, b).replace('travelmode=driving', 'travelmode=walking')) + '">🚶 걸어가는 길 보기</a>' : '<a class="live" target="_blank" href="' + esc(gmapDir(a, b)) + '">🚦 실시간 확인하기</a>') +
     (late ? '<span>⚠️ 이동 ' + durText(r.min) + ' 필요, 여유 ' + durText(Math.max(0, slack)) + '</span>' +
       (S.me.isAdmin && !b.fixed ? ' <button class="btn sm" data-shift="' + esc(b.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏩ 뒤 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 미루기</button>' : '') +
       (S.me.isAdmin && !prev.fixed && prev.time ? ' <button class="btn sm" data-pull="' + esc(prev.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏪ 앞 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 당기기</button>' : '') : '') +
@@ -5913,14 +5928,15 @@ function openGallery() {
       var sb = el('[data-pall-save]', sh); if (sb) sb.textContent = '📥 선택한 ' + Object.keys(pallSel).length + '장 저장';
     }
     els('[data-pall]', sh).forEach(function (b) {
-      if (pallSel) {
+      {   /* 2026-12-03 사용자(폰): 밀어도 안 골라짐 → [👆 선택 저장]을 안 눌러도 옆으로 밀면 바로 고르기 시작 */
         b.style.touchAction = 'pan-y';
-        b.addEventListener('pointerdown', function (e) { pDrag = { x: e.clientX, y: e.clientY, id: b.dataset.pall, on: !pallSel[b.dataset.pall], go: false, pid: e.pointerId }; });
+        b.addEventListener('pointerdown', function (e) { pDrag = { x: e.clientX, y: e.clientY, id: b.dataset.pall, on: !(pallSel && pallSel[b.dataset.pall]), go: false, pid: e.pointerId }; });
         b.addEventListener('pointermove', function (e) {
           if (!pDrag || pDrag.pid !== e.pointerId) return;
           if (!pDrag.go) {
             var dx = Math.abs(e.clientX - pDrag.x), dy = Math.abs(e.clientY - pDrag.y);
-            if (dx < 12 || dx < dy) return;
+            if (dx < 12 || dx < dy) { if (dy > 12) pDrag = null; return; }   // 위아래로 먼저 밀면 화면 넘기기
+            if (!pallSel) { pallSel = {}; pDrag.on = true; }
             pDrag.go = true; pDrag.base = Object.assign({}, pallSel); try { b.setPointerCapture(e.pointerId); } catch (er) {}
             if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {}
           }
@@ -5940,7 +5956,7 @@ function openGallery() {
         openPhoto('*', id);
       };
     });
-    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('사진을 누르거나, 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
+    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('사진을 누르거나, 사진 위에서 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
     var cc = el('[data-pall-cancel]', sh); if (cc) cc.onclick = function () { pallSel = null; draw(); };
     var sa = el('[data-pall-saveall]', sh); if (sa) sa.onclick = function () { savePhotosAll(photosAllShown()); };
     var ca = el('[data-pall-all]', sh); if (ca) ca.onclick = function () { var ps2 = photosAllShown(); if (Object.keys(pallSel).length === ps2.length) pallSel = {}; else { pallSel = {}; ps2.forEach(function (p) { pallSel[p.id] = 1; }); } draw(); };   // 한 번에 모두 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자)
