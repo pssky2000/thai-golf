@@ -963,7 +963,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-137';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-138';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3104,10 +3104,14 @@ function placeCenter(it) {
 }
 /* 장소 아이콘 이름을 폰에서 구글에 바로 물음 (구글 지도 키에 Places API(New)가 켜져 있어야 함). 못 쓰면 한 번 실패한 뒤로는 서버로만 */
 var placeTap = { memo: {}, n: 0, slow: false };
+function placeLib(g) {   // 한 번만 받음
+  if (!placeTap.lib && g.maps.importLibrary) placeTap.lib = g.maps.importLibrary('places').catch(function (er) { placeTap.lib = null; throw er; });
+  return placeTap.lib || Promise.reject();
+}
 function placeFast(g, id) {
   if (placeTap.slow || !g.maps.importLibrary) return Promise.reject();
-  var t = new Promise(function (res, rej) { setTimeout(rej, 2500); });
-  return Promise.race([t, g.maps.importLibrary('places').then(function (lib) {
+  var t = new Promise(function (res, rej) { setTimeout(rej, 4000); });   // 첫 번째는 도구를 받느라 조금 걸릴 수 있어 넉넉히
+  return Promise.race([t, placeLib(g).then(function (lib) {
     var pl = new lib.Place({ id: id, requestedLanguage: 'ko' });
     return pl.fetchFields({ fields: ['displayName', 'formattedAddress', 'location', 'googleMapsURI'] }).then(function () {
       if (!pl.location) throw 0;
@@ -3145,6 +3149,7 @@ function placePicker(box, it, opt) {
     var mb = el('#pl-map', box); if (!mb || !mb.isConnected) return;
     mb.innerHTML = '';
     var gm = new g.maps.Map(mb, { center: { lat: Number(c.lat), lng: Number(c.lng) }, zoom: 17, mapTypeId: 'hybrid', disableDefaultUI: true, zoomControl: true, clickableIcons: true, gestureHandling: 'greedy' });
+    placeLib(g);   // 장소 이름 묻는 도구를 지도가 열릴 때 미리 받아 둠 (2026-12-03 사용자: 처음 누를 때만 늦음)
     var pk = null, ms = [];
     gm.addListener('click', function (e) {
       if (e.placeId) {   // 지도 위 장소 아이콘
