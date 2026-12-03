@@ -982,7 +982,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-145';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.04-146';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1957,8 +1957,8 @@ function render() {
   var SECS = [
     { k: 'all', i: '🏠', t: '요약' },
     { k: 'day', i: '📅', t: '일정' },
-    { k: 'score', i: '⛳', t: '스코어' },
-    { k: 'golfmap', i: '🗺️', t: '골프장' },   // ⛳ 골프장 지도 (2026-12-03 사용자: 아래 메뉴에)
+    { k: 'score', i: SCORE_SVG, t: '스코어' },   // 종이와 펜 — 펜이 크게 (2026-12-04 사용자: ⛳는 골프장에, 스코어는 종이에 펜, 펜이 더 부각되게 → 이모지 대신 그림)
+    { k: 'golfmap', i: '⛳', t: '골프장' },   // ⛳ 골프장 지도 (2026-12-03 사용자: 아래 메뉴에)
     canMoney() ? { k: 'money', i: '💰', t: '경비' } : null,
     myPlacesSee() ? { k: 'whisky', i: (myPlacesTitle().match(/^\S+(?=\s)/) || ['🗺️'])[0], t: myPlacesTitle().replace(/^\S+\s+/, '').slice(0, 4) } : null,   // 🗺️ 내 장소 (기본 꺼짐)
     { k: 'info', i: 'ℹ️', t: '정보' }
@@ -2041,6 +2041,11 @@ function go(tab) {
 /* ═════════ 🗺️ 내 장소 지도 (오사카 앱 '🥃 위스키 지도'에서 옮김 2026-12-03) ═════════
  * 다른 여행 앱에도 쓰려고 넣어 둠 — 설정 myplaces_on = TRUE일 때만 메뉴가 생김(기본 꺼짐), 이름은 설정 myplaces_title.
  * 시트 '내장소'(서버가 관리자·허락한 회원에게만 보냄). 빈 목록으로 시작, 지역 칸은 장소들의 area 값에서 만듦 */
+/* 📝 스코어 메뉴 그림: 종이 + 크게 비스듬한 연필 (2026-12-04 사용자) — 이모지처럼 글씨 크기(1em)에 맞춤 */
+var SCORE_SVG = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" style="display:block"><rect x="2" y="2" width="14" height="19" rx="2" fill="#fafafa" stroke="#b0bec5"/>' +
+  '<path d="M5 7h8M5 10.5h8M5 14h4.5" stroke="#90a4ae" stroke-width="1.5" stroke-linecap="round"/>' +
+  '<g transform="rotate(40 16 12)"><rect x="13.3" y="1.5" width="5.4" height="3.2" rx="1" fill="#f48fb1"/><rect x="13.3" y="4.4" width="5.4" height="1.6" fill="#b0bec5"/>' +
+  '<rect x="13.3" y="6" width="5.4" height="11" fill="#ffb300" stroke="#e65100" stroke-width=".8"/><path d="M13.3 17h5.4L16 22.5z" fill="#ffe0b2" stroke="#e65100" stroke-width=".8" stroke-linejoin="round"/><path d="M15 20.4h2l-1 2.1z" fill="#37474f"/></g></svg>';
 function myPlaces() { return (S.D.myPlaces || []).filter(function (p) { return p.name; }); }
 function viewWhisky() {
   var ps = myPlaces(), need = false, ttl = myPlacesTitle();
