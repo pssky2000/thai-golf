@@ -36,7 +36,7 @@
   --day-bg:#ffffff; --day-line:#c9dccf;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){
-    --bg:#0f1511; --card:#18211b; --ink:#e8efe9; --sub:#9aa9a0; --line:#2a362e;
+    --bg:#0f1511; --card:#222f26; --ink:#e8efe9; --sub:#9aa9a0; --line:#3b4c40;   /* 칸이 바탕과 잘 구분되게 (2026-12-03 사용자: 폰에서 구분이 잘 안 감, 예전 card #18211b·line #2a362e) */
     --pri:#48b47c; --pri-ink:#08130c; --pri-soft:#1d3326;
     --warn:#ffb74d; --warn-ink:#2a1700; --warn-soft:#3a2a10; --bad:#ef5350; --bad-soft:#3b1a19; --good:#66bb6a;
     --shadow:none;
@@ -44,7 +44,7 @@
     --day-bg:#212e25; --day-line:#3a5143;
   }}
 :root[data-theme=dark]{
-    --bg:#0f1511; --card:#18211b; --ink:#e8efe9; --sub:#9aa9a0; --line:#2a362e;
+    --bg:#0f1511; --card:#222f26; --ink:#e8efe9; --sub:#9aa9a0; --line:#3b4c40;   /* 칸이 바탕과 잘 구분되게 (2026-12-03 사용자: 폰에서 구분이 잘 안 감, 예전 card #18211b·line #2a362e) */
     --pri:#48b47c; --pri-ink:#08130c; --pri-soft:#1d3326;
     --warn:#ffb74d; --warn-ink:#2a1700; --warn-soft:#3a2a10; --bad:#ef5350; --bad-soft:#3b1a19; --good:#66bb6a;
     --shadow:none;
@@ -967,7 +967,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-142';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-143';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2601,28 +2601,35 @@ function golfDay(date) {
   }).join('');
 }
 
-// 도착날(마지막 날)은 한국 날씨: 인천공항·청주 (12월 한국은 영하일 수 있음)
+/* 🌤️ 날씨 (2026-12-03 사용자: 가는 날·오는 날은 한국 날씨와 현지 날씨를 같이, 현지 일정은 현지 날씨만, 어디 날씨인지 작게)
+   가는 날(start_date)·오는 날(end_date) = 🇰🇷 인천공항·청주 + 🇹🇭 현지(설정 city) 한 카드 · 그 밖의 날 = 현지 날씨 + '📍 파타야 날씨' */
 var WX_KR = [['✈️', '인천공항', 37.4602, 126.4407], ['🏠', '청주', 36.6424, 127.4890]];
-function wxKrCard(date) {
-  var rows = WX_KR.map(function (p, i) {
-    var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date];
-    if (!w) return '';
-    return '<div class="row" style="gap:8px;align-items:center;margin-top:4px"><span style="font-size:calc(22px*var(--fs))">' + wxIcon(w.code) + '</span>' +
-      '<div class="f1 mw0"><b>' + p[0] + ' ' + p[1] + '</b> <b class="temp" style="font-size:inherit">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</b>' +
-      '<div class="small muted">비·눈 올 확률 ' + (w.rain === null ? '-' : w.rain + '%') + '</div></div></div>';
-  }).join('');
+function wxCity() { var s = (S.D && S.D.settings) || {}; return s.city || '현지'; }
+function wxRow(ico, name, w, uv) {
+  return '<div class="row" style="gap:8px;align-items:center;margin-top:4px"><span style="font-size:calc(22px*var(--fs))">' + wxIcon(w.code) + '</span>' +
+    '<div class="f1 mw0"><b>' + ico + ' ' + esc(name) + '</b> <b class="temp" style="font-size:inherit">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</b>' +
+    '<div class="small muted">비' + (uv ? '' : '·눈') + ' 올 확률 ' + (w.rain === null ? '-' : w.rain + '%') + (uv && w.uv !== null && w.uv !== undefined ? ' · 자외선 ' + Math.round(w.uv) + (w.uv >= 8 ? ' (선크림 필수)' : '') : '') + '</div></div></div>';
+}
+function wxBothCard(date, start) {
+  var kr = WX_KR.map(function (p, i) { var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date]; return w ? wxRow(p[0], p[1], w) : ''; }).join('');
+  var lw = S.wx && S.wx[date], lo = lw ? wxRow('🌴', wxCity(), lw, true) : '';
   var cold = WX_KR.some(function (p, i) { var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date]; return w && w.min < 3; });
-  if (rows) return '<div class="card wx" style="display:block"><div class="small muted">🇰🇷 도착하는 날 한국 날씨</div>' + rows +
+  if (!kr && !lo) {
+    if (!S.wxKr || tripOver()) return '';   // 여행이 끝나면 '2주 전부터' 안내 숨김 (2026-12-03)
+    return '<div class="card wx"><div class="ico">🧥</div><div><div class="small"><b>' + (start ? '가는' : '오는') + ' 날 한국·' + esc(wxCity()) + ' 날씨는 약 2주 전부터 보입니다.</b></div>' +
+      '<div class="small muted">12월 하순 인천·청주는 보통 낮 3℃ 안팎 · 밤 영하 6℃ 안팎, 파타야는 낮 30℃ 안팎입니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div></div></div>';
+  }
+  return '<div class="card wx" style="display:block">' +
+    (kr ? '<div class="small muted">🇰🇷 ' + (start ? '출발하는 곳' : '도착하는 곳') + ' 날씨</div>' + kr : '') +
+    (lo ? '<div class="small muted"' + (kr ? ' style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"' : '') + '>🇹🇭 현지 날씨</div>' + lo : '') +
     (cold ? '<div class="small" style="margin-top:6px;color:var(--warn)">🧥 한국은 춥습니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div>' : '') + '</div>';
-  if (!S.wxKr || tripOver()) return '';   // 여행이 끝나면 '2주 전부터' 안내 숨김 (2026-12-03)
-  return '<div class="card wx"><div class="ico">🧥</div><div><div class="small"><b>🇰🇷 도착하는 날 인천공항·청주 날씨는 약 2주 전부터 보입니다.</b></div>' +
-    '<div class="small muted">12월 하순 인천·청주는 보통 낮 3℃ 안팎 · 밤 영하 6℃ 안팎입니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div></div></div>';
 }
 function wxCard(date) {
-  if (S.D && S.D.settings && date === S.D.settings.end_date) return wxKrCard(date);
+  var st = (S.D && S.D.settings) || {};
+  if (date === st.start_date || date === st.end_date) return wxBothCard(date, date === st.start_date);
   var w = S.wx && S.wx[date];
   if (w) {
-    return '<div class="card wx"><div class="ico">' + wxIcon(w.code) + '</div><div><div class="temp">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</div>' +
+    return '<div class="card wx"><div class="ico">' + wxIcon(w.code) + '</div><div><div class="small muted">📍 ' + esc(wxCity()) + ' 날씨</div><div class="temp">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</div>' +
       '<div class="small muted">비 올 확률 ' + (w.rain === null ? '-' : w.rain + '%') + ' · 자외선 ' + (w.uv === null ? '-' : Math.round(w.uv)) + (w.uv >= 8 ? ' (매우 높음, 선크림 필수)' : '') + '</div></div></div>';
   }
   if (!S.wx || tripOver()) return '';
@@ -7148,7 +7155,7 @@ function loadWx() {
       S.wx = out;
       if (/^\d{4}-/.test(S.tab)) rerenderSoft();
     }).catch(function () { S.wx = {}; });
-  // 한국(인천공항·청주) — 도착날 카드용
+  // 한국(인천공항·청주) — 가는 날·오는 날 카드용
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + WX_KR.map(function (p) { return p[2]; }).join(',') + '&longitude=' + WX_KR.map(function (p) { return p[3]; }).join(',') +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16')
     .then(function (r) { return r.json(); })
