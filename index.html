@@ -306,6 +306,37 @@ html.qcam-on body{overflow:hidden}
 @media(min-width:600px){.map-box iframe{height:min(72vw,72vh,680px)}}
 /* 오늘 동선 지도: 한 손가락은 화면 위아래로 넘기기, 한 번 누르거나 두 손가락이면 지도 움직이기 (2026-11-17) */
 .map-wrap{position:relative}
+/* 💳 회비 통장 나눠 보기 (오사카 앱에서 옮김 2026-12-03, 설정 fee_bank_main·fee_bank_safe가 있을 때만) */
+.bank-split{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.bank-split .bs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(16px*var(--fs));color:#2f6fd0;margin-top:2px}   /* 계좌·세이프박스: 같은 크기, 합계(흰색)와 다른 색 */
+.bank-split .bs-row b{font-weight:700}
+/* 📞 연락처 '우리 일행' (오사카 앱에서 옮김 2026-12-03, 설정 call_crew_on일 때만) */
+.call-guide .cg-name{display:block;font-size:calc(22px*var(--fs));margin:2px 0 10px}
+.call-big{text-decoration:none}
+.card .btn.call-kakao,.btn.call-kakao{display:block;width:100%;margin-top:8px;display:flex!important;justify-content:center;align-items:center;font-size:calc(19px*var(--fs));background:#fee500!important;color:#191600!important;border:0;font-weight:800}
+.call-p.me{border:1.5px solid var(--line);background:transparent;cursor:default}
+.call-p.me .small{color:var(--pri);font-weight:700}
+.call-big,.btn.call-kakao{box-sizing:border-box;height:58px!important;min-height:58px!important;padding-top:0!important;padding-bottom:0!important}
+.call-big{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;font-size:calc(19px*var(--fs));font-weight:800}
+.call-big .cg-no{font-weight:600;opacity:.9;font-size:.85em}
+.call-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.call-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;border-radius:12px;border:1.5px solid var(--pri);background:var(--pri-soft);color:var(--ink);text-decoration:none;padding:6px 4px;text-align:center}
+.call-p b{font-size:calc(18px*var(--fs))}
+.call-p .small{color:var(--sub);white-space:nowrap}
+.call-p.off{border:1.5px dashed var(--line);background:transparent;opacity:.6}
+/* 🗺️ 내 장소 지도 (오사카 앱 위스키 지도에서 옮김 2026-12-03) */
+.wmap{position:relative;z-index:0;height:min(70vw,340px);border-radius:12px;overflow:hidden;background:var(--line)}
+.w-pin{width:30px;height:30px;border-radius:50%;background:#8a4b2a;color:#fff;font:800 15px/30px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.w-pin.hotel{background:#1f3f6e;font-size:15px}
+.w-pin.on{background:#e8590c;width:38px;height:38px;line-height:38px;font-size:18px;border-width:3px;margin:-4px 0 0 -4px}
+.w-row.on{background:rgba(232,89,12,.12);border-radius:10px}
+.w-tap{cursor:pointer}
+.w-row{display:flex;gap:10px;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.w-no{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:#8a4b2a;color:#fff;font-weight:800;text-align:center;line-height:28px}
+.w-area{display:flex;flex-wrap:wrap;gap:4px}
+.w-ok{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.w-ok .btn{padding-left:0;padding-right:0}
+.card .w-ok .btn.on{background:#8a4b2a;color:#fff;border-color:#8a4b2a}
 .share-row{margin-top:10px}.sheet .share-row{margin-top:16px}   /* 창 안: 카톡 단추 위·아래 간격 같게 16 (2026-11-21) */
 .fx-line{margin-top:6px;white-space:nowrap}.fx-line b{font-size:calc(15px*var(--fs))}.fx-line .small{font-size:calc(12px*var(--fs))}
 .btn.wide{display:flex;width:100%;justify-content:center;text-decoration:none}
@@ -678,8 +709,12 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-thx>div{flex:1;min-width:0}
 .wp-amt{color:var(--good);white-space:nowrap}
 .wp-money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
-.wp-money>div{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:8px 2px}
+.wp-money>div{display:flex;flex-direction:column;background:color-mix(in srgb,var(--pri) 13%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 30%,transparent);border-radius:10px;padding:8px 2px}
+.wp-money.wp-total>div{background:color-mix(in srgb,var(--pri) 24%,var(--card));border:2px solid color-mix(in srgb,var(--pri) 60%,transparent)}
 .wp-money span:first-child{font-size:calc(12px*var(--fs));color:var(--sub)}
+.wp-split{align-items:center}
+.wp-op{font-weight:900;font-size:calc(18px*var(--fs));color:var(--pri);padding:0 2px}
+.wp-split.three b{font-size:calc(14.5px*var(--fs));white-space:nowrap}.wp-split.three .small{word-break:keep-all}.wp-split.three .wp-op{font-size:calc(15px*var(--fs));padding:0}   /* 여행 전·현지·여행 뒤 세 칸 (오사카 앱에서 옮김 2026-12-03) */
 .wp-money b{font-size:calc(16px*var(--fs))}
 .wp-day{margin:10px 0 4px;font-weight:700;font-size:calc(14px*var(--fs))}
 .wp-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -899,6 +934,7 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 #printRep th,#printRep td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
 #printRep th{background:#eef5f0;font-weight:700;white-space:nowrap}
 #printRep td.n,#printRep th.n{text-align:right;white-space:nowrap}
+#printRep td.nw{white-space:nowrap}   /* 날짜·항목·낸 사람·종류·이름은 한 줄 */
 #printRep tr.tot td{font-weight:700;background:#f6f6f6}
 #printRep .note{color:#555;font-size:10px;margin:2px 0}
 #printRep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -927,7 +963,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-135';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-137';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1243,6 +1279,10 @@ function loadAll() {
 
 /* 경비 탭을 볼 수 있는지 (관리자, 또는 설정에서 회원에게도 연 경우) */
 function canMoney() { return !!(S.me && (S.me.isAdmin || (S.D && S.D.moneyOpen))); }
+/* 🗺️ 내 장소 지도: 설정 myplaces_on이 TRUE이고, 관리자이거나 허락받은 회원(서버가 whiskyOk로 알려 줌)일 때만 (오사카 앱에서 옮김 2026-12-03, 기본 꺼짐) */
+function myPlacesOn() { var s = S.D && S.D.settings; return !!(s && String(s.myplaces_on).toUpperCase() === 'TRUE'); }
+function myPlacesSee() { return myPlacesOn() && !!(S.me && (S.me.isAdmin || (S.D && S.D.whiskyOk))); }
+function myPlacesTitle() { return String((S.D.settings && S.D.settings.myplaces_title) || '🗺️ 내 장소'); }
 function dates() {
   var s = S.D.settings, out = [];
   for (var d = s.start_date; d <= s.end_date; d = addDays(d, 1)) out.push(d);
@@ -1257,7 +1297,7 @@ function defaultTab() {
   var n = localNow(), ds = dates();
   if (n.date >= ds[0] && n.date <= ds[ds.length - 1]) return n.date;   // 여행 중에는 오늘 일정
   var t = LS.get('trip_tab', 'all');
-  return (t === 'all' || t === 'score' || t === 'info' || (t === 'money' && canMoney()) || ds.indexOf(t) >= 0) ? t : 'all';
+  return (t === 'all' || t === 'score' || t === 'info' || (t === 'money' && canMoney()) || (t === 'whisky' && myPlacesSee()) || ds.indexOf(t) >= 0) ? t : 'all';
 }
 function dayLabel(date) {
   var its = itemsOf(date);
@@ -1274,17 +1314,20 @@ function dayLabel(date) {
    정해진 말(3번 홀 5타, 전반 45 후반 48, 저녁 3000바트 공금, 다음 일정 …)은 화면에서 바로 읽고,
    못 읽은 문장만 서버 AI(voiceParse)에 물어봄. 폰이 바로 듣기를 못 하면 키보드 마이크로 적게 안내 */
 var VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function micOn() { return LS.get('trip_mic', 'on') !== 'off'; }
+/* 여행이 끝났나(도착일 다음 날부터) · 떠 있는 단추는 여행이 끝나면 기본 끔 — 내 정보에서 켜면 그대로 (오사카 앱에서 옮김 2026-12-03) */
+function tripOver() { return !!(S.D && S.D.settings && S.D.settings.end_date && localNow().date > S.D.settings.end_date); }
+function fabDef() { return tripOver() ? 'off' : 'on'; }
+function micOn() { return LS.get('trip_mic', fabDef()) !== 'off'; }
 /* ═════════ 떠 있는 단추 (🎤 말로 하기 · 📷 사진 찍기) ═════════
    한 번 누르면 실행, 꾹 눌러(0.5초) 끌면 자리 옮기기 → 그 폰에 기억(trip_fab). 내 정보에서 보이기/숨기기·처음 자리로 */
-function camOn() { return LS.get('trip_cam', 'on') !== 'off'; }
+function camOn() { return LS.get('trip_cam', fabDef()) !== 'off'; }
 /* 🌐 번역 (2026-11-21 사용자 요청): 떠 있는 단추·필수 태국어 카드·크게 보기에서 번역앱을 바로 엶
    안드로이드: 앱이 있으면 앱(intent), 없으면 웹. 구글 번역은 한→태(문장 미리 넣기 가능), 파파고는 앱만 열림(언어는 앱에서 마지막 것) */
-function trOn() { return LS.get('trip_tr', 'on') !== 'off'; }
+function trOn() { return LS.get('trip_tr', fabDef()) !== 'off'; }
 /* 🧮 계산기 (2026-11-23 사용자 요청): 떠 있는 단추 → 계산기 + 환율 바꾸기.
    바트로 계산하면 아래에 원, 원으로 계산하면 아래에 바트. 환율은 [우리 환율](정산 환율 = 실제 환전 평균) / [오늘 현금](은행 현금 살 때).
    ÷N명은 지금 값을 회원 수로 나눔. 단위·환율 고른 것은 폰에 기억 */
-function calcOn() { return LS.get('trip_calc', 'on') !== 'off'; }
+function calcOn() { return LS.get('trip_calc', fabDef()) !== 'off'; }
 var CALC_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
 function calcEval(ex) {   // + − × ÷ 만, 곱하기·나누기 먼저 (eval 안 씀)
   var t = String(ex).match(/\d*\.?\d+|[+\-×÷]/g); if (!t) return null;
@@ -1497,6 +1540,7 @@ function kakaoMenu() {
 }
 /* 카톡 앱만 열기 (11.16-97): 앱 실행 단추(LAUNCHER) 방식은 Chrome이 막아 플레이 스토어로 넘어갔음 →
    카톡이 받는 주소 kakaotalk:// 로 엶. 1.5초 뒤에도 화면이 그대로면(못 열었으면) 폰 공유 창을 띄워 카톡을 고르게 함 */
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-kopen]'); if (b) { e.preventDefault(); openKakao(); } });   // 연락처 '인솔' 카드의 [💬 카톡 열기]
 function openKakao() {
   var gone = false, mark = function () { if (document.hidden) gone = true; };
   document.addEventListener('visibilitychange', mark);
@@ -1579,10 +1623,11 @@ function captureShare(whole) {
 function placeFabs() {
   var n = el('.bnav'), nh = n ? n.offsetHeight : 70, pos = fabPos(), W = window.innerWidth, H = window.innerHeight;
   var rl = el('#fab-rail'); if (rl) rl.style.bottom = (nh + 12) + 'px';
-  [['mic', '#mic-fab', 0], ['cam', '#cam-fab', 1], ['tr', '#tr-fab', 2], ['kakao', '#kakao-fab', 3], ['calc', '#calc-fab', 4]].forEach(function (f) {
+  var k = 0;   // 처음 자리는 보이는 단추끼리 아래부터 차례로 (오사카 앱에서 옮김 2026-12-03: 여행 뒤 단추가 몇 개만 남으면 아래로 모임)
+  [['mic', '#mic-fab'], ['cam', '#cam-fab'], ['tr', '#tr-fab'], ['kakao', '#kakao-fab'], ['calc', '#calc-fab']].forEach(function (f) {
     var e = el(f[1]); if (!e || rl) return;
     var p = pos[f[0]], size = e.offsetWidth || 58;
-    var r = p ? p.r : 14, b = p ? p.b : nh + 12 + f[2] * (size + 12);
+    var r = p ? p.r : 14, b = p ? p.b : nh + 12 + (k++) * (size + 12);
     r = Math.max(4, Math.min(W - size - 4, r)); b = Math.max(nh + 4, Math.min(H - size - 4, b));   // 화면 밖·아래 메뉴 위로는 못 가게
     e.style.right = r + 'px'; e.style.bottom = b + 'px'; e.style.left = 'auto'; e.style.top = 'auto';
   });
@@ -1894,11 +1939,13 @@ function render() {
     { k: 'day', i: '📅', t: '일정' },
     { k: 'score', i: '⛳', t: '스코어' },
     canMoney() ? { k: 'money', i: '💰', t: '경비' } : null,
+    myPlacesSee() ? { k: 'whisky', i: (myPlacesTitle().match(/^\S+(?=\s)/) || ['🗺️'])[0], t: myPlacesTitle().replace(/^\S+\s+/, '').slice(0, 4) } : null,   // 🗺️ 내 장소 (기본 꺼짐)
     { k: 'info', i: 'ℹ️', t: '정보' }
   ];
   SECS = SECS.filter(Boolean);
   if (sec === 'money' && !canMoney()) { S.tab = 'all'; sec = 'all'; }
-  var secTitle = { all: '여행 요약', score: '골프 스코어', money: '회비 · 경비 · 정산', info: '여행 정보' }[sec];
+  if (sec === 'whisky' && !myPlacesSee()) { S.tab = 'all'; sec = 'all'; }
+  var secTitle = { all: '여행 요약', score: '골프 스코어', money: '회비 · 경비 · 정산', info: '여행 정보', whisky: myPlacesTitle() }[sec];
 
   $app.innerHTML =
     '<div class="wrap">' +
@@ -1970,6 +2017,108 @@ function go(tab) {
   window.scrollTo({ top: 0 });
 }
 
+/* ═════════ 🗺️ 내 장소 지도 (오사카 앱 '🥃 위스키 지도'에서 옮김 2026-12-03) ═════════
+ * 다른 여행 앱에도 쓰려고 넣어 둠 — 설정 myplaces_on = TRUE일 때만 메뉴가 생김(기본 꺼짐), 이름은 설정 myplaces_title.
+ * 시트 '내장소'(서버가 관리자·허락한 회원에게만 보냄). 빈 목록으로 시작, 지역 칸은 장소들의 area 값에서 만듦 */
+function myPlaces() { return (S.D.myPlaces || []).filter(function (p) { return p.name; }); }
+function viewWhisky() {
+  var ps = myPlaces(), need = false, ttl = myPlacesTitle();
+  var area = S.wArea || '전체', list = ps.filter(function (p) { return area === '전체' || p.area === area; });
+  var areas = ['전체'];   // 지역 칸: 장소들의 area 값에서 (처음 나온 순서)
+  ps.forEach(function (p) { if (p.area && areas.indexOf(p.area) < 0) areas.push(p.area); });
+  if (areas.indexOf(area) < 0) { area = S.wArea = '전체'; list = ps; }
+  setTimeout(drawWhiskyMap, 0);
+  var adm = S.me.isAdmin, okN = S.D.members.filter(function (m) { return m.whisky_ok; }).length;
+  return '<div class="card"><div class="small muted">' + (adm ? (okN ? '관리자와 허락한 ' + okN + '명만 보여요. (정보 › 관리자에서 바꿈)' : '관리자만 보이는 화면이에요. 다른 회원 폰에는 이 메뉴가 없어요.') : '관리자가 보여 준 장소 지도예요.') + '</div>' +
+      (areas.length > 2 ? '<div class="seg-tabs w-area" style="margin-top:8px">' + areas.map(function (a) { return '<button class="' + (a === area ? 'on' : '') + '" data-warea="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '') +
+      (ps.length ? '<div class="map-wrap" style="margin-top:8px"><div id="wmap" class="wmap"></div>' +
+      '<div class="map-cover"><span>👆 지도를 움직이려면 한 번 누르세요</span></div></div>' : '<p class="muted" style="margin:10px 0 0">아직 넣은 장소가 없어요.' + (adm ? ' 아래 [＋ 장소 넣기]로 넣어 주세요.' : '') + '</p>') + '</div>' +   // 한 손가락은 화면 넘기기
+    (ps.length ? '<div class="card"><b>📍 장소 ' + list.length + '곳</b><div class="small muted">이름을 누르면 지도에서 어디인지 보여요.</div>' + list.map(function (p) {
+      var n = ps.indexOf(p) + 1, has = p.lat !== '' && p.lat !== undefined;
+      return '<div class="w-row' + (S.wSel === p.id ? ' on' : '') + '" data-wrow="' + esc(p.id) + '"><span class="w-no w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '>' + n + '</span><div style="flex:1;min-width:0"><div class="w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '><b>' + esc(p.name) + '</b>' +
+        '<div class="small muted">' + esc([p.area, p.memo].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="row wrap-row" style="margin-top:6px">' +
+          (has ? '<a class="btn sm pri" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=walking">🚶 길찾기</a>' : '') +
+          '<a class="btn sm" target="_blank" href="' + esc(p.gurl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.query || p.name))) + '">🗺️ 장소 정보</a>' +
+          (adm ? '<button class="btn sm ghost" data-wdel="' + esc(p.id) + '">🗑️</button>' : '') + '</div></div></div>';
+    }).join('') + '</div>' : '') + (!adm ? '' :
+    '<div class="card"><b>＋ 장소 넣기</b><p class="small muted" style="margin:4px 0">장소 이름이나, 구글지도에서 [공유 → 링크 복사]한 주소를 붙여 넣으세요. 지역은 적으면 위에 지역 단추가 생겨요.</p>' +
+      '<div class="row" style="flex-wrap:nowrap"><input class="inp" id="w-q" placeholder="예) 터미널21 파타야" style="flex:1;min-width:0"><button class="btn pri" id="w-add" style="flex-shrink:0">넣기</button></div>' +
+      '<input class="inp" id="w-area" placeholder="지역 (선택, 예: 파타야)" style="margin-top:6px" maxlength="20" list="w-areas"><datalist id="w-areas">' + areas.slice(1).map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>' +
+      '<input class="inp" id="w-memo" placeholder="메모 (선택)" style="margin-top:6px" maxlength="200"></div>');
+}
+var wMapObj = null, wPins = {};   // wPins[가게 id](true/false) = 지도에서 그 가게 표시 (2026-11-25)
+function drawWhiskyMap() {
+  var box = el('#wmap'); if (!box) return;
+  var area = S.wArea || '전체', all = myPlaces(), ps = all.filter(function (p) { return p.lat !== '' && p.lat !== undefined && (area === '전체' || p.area === area); });
+  if (!ps.length) return;
+  var hotel = { lat: Number(S.D.settings.hotel_lat), lng: Number(S.D.settings.hotel_lng) };
+  var draw = function (L) {
+    box.innerHTML = '';
+    var m = L.map(box, { zoomControl: true, attributionControl: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
+    var b = [], ic = function (n, on) { return L.divIcon({ className: '', html: '<div class="w-pin' + (on ? ' on' : '') + '">' + n + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] }); };
+    wPins = {};
+    ps.forEach(function (p) {
+      var n = all.indexOf(p) + 1, ll = [Number(p.lat), Number(p.lng)]; b.push(ll);
+      var mk = L.marker(ll, { icon: ic(n) }).addTo(m).bindPopup('<b>' + esc(p.name) + '</b>');
+      wPins[p.id] = function (on) { mk.setIcon(ic(n, on)); mk.setZIndexOffset(on ? 1000 : 0); if (on) { m.setView(ll, 17); mk.openPopup(); } };
+    });
+    if (isFinite(hotel.lat)) L.marker([hotel.lat, hotel.lng], { icon: L.divIcon({ className: '', html: '<div class="w-pin hotel">🏨</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(m).bindPopup('숙소');
+    if (b.length === 1) m.setView(b[0], 16); else m.fitBounds(b, { padding: [24, 24] });
+    wMapObj = m;
+    if (S.wSel && wPins[S.wSel]) wPins[S.wSel](true);
+  };
+  var fail = function (e) { box.innerHTML = '<div class="small muted" style="padding:16px">' + esc(e.message) + '</div>'; };
+  var leaf = function () { loadLeaflet().then(draw).catch(fail); };
+  if (!S.D.mapsKey) return leaf();
+  loadGmaps(S.D.mapsKey).then(function (g) {   // 실제 앱: 구글 지도 (가게 이름이 한글로 보임)
+    box.innerHTML = '';
+    var m = new g.maps.Map(box, { center: hotel, zoom: 14, disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false }), bd = new g.maps.LatLngBounds(), iw = new g.maps.InfoWindow();
+    var pin = function (ll, label, color, title) {
+      var mk = new g.maps.Marker({ position: ll, map: m, label: { text: label, color: '#fff', fontWeight: '800', fontSize: '14px' },
+        icon: { path: g.maps.SymbolPath.CIRCLE, scale: 14, fillColor: color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 } });
+      mk.addListener('click', function () { iw.setContent('<b style="color:#000">' + esc(title) + '</b>'); iw.open(m, mk); });
+      return mk;
+    };
+    wPins = {};
+    ps.forEach(function (p) {
+      var ll = { lat: Number(p.lat), lng: Number(p.lng) }, lb = String(all.indexOf(p) + 1); bd.extend(ll);
+      var mk = pin(ll, lb, '#8a4b2a', p.name);
+      wPins[p.id] = function (on) {   // 목록에서 고른 가게: 주황·크게·맨 위
+        mk.setIcon({ path: g.maps.SymbolPath.CIRCLE, scale: on ? 19 : 14, fillColor: on ? '#e8590c' : '#8a4b2a', fillOpacity: 1, strokeColor: '#fff', strokeWeight: on ? 3 : 2 });
+        mk.setLabel({ text: lb, color: '#fff', fontWeight: '800', fontSize: on ? '17px' : '14px' });
+        mk.setZIndex(on ? 1000 : null);
+        if (on) { m.setCenter(ll); m.setZoom(17); iw.setContent('<b style="color:#000">' + esc(p.name) + '</b>'); iw.open(m, mk); }
+      };
+    });
+    if (isFinite(hotel.lat)) pin(hotel, '숙', '#1f3f6e', '숙소');
+    if (ps.length === 1) { m.setCenter(bd.getCenter()); m.setZoom(16); } else m.fitBounds(bd, 30);
+    if (S.wSel && wPins[S.wSel]) wPins[S.wSel](true);
+  }).catch(leaf);
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-warea],[data-wdel],[data-wfocus],#w-add'); if (!t) return;
+  if (t.dataset.warea) { S.wArea = t.dataset.warea; S.wSel = null; renderMain(); return; }
+  if (t.dataset.wfocus) {   // 목록의 가게를 누르면 지도로 올라가 그 가게를 보여 줌
+    var id = t.dataset.wfocus;
+    if (S.wSel && wPins[S.wSel]) wPins[S.wSel](false);
+    S.wSel = id;
+    document.querySelectorAll('.w-row.on').forEach(function (r) { r.classList.remove('on'); });
+    var row = document.querySelector('.w-row[data-wrow="' + id + '"]'); if (row) row.classList.add('on');
+    var mp = el('#wmap'); if (mp) mp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (wPins[id]) wPins[id](true);
+    return;
+  }
+  if (t.dataset.wdel) {
+    var p = myPlaces().filter(function (x) { return x.id === t.dataset.wdel; })[0]; if (!p) return;
+    confirmBox('「' + p.name + '」을 목록에서 뺄까요?', '빼기').then(function (y) { if (!y) return; call('deleteMyPlace', { id: p.id }).then(function (r) { S.D.myPlaces = r.myPlaces; saveCache(); renderMain(); toast('뺐어요.'); }).catch(function (er) { toast(er.message); }); });
+    return;
+  }
+  var q = (el('#w-q') || {}).value || ''; if (q.trim().length < 2) { toast('장소 이름이나 링크를 넣어 주세요.'); return; }
+  t.disabled = true; t.textContent = '찾는 중…';
+  call('addMyPlace', { q: q.trim(), area: ((el('#w-area') || {}).value || '').trim(), memo: ((el('#w-memo') || {}).value || '').trim() }).then(function (r) { S.D.myPlaces = r.myPlaces; saveCache(); renderMain(); toast('넣었어요.'); }).catch(function (er) { toast(er.message); t.disabled = false; t.textContent = '넣기'; });
+});
 function renderMain() {
   var m = el('#main'); if (!m) return;
   closePicker();
@@ -1977,6 +2126,7 @@ function renderMain() {
   if (S.tab === 'all') h = viewAll();
   else if (S.tab === 'score') h = viewScore();
   else if (S.tab === 'info') h = viewInfo();
+  else if (S.tab === 'whisky') h = myPlacesSee() ? viewWhisky() : viewAll();
   else if (S.tab === 'money') h = canMoney() ? viewMoney().replace(/(\d)원/g, '$1 원').replace(/฿(?=[\d−-])/g, '฿ ').replace(/(\d)만원/g, '$1 만원') : viewAll();   // 경비 화면 금액은 숫자와 '원' 사이 한 칸 (사용자 2026-11-22, 바트도 '฿ 60,500'처럼 한 칸(줄이 바뀌어도 안 떨어지는 빈칸), '1080만원'처럼 줄인 금액은 그대로)
   else h = viewDay(S.tab);
   m.innerHTML = bahtSign(h);
@@ -2200,7 +2350,7 @@ function wrapCard() {
   var ready = wrapReady();
   if (!ready && !S.me.isAdmin) return '';
   return '<button class="card wrap-card" data-wrap><div class="row between"><b>🎉 여행 마무리</b><span class="muted small">' + (ready ? '보기' : '관리자 미리 보기') + ' ›</span></div>' +
-    '<div class="small" style="margin-top:4px">최종 순위 · 우승자 · 내기 · 지원 감사 · 날짜별 사진을 한 장으로</div></button>';
+    '<div class="small" style="margin-top:4px">최종 순위 · 우승자 · 내기 · 지원 감사 · 경비 요약을 한 장으로</div></button>';   // 사진은 '사진 모아 보기'에서 (2026-12-03)
 }
 function wrapStandings() {
   var rs = rounds(), names = memberNames();
@@ -2251,16 +2401,21 @@ function wrapHtml() {
   // 경비 요약 (경비를 볼 수 있는 사람만)
   if (canMoney()) {
     var c = calcSettle();
-    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b><div class="wp-money"><div><span>현지 총 지출</span><b>' + baht(c.total) + '</b><span class="small muted">' + won(c.total * c.rate) + '</span></div>' +
-      '<div><span>1인 평균</span><b>' + baht(c.total / names.length) + '</b><span class="small muted">' + won(c.total / names.length * c.rate) + '</span></div>' +
-      '<div><span>공금 사용</span><b>' + baht(c.common) + '</b><span class="small muted">' + won(c.common * c.rate) + '</span></div></div></div>';
+    /* 여행 총 경비 + 1인당 평균, 아래에 ✈️ 여행 전 + 🌴 현지 + 🏠 여행 뒤 (있는 것만) — 오사카 앱에서 옮김 2026-12-03, 원화 크게·바트 작게 */
+    var postTtl = (S.D.expenses || []).filter(function (e) { return phaseOf(e.date) === 'post'; }).map(function (e) { return e.title || e.category; });
+    var preTtl = (S.D.expenses || []).filter(function (e) { return phaseOf(e.date) === 'pre'; }).map(function (e) { return e.title || e.category; });
+    var manR = function (n) { n = Math.round(n); return Math.abs(n) >= 1e5 ? num(Math.round(n / 1e4)) + '만원' : num(n) + '원'; };   // 좁은 칸: 만원 단위 정수
+    var nP = Number(s.people_count) || names.length, ph3 = [c.byPhase.pre, c.byPhase.mid, c.byPhase.post].filter(Boolean).length;
+    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b>' +
+      '<div class="wp-money wp-total" style="grid-template-columns:1fr"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">1인당 평균 ' + manR(c.total / nP * c.rate) + ' (' + nP + '명)</span></div></div>' +
+      (c.byPhase.pre || c.byPhase.post ? '<div class="wp-money wp-split' + (ph3 > 2 ? ' three' : '') + '" style="grid-template-columns:' + [c.byPhase.pre, c.byPhase.mid, c.byPhase.post].filter(Boolean).map(function () { return '1fr'; }).join(' auto ') + '">' +
+        [c.byPhase.pre ? '<div><span>✈️ 여행 전</span><b>' + manR(c.byPhase.pre * c.rate) + '</b><span class="small muted">' + esc(preTtl.length === 1 ? preTtl[0] : preTtl.length + '건') + '</span></div>' : '',
+         c.byPhase.mid ? '<div><span>🌴 현지</span><b>' + manR(c.byPhase.mid * c.rate) + '</b><span class="small muted">' + btSm(c.bt.byPhase.mid) + '</span></div>' : '',
+         c.byPhase.post ? '<div><span>🏠 여행 뒤</span><b>' + manR(c.byPhase.post * c.rate) + '</b><span class="small muted">' + esc(postTtl.length === 1 ? postTtl[0] : postTtl.length + '건') + '</span></div>' : ''].filter(Boolean).join('<span class="wp-op">+</span>') +
+        '</div>' : '') +
+      '<div class="small muted" style="text-align:center;margin-top:6px">공금 사용 ' + manR(c.common * c.rate) + ' (' + baht(c.common) + ')</div></div>';
   }
-  // 날짜별 사진 (⭐ 고른 사진 먼저, 없으면 최근 3장)
-  var ph = S.D.photos || [], ds = dates().filter(function (d) { return ph.some(function (p) { return p.date === d; }); });
-  if (ds.length) h += '<div class="wp-sec"><b>📸 날짜별 사진</b>' + ds.map(function (d) {
-    var list = ph.filter(function (p) { return p.date === d; }).sort(function (a, b) { return (String(b.star) === 'TRUE' || b.star === true) - (String(a.star) === 'TRUE' || a.star === true) || (a.at < b.at ? 1 : -1); }).slice(0, 3);
-    return '<div class="wp-day">' + md(d) + '(' + wd(d) + ') ' + esc(dayLabel(d)) + '</div><div class="wp-photos">' + list.map(function (p) { return '<div class="wp-ph"><img alt="" data-pimg="' + esc(p.id) + '"><span class="ld">…</span></div>'; }).join('') + '</div>';
-  }).join('') + '</div>';
+  // 날짜별 사진은 넣지 않음 — 사진은 요약 탭 '📸 사진 모아 보기' 한 곳에서 (오사카 앱에서 옮김 2026-12-03: 두 곳에 사진이 겹치면 헷갈림)
   h += '<div class="wp-end">덕분에 즐겁게 잘 다녀왔습니다 🙏<br><b>' + esc(s.trip_title) + '</b></div></div>';
   return h;
 }
@@ -2268,10 +2423,9 @@ function wrapOpen() {
   var sh = sheet(wrapHtml() +
     '<p class="small" id="wp-msg" style="min-height:18px;margin-top:8px"></p>' +
     '<div class="row between"><button class="btn pri" id="wp-img">📤 이미지로 보내기</button><button class="btn" id="wp-x">닫기</button></div>');
-  bindPhotos(sh);
   el('#wp-x', sh).onclick = closeSheet;
   el('#wp-img', sh).onclick = function () {
-    var btn = this, msg = el('#wp-msg', sh); btn.disabled = true; msg.textContent = '그림으로 만드는 중… (사진이 많으면 몇 초 걸려요)';
+    var btn = this, msg = el('#wp-msg', sh); btn.disabled = true; msg.textContent = '그림으로 만드는 중…';
     Promise.resolve().then(function () {
       var node = el('#wrap-page', sh), bg = getComputedStyle(el('.sheet') || document.body).backgroundColor;
       return snap(node, { backgroundColor: bg, scale: 2 });
@@ -2306,7 +2460,8 @@ function viewAll() {
   // 출발 전(출발일까지)은 준비물 카드를 맨 위에, 여행 중에는 맨 아래에 (도착일 지나면 숨김)
   var nd = localNow().date, pk = nd <= S.D.settings.end_date ? packCard() : '', early = nd <= S.D.settings.start_date;
   var wc = wrapCard(), wTop = wrapReady();   // 마지막 라운드 날부터는 맨 위, 그 전 관리자 미리 보기는 맨 아래
-  var html = (wTop ? wc : '') + wakeCard() + (early ? pk : '') + flightsHtml() + fxHtml();
+  var over = tripOver();   // 여행이 끝나면 환율 카드 빼고 사진 모아 보기를 마무리 바로 아래로 (오사카 앱에서 옮김 2026-12-03)
+  var html = (wTop ? wc : '') + (over ? photosCard() : '') + wakeCard() + (early ? pk : '') + flightsHtml() + (over ? '' : fxHtml());
   dates().forEach(function (d) {
     /* 비행기·호텔·골프에 관광·쇼핑·마사지 등도 (식사·이동·쉬는 시간은 뺌) — 오사카 앱에서 옮김 2026-12-03 */
     var its = itemsOf(d).filter(function (i) { return i.fixed || ['meal', 'move', 'rest'].indexOf(i.type) < 0; });
@@ -2314,7 +2469,7 @@ function viewAll() {
       its.map(function (i) { return '<div class="row small" style="margin-top:6px;align-items:flex-start"><b style="width:46px;flex:0 0 46px">' + esc(i.time) + '</b><span>' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? ' · ' + esc(nameOf(i)) : '') + '</span></div>'; }).join('') +
       '</div>';
   });
-  return html + photosCard() + (early ? '' : pk) + (wTop ? '' : wc);   // 사진 모아 보기: 날짜별 일정 아래·여행 마무리 위 (2026-11-21 사용자 요청)
+  return html + (over ? '' : photosCard()) + (early ? '' : pk) + (wTop ? '' : wc);   // 사진 모아 보기: 날짜별 일정 아래·여행 마무리 위 (2026-11-21 사용자 요청)
 }
 
 /* ─── 날짜 화면 ─── */
@@ -2454,7 +2609,7 @@ function wxKrCard(date) {
   var cold = WX_KR.some(function (p, i) { var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date]; return w && w.min < 3; });
   if (rows) return '<div class="card wx" style="display:block"><div class="small muted">🇰🇷 도착하는 날 한국 날씨</div>' + rows +
     (cold ? '<div class="small" style="margin-top:6px;color:var(--warn)">🧥 한국은 춥습니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div>' : '') + '</div>';
-  if (!S.wxKr) return '';
+  if (!S.wxKr || tripOver()) return '';   // 여행이 끝나면 '2주 전부터' 안내 숨김 (2026-12-03)
   return '<div class="card wx"><div class="ico">🧥</div><div><div class="small"><b>🇰🇷 도착하는 날 인천공항·청주 날씨는 약 2주 전부터 보입니다.</b></div>' +
     '<div class="small muted">12월 하순 인천·청주는 보통 낮 3℃ 안팎 · 밤 영하 6℃ 안팎입니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div></div></div>';
 }
@@ -2465,7 +2620,7 @@ function wxCard(date) {
     return '<div class="card wx"><div class="ico">' + wxIcon(w.code) + '</div><div><div class="temp">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</div>' +
       '<div class="small muted">비 올 확률 ' + (w.rain === null ? '-' : w.rain + '%') + ' · 자외선 ' + (w.uv === null ? '-' : Math.round(w.uv)) + (w.uv >= 8 ? ' (매우 높음, 선크림 필수)' : '') + '</div></div></div>';
   }
-  if (!S.wx) return '';
+  if (!S.wx || tripOver()) return '';
   return '<div class="card wx"><div class="ico">🌤️</div><div><div class="small"><b>날씨 예보는 약 2주 전부터 보입니다.</b></div>' +
     '<div class="small muted">12월 파타야는 건기로 맑은 날이 많고, 보통 낮 30℃ 안팎 · 밤 23℃ 안팎입니다.</div></div></div>';
 }
@@ -2947,6 +3102,19 @@ function placeCenter(it) {
   if (near) return near;
   return hasLL({ lat: s.hotel_lat, lng: s.hotel_lng }) ? { lat: s.hotel_lat, lng: s.hotel_lng } : { lat: 12.9372, lng: 100.8945 };   // 숙소 좌표가 없으면 파타야
 }
+/* 장소 아이콘 이름을 폰에서 구글에 바로 물음 (구글 지도 키에 Places API(New)가 켜져 있어야 함). 못 쓰면 한 번 실패한 뒤로는 서버로만 */
+var placeTap = { memo: {}, n: 0, slow: false };
+function placeFast(g, id) {
+  if (placeTap.slow || !g.maps.importLibrary) return Promise.reject();
+  var t = new Promise(function (res, rej) { setTimeout(rej, 2500); });
+  return Promise.race([t, g.maps.importLibrary('places').then(function (lib) {
+    var pl = new lib.Place({ id: id, requestedLanguage: 'ko' });
+    return pl.fetchFields({ fields: ['displayName', 'formattedAddress', 'location', 'googleMapsURI'] }).then(function () {
+      if (!pl.location) throw 0;
+      return { name: pl.displayName || '', address: pl.formattedAddress || '', lat: pl.location.lat(), lng: pl.location.lng(), uri: pl.googleMapsURI || '' };
+    });
+  })]).catch(function (er) { placeTap.slow = true; throw er; });
+}
 function placePicker(box, it, opt) {
   var c = placeCenter(it), q0 = opt.q || it.place || '';
   box.innerHTML =
@@ -2981,10 +3149,15 @@ function placePicker(box, it, opt) {
     gm.addListener('click', function (e) {
       if (e.placeId) {   // 지도 위 장소 아이콘
         e.stop();   // 구글 기본 말풍선 대신 아래에 보여 줌
-        msg.textContent = '장소 이름을 받는 중…';
-        call('placeById', { id: e.placeId }).then(function (p) { choose(p); })
-          .catch(function (er) { spot(e.latLng.lat(), e.latLng.lng()); msg.textContent = er.message; });
-      } else spot(e.latLng.lat(), e.latLng.lng());
+        /* 빠르게 (2026-12-03 사용자: 장소를 누르면 선택이 조금 느림): ① 누른 자리에 핀·칸을 바로 ② 이름은 폰에서 구글에 바로 물음(서버를 거치면 1~3초)
+           ③ 폰에서 못 받으면 예전처럼 서버(placeById) ④ 한 번 받은 곳은 기억 */
+        var id = e.placeId, la = e.latLng.lat(), ln = e.latLng.lng(), mine = placeTap.n = (placeTap.n || 0) + 1;
+        var got = function (p) { placeTap.memo[id] = p; if (mine === placeTap.n) choose(p); };
+        if (placeTap.memo[id]) { choose(placeTap.memo[id]); return; }
+        choose({ name: el('#pl-q', box).value.trim(), lat: la, lng: ln }); msg.textContent = '장소 이름을 받는 중…';
+        placeFast(g, id).catch(function () { return callRaw('placeById', { id: id }); }).then(got)
+          .catch(function (er) { if (mine === placeTap.n) msg.textContent = er.message; });
+      } else { placeTap.n = (placeTap.n || 0) + 1; spot(e.latLng.lat(), e.latLng.lng()); }
     });
     map = {
       pick: function (p) { if (pk) pk.setMap(null); pk = new g.maps.Marker({ map: gm, position: { lat: Number(p.lat), lng: Number(p.lng) }, zIndex: 999 }); },
@@ -4302,7 +4475,11 @@ var CATS = [['식사', '🍽️'], ['술·음료', '🍺'], ['마사지', '💆'
 function catIcon(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i][1]; return '⭐'; }
 function won(n) { return num(Math.round(n)) + '원'; }
 function baht(n) { var v = Math.round(Number(n) * 100) / 100; return '฿' + num(v); }
-function wonShort(n) { n = Math.round(n); if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10) + '만원'; return num(n) + '원'; }
+function wonShort(n) { n = Math.round(n); if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만원'; return num(n) + '원'; }   // 2,383.1만원 — 천 단위 쉼표 (오사카 앱에서 옮김 2026-12-03)
+/* 항목 순서: 많이 쓴 순, '기타'는 늘 맨 끝 (오사카 앱에서 옮김 2026-12-03) */
+function catOrder(by) { return Object.keys(by).sort(function (a, b) { return (a === '기타') - (b === '기타') || by[b] - by[a]; }); }
+/* 회비 통장·공금으로 낸 지출은 '함께한 사람'을 고르지 않음(모두의 돈) → 내보내기에 '다 같이' */
+function together(e) { return e.payer === '통장' ? '다 같이 (회비)' : e.payer === '공금' ? '다 같이 (공금)' : ''; }
 function memberNames() { return S.D.members.map(function (m) { return m.name; }); }
 function settleRate() { return Number(S.D.settings.settle_rate || S.D.settings.fallback_rate || 41.65); }
 function liveRate() { return (S.fx && S.fx.rate) || settleRate(); }
@@ -4314,6 +4491,10 @@ function expenses() { return (S.D.expenses || []).slice().sort(function (a, b) {
    바트 = 원화 ÷ 지금 정산 환율. 바트로 적은 지출은 적은 바트 그대로 */
 function expKrwIn(e) { return e.input_cur === 'KRW' && Number(e.krw) > 0; }
 function expThb(e) { return expKrwIn(e) ? Number(e.krw) / settleRate() : (Number(e.thb) || 0); }
+/* 실제로 바트로 낸 돈 = 영수증 바트 (오사카 앱 expYen에서 옮김 2026-12-03). 카드·환율 고른 지출은 영수증 바트, 바트로 적은 지출은 그 바트,
+   원화로만 낸 돈(항공권·지원금 등)은 0 — 바트 줄을 안 보여 줌 */
+function expBt(e) { if (!expKrwIn(e)) return expThb(e); return e.rate_mode && Number(e.thb) > 0 ? Number(e.thb) : 0; }
+function btSm(n) { return n > 0 ? baht(Math.round(n)) : ''; }   // 바트가 없으면 빈칸
 /* 지갑에서 실제로 나간 바트: 환율을 골라 원화를 고정한 공금(오늘 살 때·직접)도 낸 바트는 영수증 바트 그대로 (오사카 앱에서 옮김 2026-12-03) */
 function expCashThb(e) { return ['cash', 'custom'].indexOf(e.rate_mode) >= 0 && Number(e.thb) > 0 ? Number(e.thb) : expThb(e); }
 function r1(r) { return (Math.round(Number(r) * 100) / 100).toFixed(2) + '원'; }   // 1바트당 원 (환율 단추용)
@@ -4357,11 +4538,14 @@ function calcSettle() {
   var names = memberNames(), paid = {}, owed = {}, enjoyed = {}, support = {};
   names.forEach(function (n) { paid[n] = 0; owed[n] = 0; enjoyed[n] = 0; support[n] = 0; });
   var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, supportTotal = 0, byCat = {}, byDay = {}, byPhase = { pre: 0, mid: 0, post: 0 };
+  var bt = { byCat: {}, byPhase: { pre: 0, mid: 0, post: 0 }, common: 0, personal: 0, support: 0 };   // 실제 바트(영수증) — 보여 주기만
   (S.D.expenses || []).forEach(function (e) {
     var thb = expThb(e), sup = e.kind === '지원' ? thb : e.kind === '일부지원' ? expSup(e) : 0;
     var shared = thb - sup, parts = partsOf(e);
     var ph = phaseOf(e.date); total += thb; byPhase[ph] += thb;
-    if (ph !== 'pre') { byCat[e.category] = (byCat[e.category] || 0) + thb; byDay[e.date] = (byDay[e.date] || 0) + thb; }
+    var y = expBt(e), yr = thb ? y / thb : 0; bt.byPhase[ph] += y;
+    if (ph !== 'pre') { byCat[e.category] = (byCat[e.category] || 0) + thb; byDay[e.date] = (byDay[e.date] || 0) + thb; bt.byCat[e.category] = (bt.byCat[e.category] || 0) + y; }
+    if (e.payer === '공금' || e.payer === '통장') bt.common += y; else { bt.support += sup * yr; bt.personal += (thb - sup) * yr; }
     parts.forEach(function (n) { if (enjoyed[n] !== undefined) enjoyed[n] += thb / parts.length; });
     if (e.payer === '공금') { common += thb; cashUsed += expCashThb(e); return; }
     if (e.payer === '통장') { bank += thb; return; }   // 회비 통장에서 낸 돈: 정산에서 빠짐, 바트 현금은 안 줄어듦
@@ -4390,7 +4574,7 @@ function calcSettle() {
   transfers.forEach(function (t) { net[t.from] -= t.krw; net[t.to] += t.krw; });
   var cash0 = Number(S.D.settings.common_cash_thb || 0), exThb = sumOf(exchanges(), 'thb'), cash = cash0 + exThb;
   return { names: names, paid: paid, owed: owed, bal: bal, enjoyed: enjoyed, support: support, total: total, common: common, cashUsed: cashUsed, cashLeft: cash - cashUsed, cash: cash, cash0: cash0, exThb: exThb, net: net,
-    personalShared: personalShared, supportTotal: supportTotal, bank: bank, byCat: byCat, byDay: byDay, byPhase: byPhase, transfers: transfers, rate: rate };
+    personalShared: personalShared, supportTotal: supportTotal, bank: bank, byCat: byCat, byDay: byDay, byPhase: byPhase, transfers: transfers, rate: rate, bt: bt };
 }
 /* 정산 표시: 누를 때의 금액(stamp)과 지금 금액이 같아야 ✓. 지출이 바뀌어 금액이 달라지면 stale(다시 눌러야 함) */
 function settleRow(key, who) { return (S.D.settle || []).filter(function (r) { return r.key === key && r.member === (who || ''); })[0]; }
@@ -4403,6 +4587,41 @@ function settleSig(c) {
   return h.toString(36);
 }
 
+/* 회비 통장 나눠 보기: 계좌(자주 봄)와 세이프박스 (오사카 앱에서 옮김 2026-12-03 — 두 금액이 모두 비어 있으면 저절로 안 보임). 시트 설정 fee_bank_main·fee_bank_safe·fee_bank_asof */
+function bankSplit(total) {
+  var st = S.D.settings, mn = Number(st.fee_bank_main || 0), sf = Number(st.fee_bank_safe || 0);
+  if (!mn && !sf) return '';
+  // 기준일 뒤 회비에서 쓴 돈(환전 등)은 계좌에서 먼저 빼고, 계좌가 모자라면 세이프박스에서 계좌로 옮겨 채움 (오사카 앱에서 옮김 2026-12-03 — 두 금액이 모두 비어 있으면 저절로 안 보임)
+  var acc = mn - ((mn + sf) - total), moved = 0;
+  if (acc < 0) { moved = -acc; sf -= moved; acc = 0; }
+  return '<div class="bank-split">' +
+    '<div class="bs-row"><span>💳 계좌</span><b>' + won(acc) + '</b></div>' +
+    '<div class="bs-row"><span>🔒 세이프박스</span><b>' + won(sf) + '</b></div>' +
+    (moved ? '<div class="small" style="text-align:right;color:var(--warn)">계좌가 모자라 세이프박스에서 ' + won(moved) + ' 옮김</div>' : '') +
+    (S.me.isAdmin ? '<div style="text-align:right;margin-top:6px"><button class="btn sm" data-act="safe-move">🔁 세이프박스 → 계좌 옮기기</button></div>' : '') + '</div>';
+}
+/* 세이프박스 → 계좌 옮기기 (관리자): 금액만 넣으면 두 칸이 같이 바뀜 */
+function safeMoveForm() {
+  var st = S.D.settings, sf = Number(st.fee_bank_safe || 0);
+  var sh = sheet('<h3>🔁 세이프박스 → 계좌 옮기기</h3>' +
+    '<p class="small muted">은행 앱에서 세이프박스 돈을 계좌로 옮긴 뒤, 그 금액을 적어 주세요. 회비 통장 합계는 그대로이고 두 칸만 바뀝니다.</p>' +
+    '<div class="small">지금 세이프박스 <b>' + won(sf) + '</b></div>' +
+    '<label class="lb">옮긴 금액 (원)</label><input class="inp money" id="sm-amt" inputmode="numeric">' +
+    '<div class="small" id="sm-pre" style="margin-top:4px"></div>' +
+    '<p class="small" id="sm-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn" id="sm-x">취소</button><button class="btn pri" id="sm-ok">옮기기</button></div>');
+  var inp = el('#sm-amt', sh);
+  inp.oninput = function () {
+    commaLive(inp, false); var v = Number(inp.value.replace(/[^\d]/g, '')) || 0;
+    el('#sm-pre', sh).innerHTML = v ? '→ 세이프박스 <b>' + won(sf - v) + '</b>' + (v > sf ? ' <span style="color:var(--bad)">(모자람)</span>' : '') : '';
+  };
+  el('#sm-x', sh).onclick = closeSheet;
+  el('#sm-ok', sh).onclick = function () {
+    call('moveSafe', { amount: inp.value.replace(/[^\d]/g, '') }).then(function (r) {
+      S.D.settings = r.settings; saveCache(); closeSheet(); renderMain(); toast('세이프박스에서 계좌로 옮겼습니다.');
+    }).catch(function (e) { el('#sm-msg', sh).textContent = e.message; });
+  };
+}
 function viewMoney() {
   var c = calcSettle(), sub = S.moneyTab || 'list', fs = feeStats();
   var pct = c.cash ? Math.max(0, Math.min(100, c.cashLeft / c.cash * 100)) : 0;
@@ -4413,7 +4632,7 @@ function viewMoney() {
       '<div class="bar-bg" style="margin-top:8px"><div class="bar-fg" style="width:' + pct + '%"></div></div>' +
       walletLine() + '</div>' +
     '<div class="cbox"><div class="ctop"><span class="lab">🏦 회비 통장</span><b class="big">' + won(fs.balance) + '</b></div>' +
-      '<div class="small muted" style="text-align:right">' + esc(S.D.settings.fee_asof || '') + ' 기준' + (c.exThb ? ' + 추가 환전 반영' : '') + '</div></div>' +
+      '<div class="small muted" style="text-align:right">' + esc(S.D.settings.fee_asof || '') + ' 기준' + (c.exThb ? ' + 추가 환전 반영' : '') + '</div>' + bankSplit(fs.balance) + '</div>' +
     /* 남은 바트를 원화로 바꾸면 은행이 '현금 팔 때' 값으로 사 줌 (살 때보다 낮음, 오사카 앱에서 옮김 2026-12-03). 값을 못 받으면 정산 환율 */
     (function () { c.sellRate = (S.fx && S.fx.sell) || c.rate; c.sellLb = S.fx && S.fx.sell ? '현금 팔 때 ' : '정산 환율 '; return ''; })() +
     '<div class="cbox ctotal"><div class="ctop"><span class="lab">회비 예상 잔액</span><b class="big">' + won(Math.round(c.cashLeft * c.sellRate) + fs.balance) + '</b></div>' +
@@ -4664,7 +4883,7 @@ function viewExpenseList() {
       '<div class="body"><div class="ttl">' + esc(e.title || e.category) + (e.receipt_id ? ' 🧾' : '') + (e.rate_mode === 'card' ? ' 💳' : '') + '</div>' +
       '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer)) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
       /* 원화 크게·바트 작게 (2026-12-03 사용자 A9, 오사카 앱과 같게). 원화는 정산에 들어가는 값과 같게 */
-      '<div class="amt"><b>' + won(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) + '</b><div class="small muted">' + baht(e.thb) + '</div></div></div>';
+      '<div class="amt"><b>' + won(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e)) + '</div>' : '') + '</div></div>';   // 원화로만 낸 돈은 바트 줄 없음 (2026-12-03)
   });
   return html;
 }
@@ -4673,18 +4892,21 @@ function viewSettle(c) {
   var names = c.names, sig = settleSig(c), confirmed = names.filter(function (n) { return settleOn('confirm', n, sig); });
   var allOk = confirmed.length === names.length;
   var maxCat = Math.max.apply(null, Object.keys(c.byCat).map(function (k) { return c.byCat[k]; }).concat([1]));
+  var nobody = !c.transfers.length && !c.personalShared && !c.supportTotal;   // 회원이 따로 낸 돈이 없음 → 송금·회원별 빈 칸을 한 줄로 (오사카 앱에서 옮김 2026-12-03)
   var html =
     '<p class="small muted" style="margin:0 2px 6px">현지에서 쓴 돈(지출 기록)만 계산합니다. 회비 통장 돈은 들어가지 않아요.</p>' +
     // 현지 총 지출 = 공금 사용 + 회원이 낸 공동경비 + 지원(쏨)  — 세 칸을 더하면 늘 총 지출과 같음
-    '<div class="eqn"><div class="eq-total"><span class="lab">현지 총 지출</span><b>' + wonShort(c.total * c.rate) + '</b><span class="small muted">' + baht(c.total) + '</span></div>' +   /* 원화 크게·바트 작게 (2026-12-03 사용자 A9) */
+    '<div class="eqn"><div class="eq-total"><span class="lab">총 지출</span><b>' + wonShort(c.total * c.rate) + '</b></div>' +   /* 원화로 낸 항공권까지 바트로 바꾸면 뜻 없는 숫자 → 총 지출은 원화만 (오사카 앱에서 옮김 2026-12-03) */   /* 원화 크게·바트 작게 (2026-12-03 사용자 A9) */
       '<div class="eq-row">' +
-        '<div class="eq-part"><span class="lab">' + (c.bank ? '공금·통장' : '공금 사용') + '</span><b>' + wonShort((c.common + c.bank) * c.rate) + '</b><span class="small muted">' + baht(c.common + c.bank) + '</span></div><span class="eq-op">+</span>' +
-        '<div class="eq-part"><span class="lab">회원이 낸<br>공동경비</span><b>' + wonShort(c.personalShared * c.rate) + '</b><span class="small muted">' + baht(c.personalShared) + '</span></div><span class="eq-op">+</span>' +
-        '<div class="eq-part"><span class="lab">지원(쏨)</span><b>' + wonShort(c.supportTotal * c.rate) + '</b><span class="small muted">' + baht(c.supportTotal) + '</span></div></div>' +
+        '<div class="eq-part"><span class="lab">' + (c.bank ? '공금·통장' : '공금 사용') + '</span><b>' + wonShort((c.common + c.bank) * c.rate) + '</b><span class="small muted">' + btSm(c.bt.common) + '</span></div><span class="eq-op">+</span>' +
+        '<div class="eq-part"><span class="lab">회원이 낸<br>공동경비</span><b>' + wonShort(c.personalShared * c.rate) + '</b><span class="small muted">' + btSm(c.bt.personal) + '</span></div><span class="eq-op">+</span>' +
+        '<div class="eq-part"><span class="lab">지원(쏨)</span><b>' + wonShort(c.supportTotal * c.rate) + '</b><span class="small muted">' + btSm(c.bt.support) + '</span></div></div>' +
       (c.byPhase.pre || c.byPhase.post ? '<div class="eq-phase">' + ['pre', 'mid', 'post'].filter(function (k) { return c.byPhase[k]; }).map(function (k) { return '<span>' + PHASE_LB[k] + '</span><b>' + wonShort(c.byPhase[k] * c.rate) + '</b>'; }).join('') + '</div>' : '') + '</div>' +
     '<div class="row between" style="margin:6px 2px 0;flex-wrap:wrap"><span>정산 환율 <b>฿1 = ' + c.rate + '원</b></span>' + (S.me.isAdmin ? '<button class="btn sm" data-act="settle-rate">✏️ 환율 바꾸기</button>' : '') + '</div>' +
-    '<p class="small muted">회원끼리 주고받을 돈은 <b>각자 카드·현금으로 낸 공동경비</b>만 계산합니다. 공금으로 낸 돈은 이미 다 같이 낸 돈이라 빠집니다.</p>' + repayCard(c);
+    (nobody ? '' : '<p class="small muted">회원끼리 주고받을 돈은 <b>각자 카드·현금으로 낸 공동경비</b>만 계산합니다. 공금으로 낸 돈은 이미 다 같이 낸 돈이라 빠집니다.</p>') + repayCard(c);
 
+  if (nobody) html += '<div class="card"><b>💸 회원끼리 주고받을 돈</b><p style="margin:6px 0 0">없어요 👍 <span class="small muted">회원이 따로 낸 공동경비가 없어요.</span></p>' + shareRow('settle', '정산 결과 · 누가 누구에게') + '</div>';
+  else {
   // 송금 안내
   html += '<div class="card"><b>💸 이렇게 보내면 끝</b>';
   if (!c.transfers.length) html += '<p class="muted">주고받을 돈이 없습니다. 👍</p>';
@@ -4724,10 +4946,12 @@ function viewSettle(c) {
       '<div class="bal ' + cls + '">' + (!b ? '0원' : (b > 0 ? '받을 돈<br>' : '보낼 돈<br>') + won(Math.abs(b))) + '</div></div>';
   });
   html += '</div>';
+  }   // nobody 아님
 
-  // 지원 감사 보드
+  // 지원 감사 보드 (지원 기록이 없으면 숨김, 오사카 앱에서 옮김 2026-12-03)
   var sups = (S.D.expenses || []).filter(function (e) { return e.kind !== '공동' && e.payer !== '공금' && e.payer !== '통장'; });
-  html += '<div class="card thanks"><b>🙏 지원 감사 보드</b>' + (sups.length ? '' : '<p class="small muted">아직 지원 기록이 없습니다.</p>');
+  if (sups.length) {
+  html += '<div class="card thanks"><b>🙏 지원 감사 보드</b>';
   names.forEach(function (n) {
     if (!c.support[n]) return;
     html += '<div class="mrow"><div><b>' + esc(n) + '</b> 님 <span class="small muted">덕분에 잘 먹고 잘 놀았습니다!</span><div class="small">' +
@@ -4735,10 +4959,11 @@ function viewSettle(c) {
       '</div></div><div class="bal good">' + baht(c.support[n]) + '<br><span class="small">' + wonShort(c.support[n] * c.rate) + '</span></div></div>';
   });
   html += '</div>';
+  }
 
   // 항목별 · 날짜별
-  html += '<div class="card"><b>📊 어디에 썼나</b>' + Object.keys(c.byCat).sort(function (a, b) { return c.byCat[b] - c.byCat[a]; }).map(function (k) {
-    return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b class="cat-amt">' + won(Math.round(c.byCat[k] * c.rate)) + '<small>' + baht(c.byCat[k]) + '</small></b></div>';   // 원화 크게·바트 작게 (2026-12-03 사용자 A9)
+  html += '<div class="card"><b>📊 어디에 썼나</b>' + catOrder(c.byCat).map(function (k) {
+    return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b class="cat-amt">' + won(Math.round(c.byCat[k] * c.rate)) + '<small>' + btSm(c.bt.byCat[k]) + '</small></b></div>';   // 원화 크게·바트 작게 (2026-12-03 사용자 A9)
   }).join('') +
   (c.byPhase.pre ? '<div class="small muted" style="margin-top:8px">여행 중·뒤에 쓴 돈만 · 여행 전 ' + wonShort(c.byPhase.pre * c.rate) + '은 빼고</div>' : '') +   // 위 총 지출과 합이 다른 까닭
   '<div class="small muted" style="margin-top:8px">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
@@ -5635,7 +5860,7 @@ function uploadPhotos(date, files, opt) {
 /* 크게 보기: 좌우로 넘기기(◀ ▶·밀기), 설명 고치기, 지우기(올린 사람·관리자) */
 /* ═════════ 📸 사진 모아 보기 (2026-11-21 사용자 요청) ═════════
    요약 탭 카드 · 일정/스코어 사진 칸의 [전체 사진 ›]에서 엶. 날짜별로 묶어 처음 날부터, 찍은 사람별 골라 보기(phBy 같이 씀),
-   누르면 크게(날짜를 넘어 이어서 넘김), [☑️ 골라서 저장]으로 여러 장 폰에 저장 */
+   누르면 크게(날짜를 넘어 이어서 넘김), [👆 선택 저장]·[📥 전체 저장], 옆으로 밀어 여러 장 고르기 */
 function photosAllShown() {
   return (S.D.photos || []).filter(function (p) { return !phBy || p.by === phBy; })
     .sort(function (a, b) { return (a.date + photoTime(a)).localeCompare(b.date + photoTime(b)); });
@@ -5645,7 +5870,7 @@ function photosCard() {
   return '<button class="card pall-card" data-pall-open><div class="row between"><b>📸 사진 ' + n + '장 · 모아 보기</b><span class="muted small">›</span></div>' +
     '<div class="small muted" style="margin-top:2px">날짜별로 · 찍은 사람별로 · 크게 넘겨 보기</div></button>';
 }
-var pallSel = null;
+var pallSel = null, pDrag = null, pDragEnd = 0;
 function openGallery() {
   var sh = sheet('<div id="pall"></div>', null, false);
   sh.classList.add('pall');
@@ -5656,9 +5881,9 @@ function openGallery() {
     el('#pall', sh).innerHTML =
       '<div class="row between" style="align-items:center"><h3 style="margin:0">📸 사진 모아 보기 <span class="muted small">' + every.length + '장</span></h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
       phByHtml(every) +
-      '<div class="row" style="margin-top:8px;gap:8px">' + (pallSel
-        ? '<button class="btn pri" data-pall-save style="flex:1">📥 ' + Object.keys(pallSel).length + '장 폰에 저장</button><button class="btn" data-pall-cancel>그만</button>'
-        : (ps.length ? '<button class="btn sm" data-pall-pick>☑️ 골라서 저장</button>' : '')) + '</div>' +
+      '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' + (pallSel
+        ? '<button class="btn pri" data-pall-save style="flex:1 1 100%">📥 선택한 ' + Object.keys(pallSel).length + '장 저장</button><button class="btn" data-pall-all style="flex:1">' + (Object.keys(pallSel).length === ps.length ? '전체 해제' : '전체 선택') + '</button><button class="btn" data-pall-cancel style="flex:1">선택 취소</button>'   /* 2026-12-01 사용자: '그만'이 '닫기'와 헷갈림 */
+        : (ps.length ? '<button class="btn" data-pall-pick style="flex:1 1 0;min-width:0">👆 선택 저장</button><button class="btn pri" data-pall-saveall style="flex:1 1 0;min-width:0">📥 전체 저장 (' + ps.length + '장)</button>' : '')) + '</div>' +
       (days.length ? days.map(function (d) {
         var r = (S.D.rounds || []).filter(function (x) { return x.date === d; })[0];
         return '<div class="pa-day">' + md(d) + '(' + wd(d) + ')' + (r ? ' · ⛳ ' + esc(r.course) : '') + ' <span class="muted">· ' + byDay[d].length + '장</span></div>' +
@@ -5671,16 +5896,44 @@ function openGallery() {
     bindPhotos(el('#pall', sh));   // 작은 그림 불러오기
     els('[data-close]', sh).forEach(function (b) { b.onclick = function () { pallSel = null; closeSheet(); renderMain(); }; });
     els('[data-pby]', sh).forEach(function (b) { b.onclick = function () { phBy = b.dataset.pby; pallSel = null; draw(); }; });
+    /* 밀어서 여러 장 고르기 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자): 고르는 중에 사진에서 옆으로 밀면, 처음 사진부터 손가락이 있는 사진까지 한꺼번에 고름(아래로 이어 밀면 여러 줄).
+       처음 사진이 안 골라져 있었으면 고르고, 골라져 있었으면 풂. 위아래로 먼저 밀면 그냥 화면 넘기기 */
+    function paintSel() {
+      els('[data-pall]', sh).forEach(function (x) { var on = !!pallSel[x.dataset.pall]; x.classList.toggle('sel', on); var ck = x.querySelector('.ck'); if (ck) ck.textContent = on ? '✓' : ''; });
+      var sb = el('[data-pall-save]', sh); if (sb) sb.textContent = '📥 선택한 ' + Object.keys(pallSel).length + '장 저장';
+    }
     els('[data-pall]', sh).forEach(function (b) {
+      if (pallSel) {
+        b.style.touchAction = 'pan-y';
+        b.addEventListener('pointerdown', function (e) { pDrag = { x: e.clientX, y: e.clientY, id: b.dataset.pall, on: !pallSel[b.dataset.pall], go: false, pid: e.pointerId }; });
+        b.addEventListener('pointermove', function (e) {
+          if (!pDrag || pDrag.pid !== e.pointerId) return;
+          if (!pDrag.go) {
+            var dx = Math.abs(e.clientX - pDrag.x), dy = Math.abs(e.clientY - pDrag.y);
+            if (dx < 12 || dx < dy) return;
+            pDrag.go = true; pDrag.base = Object.assign({}, pallSel); try { b.setPointerCapture(e.pointerId); } catch (er) {}
+            if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {}
+          }
+          var t = document.elementFromPoint(e.clientX, e.clientY), tb = t && t.closest && t.closest('[data-pall]'); if (!tb) return;
+          var order = photosAllShown().map(function (p) { return p.id; }), a = order.indexOf(pDrag.id), z = order.indexOf(tb.dataset.pall); if (a < 0 || z < 0) return;
+          var next = Object.assign({}, pDrag.base);
+          for (var k = Math.min(a, z); k <= Math.max(a, z); k++) { if (pDrag.on) next[order[k]] = 1; else delete next[order[k]]; }
+          pallSel = next; paintSel();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { if (pDrag && pDrag.go) { pDragEnd = Date.now(); pDrag = null; draw(); } else pDrag = null; }); });
+      }
       b.onclick = function () {
         var id = b.dataset.pall;
+        if (Date.now() - pDragEnd < 400) return;   // 밀기를 끝낼 때 생기는 '누름'은 무시
         if (pallSel) { if (pallSel[id]) delete pallSel[id]; else pallSel[id] = 1; draw(); return; }
         nextSheetRet = function () { openGallery(); };   // 크게 보기를 닫으면 모아 보기로 돌아옴
         openPhoto('*', id);
       };
     });
-    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('저장할 사진을 눌러 고르세요.', null, 2000); };
+    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('사진을 누르거나, 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
     var cc = el('[data-pall-cancel]', sh); if (cc) cc.onclick = function () { pallSel = null; draw(); };
+    var sa = el('[data-pall-saveall]', sh); if (sa) sa.onclick = function () { savePhotosAll(photosAllShown()); };
+    var ca = el('[data-pall-all]', sh); if (ca) ca.onclick = function () { var ps2 = photosAllShown(); if (Object.keys(pallSel).length === ps2.length) pallSel = {}; else { pallSel = {}; ps2.forEach(function (p) { pallSel[p.id] = 1; }); } draw(); };   // 한 번에 모두 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자)
     var sv = el('[data-pall-save]', sh); if (sv) sv.onclick = function () {
       var pick = photosAllShown().filter(function (p) { return pallSel[p.id]; }); if (!pick.length) return;
       pallSel = null; draw();
@@ -5695,6 +5948,22 @@ function openGallery() {
     };
   }
   draw();
+}
+/* 📥 전체 저장 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자): 묻고 한 장씩 차례로 (원본이 있으면 원본) */
+function savePhotosAll(list) {
+  var pick = (list || (S.D.photos || []).slice().sort(function (a, b) { return (a.date + photoTime(a)).localeCompare(b.date + photoTime(b)); }));
+  if (!pick.length) return;
+  confirmBox('사진 ' + pick.length + '장을 모두 폰에 저장할까요? 한 장씩 받아서 몇 분 걸릴 수 있어요. 와이파이에서 하면 좋아요.', pick.length + '장 저장').then(function (y) {
+    if (!y) return;
+    var done = 0, fail = 0;
+    toast('📥 폰에 저장하는 중… 0/' + pick.length, null, 600000);
+    pick.reduce(function (pr, p) {
+      return pr.then(function () {
+        return loadForSave(p).then(function (u) { if (saveToPhone(u, p.date)) done++; else fail++; }, function () { fail++; })
+          .then(function () { toast('📥 폰에 저장하는 중… ' + (done + fail) + '/' + pick.length, null, 600000); return new Promise(function (r) { setTimeout(r, 700); }); });
+      });
+    }, Promise.resolve()).then(function () { toast(done + '장 폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' + (fail ? ' (' + fail + '장은 실패)' : ''), null, 5000); });
+  });
 }
 function openPhoto(date, id, rid) {
   var all = date === '*', list = function () { return all ? photosAllShown() : photosShown(date, rid); };   // '*' = 사진 모아 보기에서 연 것 (날짜를 넘어 이어서 넘김)
@@ -5761,7 +6030,8 @@ function openPhoto(date, id, rid) {
 
 /* 통장 잔고 맞추기: 통장 앱에 보이는 잔고를 넣으면, 납부·사용 기록과의 차이(이자 등)를 자동으로 맞춤 */
 function feeBankForm() {
-  var F = feeStats();
+  var F = feeStats(), st0 = S.D.settings;
+  if (Number(st0.fee_bank_main || 0) || Number(st0.fee_bank_safe || 0)) return feeBankForm2();   // 계좌·세이프박스로 나눠 쓰면 두 칸으로 (2026-12-03)
   var sh = sheet('<h3>🏦 통장 잔고 맞추기</h3>' +
     '<p class="small muted">통장 앱에 보이는 지금 잔고를 적으면, 납부·사용 기록과의 차이를 <b>이자 등</b>으로 넣어 앱 잔고를 통장과 똑같이 맞춥니다.</p>' +
     '<div class="small">납부 합계 ' + won(F.paidTotal) + ' − 사용 ' + won(F.useTotal) + ' = <b>' + won(F.paidTotal - F.useTotal) + '</b> · 지금 이자 등 ' + won(F.interest) + '</div>' +
@@ -5777,6 +6047,35 @@ function feeBankForm() {
   el('#fb-x', sh).onclick = closeSheet;
   el('#fb-ok', sh).onclick = function () {
     call('setFeeBank', { balance: inp.value.replace(/[^\d]/g, ''), asof: el('#fb-date', sh).value.trim() }).then(function (r) {
+      S.D.settings = r.settings; saveCache(); closeSheet(); renderMain(); toast('통장 잔고에 맞췄습니다.');
+    }).catch(function (e) { el('#fb-msg', sh).textContent = e.message; });
+  };
+}
+function feeBankForm2() {
+  /* 오사카 앱에서 옮김 2026-12-03: 은행 앱의 계좌·세이프박스 금액을 따로 적으면 합계로 이월금을 맞추고, 두 칸도 그 값으로 다시 시작 */
+  var F = feeStats(), st = S.D.settings, mn0 = Number(st.fee_bank_main || 0), sf0 = Number(st.fee_bank_safe || 0);
+  var acc0 = mn0 - ((mn0 + sf0) - F.balance), saf0 = sf0; if (acc0 < 0) { saf0 += acc0; acc0 = 0; }
+  var sh = sheet('<h3>🏦 통장 잔고 맞추기</h3>' +
+    '<p class="small muted">은행 앱에 보이는 <b>계좌</b>와 <b>세이프박스</b> 금액을 적으면, 기록과의 차이(이자 등)를 <b>이자 등</b>에 넣어 앱 잔고를 통장과 똑같이 맞춥니다.</p>' +
+    '<div class="small">지금 앱 계산: 계좌 ' + won(acc0) + ' · 세이프박스 ' + won(saf0) + ' = <b>' + won(F.balance) + '</b></div>' +
+    '<label class="lb">💳 계좌 (원)</label><input class="inp money" id="fb-acc" inputmode="numeric" value="' + num(Math.round(acc0)) + '">' +
+    '<label class="lb">🔒 세이프박스 (원)</label><input class="inp money" id="fb-saf" inputmode="numeric" value="' + num(Math.round(saf0)) + '">' +
+    '<div class="small" id="fb-int" style="margin-top:6px"></div>' +
+    '<label class="lb">기준일</label><input class="inp" id="fb-date" value="' + localNow().date + '" placeholder="2026-12-01">' +
+    '<p class="small" id="fb-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
+  var ia = el('#fb-acc', sh), is = el('#fb-saf', sh);
+  function v(i) { return Number(i.value.replace(/[^\d]/g, '')) || 0; }
+  function show() {
+    var tot = v(ia) + v(is), d = tot - F.balance;
+    el('#fb-int', sh).innerHTML = '통장 합계 <b>' + won(tot) + '</b>' + (d ? ' (앱보다 ' + (d > 0 ? '+' : '−') + won(Math.abs(d)) + ')' : ' (앱과 같음)') +
+      '<br>→ 이자 등 ' + won(F.interest) + ' → <b>' + won(F.interest + d) + '</b>';
+  }
+  [ia, is].forEach(function (i) { i.oninput = function () { var x = i.value.replace(/[^\d]/g, ''); i.value = x ? num(Number(x)) : ''; show(); }; });
+  show();
+  el('#fb-x', sh).onclick = closeSheet;
+  el('#fb-ok', sh).onclick = function () {
+    call('setFeeBank', { balance: v(ia) + v(is), main: v(ia), safe: v(is), asof: el('#fb-date', sh).value.trim() }).then(function (r) {
       S.D.settings = r.settings; saveCache(); closeSheet(); renderMain(); toast('통장 잔고에 맞췄습니다.');
     }).catch(function (e) { el('#fb-msg', sh).textContent = e.message; });
   };
@@ -5882,7 +6181,7 @@ function feeForm(kind, u) {
 function downloadCsv() {
   var rows = [['날짜', '항목', '내용', '바트', '원', '입력 환율', '낸 사람', '종류', '지원 금액(바트)', '함께한 사람', '메모', '영수증', '적은 사람']];
   expenses().slice().reverse().forEach(function (e) {
-    rows.push([e.date, e.category, e.title, e.thb, e.krw, e.rate, e.payer, e.kind, e.support_thb, partsOf(e).join(' '), e.memo, e.receipt_id ? '있음' : '', e.created_by]);
+    rows.push([e.date, e.category, e.title, e.thb, e.krw, e.rate, e.payer, e.kind, e.support_thb, together(e) || partsOf(e).join(' '), e.memo, e.receipt_id ? '있음' : '', e.created_by]);
   });
   var csv = '﻿' + rows.map(function (r) { return r.map(function (v) { v = String(v === undefined ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\r\n');
   var a = document.createElement('a');
@@ -5927,31 +6226,41 @@ function reportTables() {
   var s = S.D.settings, ds = dates(), names = c.names, sig = settleSig(c);
   var mark = function (k, amt) { return settleOn(k, '', String(amt)) ? '✓' : ''; };
   var T = [];
-  T.push({ id: 'sum', title: '요약', head: ['구분', '바트', '원'], rows: [
-    ['현지 총 지출', c.total, R(c.total)],
-    ['  공금으로 낸 돈', c.common, R(c.common)],
-    ['  개인이 낸 공동경비 (정산 대상)', c.personalShared, R(c.personalShared)],
-    ['  지원 (정산에서 빠짐)', c.supportTotal, R(c.supportTotal)],
-    ['공금 처음', c.cash0, R(c.cash0)],
-    ['공금 추가 환전', c.exThb, R(c.exThb)],
-    ['공금 남은 바트', c.cashLeft, R(c.cashLeft)],
-    ['회비 통장 잔고', '', F.balance],
-    ['회비 예상 잔액 (통장 + 남은 바트 환산)', '', F.balance + R(c.cashLeft)]
+  /* 원 칸 먼저 · 여행 전/중/뒤 · 합계 = 위 줄을 더한 값 · '다 같이' (오사카 앱에서 옮김 2026-12-03) */
+  var Y = function (b) { return Math.round(Number(b) * 100) / 100; };
+  T.push({ id: 'sum', title: '요약', head: ['구분', '원', '바트'], rows: [
+    ['총 지출', R(c.total), Y(c.total)],
+    ['  ✈️ 여행 전', R(c.byPhase.pre), Y(c.byPhase.pre)],
+    ['  🌴 여행 중', R(c.byPhase.mid), Y(c.byPhase.mid)],
+    ['  🏠 여행 뒤', R(c.byPhase.post), Y(c.byPhase.post)],
+    ['  공금으로 낸 돈', R(c.common), Y(c.common)],
+    ['  회비 통장으로 낸 돈', R(c.bank), Y(c.bank)],
+    ['  개인이 낸 공동경비 (정산 대상)', R(c.personalShared), Y(c.personalShared)],
+    ['  지원 (정산에서 빠짐)', R(c.supportTotal), Y(c.supportTotal)],
+    ['공금 처음', R(c.cash0), Y(c.cash0)],
+    ['공금 추가 환전', R(c.exThb), Y(c.exThb)],
+    ['공금 남은 바트', R(c.cashLeft), Y(c.cashLeft)],
+    ['회비 통장 잔고', F.balance, ''],
+    ['회비 예상 잔액 (통장 + 남은 바트 환산)', F.balance + R(c.cashLeft), '']
   ], note: '정산 환율 ฿1 = ' + rate + '원 · 정산 확인 ' + names.filter(function (n) { return settleOn('confirm', n, sig); }).length + '/' + names.length + '명' });
   T.push({ id: 'tr', title: '이렇게 보내면 끝 (송금)', head: ['보내는 사람', '받는 사람', '금액(원)', '보냈어요', '받았어요'],
     rows: c.transfers.length ? c.transfers.map(function (t) { var k = t.from + '>' + t.to; return [t.from, t.to, t.krw, mark('sent:' + k, t.krw), mark('recv:' + k, t.krw)]; }) : [['주고받을 돈이 없습니다', '', '', '', '']] });
-  T.push({ id: 'mem', title: '회원별', head: ['이름', '낸 공동경비(바트)', '나눠 낼 몫(바트)', '차액(바트)', '받을(+)/보낼(−) 돈(원)', '지원한 돈(바트)', '누린 금액(바트)', '정산 확인'],
-    rows: names.map(function (n) { return [n, round2(c.paid[n]), round2(c.owed[n]), round2(c.bal[n]), c.net[n], round2(c.support[n] || 0), Math.round(c.enjoyed[n]), settleOn('confirm', n, sig) ? '✓' : '']; }),
-    note: '낸 공동경비: 내 카드·현금으로 대신 낸 공동경비(지원 빼고) · 나눠 낼 몫: 그 공동경비를 함께한 사람 수로 나눈 내 몫 · 차액 = 낸 공동경비 − 나눠 낼 몫 · 누린 금액: 공금·지원 포함 모든 지출의 내 몫(참고)' });
-  var cats = Object.keys(c.byCat).sort(function (a, b) { return c.byCat[b] - c.byCat[a]; });
-  T.push({ id: 'cat', title: '어디에 썼나 (항목별)', head: ['항목', '바트', '원', '비율'],
-    rows: cats.map(function (k) { return [k, c.byCat[k], R(c.byCat[k]), c.total ? Math.round(c.byCat[k] / c.total * 1000) / 10 + '%' : '']; }).concat([['합계', c.total, R(c.total), '100%']]), total: true });
-  T.push({ id: 'day', title: '날짜별', head: ['날짜', '바트', '원'],
-    rows: Object.keys(c.byDay).sort().map(function (d) { return [md(d) + '(' + wd(d) + ')', c.byDay[d], R(c.byDay[d])]; }).concat([['합계', c.total, R(c.total)]]), total: true });
-  T.push({ id: 'exp', title: '지출 내역', head: ['날짜', '항목', '내용', '바트', '원', '낸 사람', '종류', '지원(바트)', '함께한 사람', '인원', '메모', '적은 사람'],
+  T.push({ id: 'mem', title: '회원별', head: ['이름', '낸 공동경비(원)', '나눠 낼 몫(원)', '차액(원)', '받을(+)/보낼(−) 돈(원)', '지원한 돈(원)', '누린 금액(원)', '정산 확인'],
+    rows: names.map(function (n) { return [n, R(c.paid[n]), R(c.owed[n]), R(c.bal[n]), c.net[n], R(c.support[n] || 0), R(c.enjoyed[n]), settleOn('confirm', n, sig) ? '✓' : '']; }),
+    note: '낸 공동경비: 내 카드·현금으로 대신 낸 공동경비(지원 빼고) · 나눠 낼 몫: 그 공동경비를 함께한 사람 수로 나눈 내 몫 · 차액 = 낸 공동경비 − 나눠 낼 몫 · 누린 금액: 공금·지원 포함 모든 지출의 내 몫(참고) · 원 = 바트 × 정산 환율 ' + rate + '원 (받을·보낼 돈은 송금 목록과 같은 금액)' });
+  var cats = catOrder(c.byCat);
+  var preRow = function (lb) { return c.byPhase.pre ? [[lb, R(c.byPhase.pre), Y(c.byPhase.pre)]] : []; };
+  var sumRow = function (rows, lb) { return [lb, rows.reduce(function (t, r) { return t + r[1]; }, 0), Y(rows.reduce(function (t, r) { return t + r[2]; }, 0))]; };
+  var pct = function (v) { return c.total ? Math.round(v / c.total * 1000) / 10 + '%' : ''; };
+  var catRows = preRow('✈️ 여행 전').concat(cats.map(function (k) { return [k, R(c.byCat[k]), Y(c.byCat[k])]; }));
+  T.push({ id: 'cat', title: '어디에 썼나 (항목별)', head: ['항목', '원', '바트', '비율'],
+    rows: catRows.map(function (r, i) { var pre = c.byPhase.pre ? 1 : 0; return r.concat([pct(i < pre ? c.byPhase.pre : c.byCat[cats[i - pre]])]); }).concat([sumRow(catRows, '합계').concat(['100%'])]), total: true });
+  var dayRows = preRow('✈️ 여행 전').concat(Object.keys(c.byDay).sort().map(function (d) { return [md(d) + '(' + wd(d) + ')', R(c.byDay[d]), Y(c.byDay[d])]; }));
+  T.push({ id: 'day', title: '날짜별', head: ['날짜', '원', '바트'], rows: dayRows.concat([sumRow(dayRows, '합계')]), total: true });
+  T.push({ id: 'exp', title: '지출 내역', head: ['날짜', '항목', '내용', '원', '바트', '낸 사람', '종류', '지원(바트)', '함께한 사람', '인원', '메모', '적은 사람'],
     rows: expenses().slice().reverse().map(function (e) {
       var p = partsOf(e), payer = e.payer === '공금' ? '공금' + (e.cash_from ? '(' + e.cash_from + ' 지갑)' : '') : e.payer === '통장' ? '회비 통장' : e.payer;
-      return [e.date, e.category, e.title, Math.round(expThb(e) * 100) / 100, expKrwIn(e) ? Math.round(Number(e.krw)) : R(expThb(e)), payer, e.kind, e.support_thb ? Number(e.support_thb) : '', e.kind === '지원' ? '' : p.join(' '), e.kind === '지원' ? '' : p.length, e.memo, e.created_by];
+      return [e.date, e.category, e.title, expKrwIn(e) ? Math.round(Number(e.krw)) : R(expThb(e)), Y(expThb(e)), payer, e.kind, e.support_thb ? Number(e.support_thb) : '', e.kind === '지원' ? '' : together(e) || (p.length >= names.length ? '모두 (' + names.length + '명)' : p.join(' ')), e.kind === '지원' || together(e) ? '' : p.length, e.memo, e.created_by];
     }), note: '원 = 바트 × 정산 환율 (원화로 적은 지출은 적은 원화 그대로)' });
   T.push({ id: 'wal', title: '공금 지갑 (누가 갖고 있나)', head: ['이름', '처음(바트)', '받음·줌(바트)', '쓴 돈(바트)', '남음(바트)'],
     rows: w.list.map(function (h) { return [h.name, h.start, h.moved, h.used, h.left]; }).concat(w.none ? [['지갑 안 고른 공금 지출', '', '', w.none, -w.none]] : []).concat([['합계', '', '', '', c.cashLeft]]), total: true });
@@ -5971,7 +6280,8 @@ function tripRange() { var ds = dates(); return ds.length ? ds[0] + ' ~ ' + ds[d
 /* 인쇄 · PDF: 정산 보고서만 깔끔하게 (폰에서는 인쇄 → PDF로 저장) */
 function printReport() {
   var T = reportTables(), by = {}; T.forEach(function (t) { by[t.id] = t; });
-  function cell(v, i, head) { var isNum = typeof v === 'number'; return '<td' + (isNum ? ' class="n"' : '') + '>' + (isNum ? num(v) : esc(v === undefined || v === null ? '' : v)) + '</td>'; }
+  var NW = /^(날짜|항목|낸 사람|종류|이름|보내는 사람|받는 사람|구분)$/;   // 짧은 칸: 한 줄로 (오사카 앱에서 옮김 2026-12-03)
+  function cell(v, i, head) { var isNum = typeof v === 'number'; return '<td' + (isNum ? ' class="n"' : NW.test(head[i]) ? ' class="nw"' : '') + '>' + (isNum ? num(v) : esc(v === undefined || v === null ? '' : v)) + '</td>'; }
   function table(t, cols) {
     if (!t) return '';
     var idx = cols || t.head.map(function (_, i) { return i; });
@@ -5983,7 +6293,7 @@ function printReport() {
     '<div class="meta">' + esc(tripRange()) + ' · 정산 환율 ฿1 = ' + settleRate() + '원 · 만든 날 ' + localNow().date + ' (' + esc(S.me.name) + ')</div>' +
     table(by.tr) + table(by.sum) + table(by.mem) +
     '<div class="two"><div>' + table(by.cat) + '</div><div>' + table(by.day) + '</div></div>' +
-    table(by.exp, [0, 1, 2, 3, 4, 5, 6, 8, 10]) +
+    table(by.exp, [0, 1, 2, 3, 4, 5, 6, 10]) +   // 인쇄에선 '함께한 사람' 뺌 — 엑셀에는 남김
     table(by.wal) + table(by.mv) +
     '<div class="two"><div>' + table(by.fee) + '</div><div>' + table(by.feeu, [0, 1, 2]) + '</div></div>';
   var d = el('#printRep');
@@ -6105,7 +6415,35 @@ function viewInfo() {
       (s.hotel_lat ? '<a class="btn sm" target="_blank" href="' + esc(gmapOpen(hotel)) + '">🗺️ 지도 열기</a><a class="btn sm" target="_blank" href="' + esc(gmapNearby(hotel)) + '">🍽️ 주변 맛집</a>' : '') + '</div></div>' +
     '<div class="card"><b>💡 현지 팁</b>' + S.D.tips.filter(function (t) { return !/태국어/.test(t.title); }).map(function (t) { /* 태국어는 '태국어' 탭에 따로 있음 */ return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><b class="small">' + esc(t.title) + '</b><div class="small">' + esc(t.text) + '</div></div>'; }).join('') + '</div>';
   if (tab === 'hotel') return tabs + hotelHtml;
-  var callHtml = Object.keys(groups).map(function (g) {
+  /* 👥 우리 일행 (오사카 앱에서 옮김 2026-12-03): 설정 call_crew_on = TRUE일 때만 (기본 꺼짐 → 지금 화면 그대로).
+     맨 위 '인솔' 줄이 있으면 큰 전화 단추 + [💬 카톡 열기], 그 아래 일행 이름을 누르면 바로 전화(나는 안 눌림), 두 명씩 한 줄(family 칸이 있으면 가정끼리).
+     번호는 시트 '연락처' 탭 group '우리 일행' 줄(name = 회원 이름)의 phone 칸에 직접 적음 */
+  var crewOn = String(s.call_crew_on).toUpperCase() === 'TRUE', CALL_ME = '우리 일행', crewHtml = '';
+  if (crewOn) {
+    var ph = {}; (groups[CALL_ME] || []).forEach(function (c) { ph[c.name] = String(c.phone || '').trim(); });
+    (groups['인솔'] || []).forEach(function (c) {
+      crewHtml += '<div class="card call-guide"><div class="small muted">인솔 가이드</div><b class="cg-name">' + esc(c.name) + '</b>' +
+        '<a class="btn pri call-big" href="' + tel(c.phone) + '">📞 전화 걸기 <span class="cg-no">' + esc(c.phone) + '</span></a>' +
+        '<button type="button" class="btn call-kakao" data-kopen>💬 카톡 열기</button>' +
+        '<div class="small muted" style="margin-top:6px;text-align:center">카톡이 열리면 「' + esc(String(c.name).split(/\s|\(/)[0]) + '」을 찾아 보내세요</div></div>';
+    });
+    var rowsC = [], fam = {}, fo = [];
+    S.D.members.forEach(function (m) { var f = m.family; if (!f) return; if (!fam[f]) { fam[f] = []; fo.push(f); } fam[f].push(m.name); });
+    var single = S.D.members.filter(function (m) { return !m.family; }).map(function (m) { return m.name; });
+    fo.forEach(function (f) { for (var i = 0; i < fam[f].length; i += 2) rowsC.push(fam[f].slice(i, i + 2)); });
+    for (var i = 0; i < single.length; i += 2) rowsC.push(single.slice(i, i + 2));   // 가정 구분이 없으면 회원 순서대로 두 명씩
+    var none = 0;
+    var cbtn = function (n) {
+      var p = ph[n];
+      if (n === S.me.name) return '<span class="call-p me"><b>' + esc(n) + '</b><span class="small">나</span></span>';
+      if (!p) { none++; return '<span class="call-p off"><b>' + esc(n) + '</b><span class="small">번호 없음</span></span>'; }
+      return '<a class="call-p" href="' + tel(p) + '"><b>' + esc(n) + '</b><span class="small">' + esc(p) + '</span></a>';
+    };
+    crewHtml += '<div class="card"><b>👥 우리 일행 <span class="small muted">' + S.D.members.length + '명 · 이름을 누르면 전화</span></b>' +
+      rowsC.map(function (ns) { return '<div class="call-row">' + cbtn(ns[0]) + (ns[1] ? cbtn(ns[1]) : '<span></span>') + '</div>'; }).join('') +
+      (S.me.isAdmin && none ? '<p class="small muted" style="margin:8px 0 0">🛠️ 번호가 없는 ' + none + '명은 구글 시트 「연락처」 탭에 group 「' + CALL_ME + '」, name = 회원 이름으로 phone 칸에 적으면 몇 분 안에 보여요.</p>' : '') + '</div>';
+  }
+  var callHtml = crewHtml + Object.keys(groups).filter(function (g) { return !crewOn || (g !== '인솔' && g !== CALL_ME); }).map(function (g) {
       return '<div class="card"><b>📞 ' + esc(g) + '</b>' + groups[g].map(function (c) {
         // "공항 미팅 담당 (05~19시)" → 이름 한 줄 + 괄호 안 내용은 메모 줄로 (좁은 폰 화면에서 어색하게 줄바꿈되지 않게)
         var mm = String(c.name).match(/^(.*?)\s*\(([^)]*)\)\s*$/), nm = mm ? mm[1] : c.name;
@@ -6136,19 +6474,19 @@ function viewInfo() {
         return '<button class="' + (LS.get('trip_fab_mode', 'rail') === x[0] ? 'on' : '') + '" data-fabmode="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span>🎤 말로 하기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_mic', 'on') === x[0] ? 'on' : '') + '" data-mic="' + x[0] + '">' + x[1] + '</button>';
+        return '<button class="' + (LS.get('trip_mic', fabDef()) === x[0] ? 'on' : '') + '" data-mic="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span>📷 사진 찍기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_cam', 'on') === x[0] ? 'on' : '') + '" data-cam="' + x[0] + '">' + x[1] + '</button>';
+        return '<button class="' + (LS.get('trip_cam', fabDef()) === x[0] ? 'on' : '') + '" data-cam="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span>🌐 번역</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_tr', 'on') === x[0] ? 'on' : '') + '" data-trf="' + x[0] + '">' + x[1] + '</button>';
+        return '<button class="' + (LS.get('trip_tr', fabDef()) === x[0] ? 'on' : '') + '" data-trf="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span class="muted">　여는 앱</span><div class="seg-tabs">' + [['google', '구글'], ['papago', '파파고']].map(function (x) {
         return '<button class="' + (trApp() === x[0] ? 'on' : '') + '" data-trapp="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span>🧮 계산기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_calc', 'on') === x[0] ? 'on' : '') + '" data-calcf="' + x[0] + '">' + x[1] + '</button>';
+        return '<button class="' + (LS.get('trip_calc', fabDef()) === x[0] ? 'on' : '') + '" data-calcf="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<button class="btn sm" data-act="fab-reset" style="margin-top:6px">단추 처음 자리로</button>' +
       myRequests() + '</div>';
@@ -6353,6 +6691,8 @@ function adminHtml() {
     }).join('') : '<p class="small muted">요청이 없습니다.</p>') + '</div>' +
     '<div class="card"><b>🔍 사진 인식 점검</b><p class="small muted">영수증·스코어카드 자동 인식이 안 될 때 눌러서 결과를 캡처해 주세요.</p><button class="btn sm" data-act="ai-check">점검하기</button></div>' +
     '<div class="card"><b>📜 변경 기록</b><div id="logbox"><button class="btn sm" data-act="log">불러오기</button></div></div>' +
+    (myPlacesOn() ? '<div class="card"><b>' + esc(myPlacesTitle()) + ' 보여 줄 사람</b><p class="small muted">이름을 누르면 그 사람 앱에 ' + esc(myPlacesTitle()) + ' 메뉴가 생겨요(보기만, 장소 넣기·빼기는 관리자만). 다시 누르면 숨겨요.</p>' +
+      '<div class="w-ok">' + S.D.members.filter(function (m) { return m.role !== 'admin'; }).map(function (m) { return '<button class="btn sm' + (m.whisky_ok ? ' on' : '') + '" data-wok="' + esc(m.name) + '">' + (m.whisky_ok ? '✓ ' : '') + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '') +   // 내 장소 지도가 켜져 있을 때만 (2026-12-03)
     '<div class="card"><b>💰 경비 화면을 회원에게</b><p class="small muted">지출·정산·회비·공금 화면을 회원도 볼지 정합니다. 숨기면 회원 폰에는 경비 메뉴가 없고, 자료도 보내지 않습니다.</p>' +
       '<div class="seg-tabs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr"><button class="' + (S.D.moneyOpen ? 'on' : '') + '" data-money="1">👀 보이기</button><button class="' + (S.D.moneyOpen ? '' : 'on') + '" data-money="0">🙈 숨기기</button></div>' +
       '<p class="small muted" style="margin:6px 0 0">지금: <b>' + (S.D.moneyOpen ? '회원도 봅니다' : '관리자만 봅니다') + '</b></p></div>' +
@@ -6487,6 +6827,7 @@ function bindMain() {
       else if (a === 'fee-in') feeForm('in');
       else if (a === 'fee-use') feeForm('use');
       else if (a === 'fee-bank') feeBankForm();
+      else if (a === 'safe-move') safeMoveForm();
       else if (a === 'cash-move') cashMoveForm();
       else if (a === 'cash-exch') cashExchForm();
       else if (a === 'exp-sel-x') { S.expSel = null; renderMain(); }
@@ -6644,6 +6985,12 @@ function bindMain() {
     };
   });
   els('[data-ropen]', m).forEach(function (b) { b.onclick = function () { openItem(b.dataset.ropen); }; });
+  els('[data-wok]', m).forEach(function (b) {
+    b.onclick = function () {
+      var nm = b.dataset.wok, mm = S.D.members.filter(function (x) { return x.name === nm; })[0], on = !(mm && mm.whisky_ok);
+      call('setWhiskyOk', { name: nm, on: on }).then(function (r) { S.D.members = r.members; saveCache(); renderMain(); toast(nm + ' 님에게 ' + myPlacesTitle() + '를 ' + (on ? '보여 줘요.' : '숨겼어요.')); }).catch(function (e) { toast(e.message); });
+    };
+  });
   els('[data-money]', m).forEach(function (b) {
     b.onclick = function () {
       var open = b.dataset.money === '1';
