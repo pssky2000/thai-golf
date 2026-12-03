@@ -339,9 +339,14 @@ html.qcam-on body{overflow:hidden}
 .gf-pin.ours{width:34px;height:34px;background:#2e9e5b;border:3px solid #fff;color:#fff;font:800 14px/28px sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.6)}
 .gf-km{position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#ffeb3b;font:800 12px/17px sans-serif;padding:0 6px;border-radius:9px;white-space:nowrap}
 .gf-pin.on{background:#e8590c}
+.gf-legend{display:flex;flex-wrap:wrap;gap:4px 12px}.gf-legend>span{white-space:nowrap}   /* 설명이 낱말 중간에서 줄바뀌지 않게, 항목 단위로 (2026-12-04 사용자)*/
+/* 다른 골프장은 흰 원 + 회색 테두리·회색 깃발: 우리 골프장(초록)과 헷갈리지 않게 (2026-12-04 사용자: 같은 초록이라 구분이 안 됨) */
+.gf-pin:not(.ours){border-color:#757575}.gf-pin:not(.ours):not(.on),.gf-dot:not(.ours),.gf-key:not(.ours):not(.hotel){filter:grayscale(1)}
+.gf-key:not(.ours):not(.hotel){box-shadow:inset 0 0 0 2px #757575}
 .gf-hotel{width:40px;height:40px;border-radius:50%;background:#1565c0;border:3px solid #fff;color:#fff;font:800 12px/34px sans-serif;text-align:center;box-shadow:0 1px 5px rgba(0,0,0,.5);box-sizing:border-box}
 .gf-dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:14px}
 .gf-dot.ours{background:#2e9e5b;color:#fff;font-weight:800;border:2px solid #fff}
+.gf-row.on .gf-dot.ours{background:#e8590c}   /* 고른 골프장: 지도 핀(.gf-pin.on)과 같은 주황 (2026-12-04 사용자) */
 .gf-row.ours b{color:var(--pri)}.gf-when{color:var(--pri);font-weight:700}
 .gf-key{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #2e7d32;font-size:11px;vertical-align:middle}
 .gf-key.ours{background:#2e9e5b;color:#fff;font-weight:800}.gf-key.hotel{background:#1f3f6e;color:#fff;font-weight:800}
@@ -982,7 +987,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.04-147';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.04-152';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2227,10 +2232,10 @@ function viewGolfMap() {
       '<span class="gf-dot' + (o ? ' ours' : '') + ' w-tap" data-gfocus="' + esc(g.key) + '">' + (o ? md(o.days[0].date).replace(/^\d+\//, '') : '⛳') + '</span>' +
       '<div class="f1 mw0"><div class="w-tap" data-gfocus="' + esc(g.key) + '"><b>' + esc(o ? (g.oname || g.name) : g.name) + '</b>' +
         (o ? '<div class="small gf-when">' + o.days.map(function (d) { return md(d.date) + '(' + wd(d.date) + ')' + (d.time ? ' 티오프 ' + esc(d.time) : ''); }).join(' · ') + '</div>' : '') +
-        '<div class="small muted">' + [kmTxt(g), g.rating ? '★ ' + g.rating + (g.n ? ' (' + Number(g.n).toLocaleString() + ')' : '') : ''].filter(Boolean).join(' · ') + '</div></div>' +
+        '<div class="small muted">' + [kmTxt(g), g.rating ? '<span style="white-space:nowrap">★ ' + g.rating + (g.n ? ' (리뷰 ' + Number(g.n).toLocaleString() + '개)' : '') + '</span>' : ''].filter(Boolean).join(' · ') + '</div></div>' +
       '<div class="row wrap-row mt6"><a class="btn sm" target="_blank" href="' + esc(g.uri) + '">🗺️ 장소 정보</a></div></div></div>';
   };
-  return '<div class="card"><div class="small muted"><span class="gf-key ours">12</span> 우리가 가는 골프장(날짜) · <span class="gf-key">⛳</span> 다른 골프장 · <span class="gf-key hotel">숙</span> 숙소 · <b style="color:#f9a825">km</b> 숙소에서 차로 가는 거리</div>' +
+  return '<div class="card"><div class="small muted gf-legend"><span><span class="gf-key ours">12</span> 우리 골프장(날짜)</span><span><span class="gf-key">⛳</span> 다른 골프장</span><span><span class="gf-key hotel">숙</span> 숙소</span><span><b style="color:#f9a825">km</b> 숙소에서 차로 거리</span></div>' +
       '<div class="map-wrap mt8"><div id="gmap" class="wmap gmap"></div><div class="map-cover"><span>👆 지도를 움직이려면 한 번 누르세요</span></div></div>' +
       (S.golfBusy && !all.length ? '<p class="small muted mt6">골프장을 찾는 중…</p>' : '') +
       (S.golf && S.golf.nokey ? '<p class="small muted mt6">구글 장소 검색 키가 없어 우리 골프장만 보여요.</p>' : '') +
@@ -2266,14 +2271,16 @@ function drawGolfMap() {
       gPins[x.key] = function (on) { mk.setIcon(ic(x, on)); mk.setZIndexOffset(on ? 1000 : (x.ours ? 500 : 0)); if (pl) pl.setStyle(on ? { color: '#ff9800', weight: 5, opacity: 1 } : { color: '#ffeb3b', weight: 2, opacity: .75 }); if (on) { if (pl) m.fitBounds(pl.getBounds(), { padding: [30, 30] }); else m.setView(ll, 14); mk.openPopup(); } };
     });
     if (hasLL(hotel)) { b.push([hotel.lat, hotel.lng]); L.marker([hotel.lat, hotel.lng], { icon: L.divIcon({ className: '', html: '<div class="gf-hotel">숙소</div>', iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 900 }).addTo(m).bindPopup('숙소'); }
-    if (b.length > 1) m.fitBounds(b, { padding: [30, 30] }); else if (b.length) m.setView(b[0], 12);
+    var fitAll = function () { if (b.length > 1) m.fitBounds(b, { padding: [30, 30] }); else if (b.length) m.setView(b[0], 12); };
+    fitAll(); gPins.__all = function () { m.closePopup(); fitAll(); };
     if (S.gSel && gPins[S.gSel]) gPins[S.gSel](true);
   }).catch(fail); };
   if (!S.D.mapsKey) return leaf();
   loadGmaps(S.D.mapsKey).then(function (g) {   // 실제 앱: 구글 위성 지도(길·지명 글씨는 두고 가게·버스 표시는 숨김)
     box.innerHTML = '';
     var m = new g.maps.Map(box, { center: hotel, zoom: 11, mapTypeId: 'hybrid', disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', clickableIcons: false,
-      styles: [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }, { featureType: 'transit', stylers: [{ visibility: 'off' }] }] }), bd = new g.maps.LatLngBounds(), iw = new g.maps.InfoWindow({ pixelOffset: new g.maps.Size(0, -16) });
+      styles: [{ featureType: 'poi', stylers: [{ visibility: 'off' }] }, { featureType: 'transit', stylers: [{ visibility: 'off' }] }] }), bd = new g.maps.LatLngBounds(), iw = new g.maps.InfoWindow({ pixelOffset: new g.maps.Size(0, -16), headerDisabled: true });   // 위쪽 빈 머리줄(닫기 단추 자리) 없앰 — 지도 빈 곳을 누르면 닫힘 (2026-12-04 사용자: 여백이 많음)
+    m.addListener('click', function () { iw.close(); });
     /* 글자·모양을 마음대로 쓰는 핀 (구글 기본 핀은 아래에 거리 글씨를 못 붙임) */
     var pinOv = function (pos, html, z, onTap) {
       var ov = new g.maps.OverlayView(), div = null;
@@ -2298,7 +2305,7 @@ function drawGolfMap() {
       };
     });
     if (hasLL(hotel)) { bd.extend(hotel); pinOv(hotel, '<div class="gf-hotel">숙소</div>', 900, function () { iw.setContent('<b style="color:#000">숙소</b>'); iw.setPosition(hotel); iw.open(m); }); }
-    m.fitBounds(bd, 30);
+    m.fitBounds(bd, 30); gPins.__all = function () { iw.close(); m.fitBounds(bd, 30); };
     g.maps.event.addListenerOnce(m, 'idle', function () { if (hasLL(hotel) && m.getBounds() && !m.getBounds().contains(hotel)) m.fitBounds(bd, 30); });   // 지도 크기가 늦게 잡혀 숙소가 빠지면 다시 맞춤
     if (S.gSel && gPins[S.gSel]) gPins[S.gSel](true);
   }).catch(leaf);
@@ -2307,10 +2314,11 @@ document.addEventListener('click', function (e) {
   var t = e.target.closest && e.target.closest('[data-gfocus],[data-golf-refresh],[data-sec-go]'); if (!t) return;
   if (t.dataset.secGo) { go(t.dataset.secGo); return; }
   if (t.hasAttribute('data-golf-refresh')) { golfLoad(true); return; }
-  var id = t.dataset.gfocus;
+  var id = t.dataset.gfocus, again = S.gSel === id;
   if (S.gSel && gPins[S.gSel]) gPins[S.gSel](false);
-  S.gSel = id;
+  S.gSel = again ? null : id;
   document.querySelectorAll('.gf-row.on').forEach(function (r) { r.classList.remove('on'); });
+  if (again) { if (gPins.__all) gPins.__all(); return; }   // 고른 골프장을 한 번 더 누르면 선택을 풀고 처음 전체 지도로 (2026-12-04 사용자)
   var row = document.querySelector('.gf-row[data-grow="' + id + '"]'); if (row) row.classList.add('on');
   var mp = el('#gmap'); if (mp) mp.scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (gPins[id]) gPins[id](true);
