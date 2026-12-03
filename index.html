@@ -939,6 +939,10 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 #printRep .note{color:#555;font-size:10px;margin:2px 0}
 #printRep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .add-item{width:100%;margin-top:6px;border-style:dashed;border-width:1.5px;color:var(--pri);border-color:var(--pri)}
+/* 자주 쓰는 꾸밈 이름 (2026-12-03 정리: 줄 안 style="..."을 이름으로 바꿈 — !important는 줄 안 꾸밈과 같은 힘을 내려고) */
+.mt2{margin-top:2px!important}.mt4{margin-top:4px!important}.mt6{margin-top:6px!important}.mt8{margin-top:8px!important}.mt10{margin-top:10px!important}.mt12{margin-top:12px!important}
+.row-end{justify-content:flex-end!important}.f1{flex:1!important}.mw0{min-width:0!important}.fnone{flex:none!important}.nowrap{white-space:nowrap!important}.w100{width:100%!important}
+.err-msg{color:var(--bad)!important;min-height:18px!important}.warn-t{color:var(--warn)!important}.bad-t{color:var(--bad)!important}
 </style>
 </head>
 <body>
@@ -963,7 +967,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-138';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-140';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1156,7 +1160,7 @@ function sheetRet() { var b = el('.sheet-bg'); return b && b._ret; }
 function closeSheet() { var ret = sheetRet(); removeSheets(); dropSheetEntry(); if (ret) ret(); }
 function confirmBox(msg, okLabel) {
   return new Promise(function (res) {
-    var s = sheet('<h3>확인</h3><p>' + esc(msg) + '</p><div class="row" style="justify-content:flex-end"><button class="btn" data-x>취소</button><button class="btn pri" data-ok>' + esc(okLabel || '확인') + '</button></div>');
+    var s = sheet('<h3>확인</h3><p>' + esc(msg) + '</p><div class="row row-end"><button class="btn" data-x>취소</button><button class="btn pri" data-ok>' + esc(okLabel || '확인') + '</button></div>');
     s.querySelector('[data-x]').onclick = function () { closeSheet(); res(false); };
     s.querySelector('[data-ok]').onclick = function () { closeSheet(); res(true); };
   });
@@ -1234,7 +1238,7 @@ function renderPinChange(oldPin, first) {
     '<label class="lb">새 PIN (숫자 ' + len + '자리)</label><input class="inp" id="p1" inputmode="numeric" type="password" maxlength="' + len + '">' +
     '<label class="lb">새 PIN 한 번 더</label><input class="inp" id="p2" inputmode="numeric" type="password" maxlength="' + len + '">' +
     '<p class="small" id="pmsg" style="color:var(--bad);min-height:20px"></p>' +
-    '<div class="row"><button class="btn pri" id="psave" style="flex:1">저장</button>' + (first ? '' : '<button class="btn" id="pcancel">취소</button>') + '</div></div>';
+    '<div class="row"><button class="btn pri f1" id="psave">저장</button>' + (first ? '' : '<button class="btn" id="pcancel">취소</button>') + '</div></div>';
   var root = first ? $app : null;
   if (first) $app.innerHTML = html; else sheet(html);
   var scope = first ? $app : el('.sheet');
@@ -1356,7 +1360,7 @@ function calcOpen() {
   var sh = sheet('<h3>🧮 계산기</h3>' +
     '<div class="calc-pair">' + box('thb', '฿ 바트') + '<span class="cp-arr">⇄</span>' + box('krw', '₩ 원') + '</div>' +
     '<div class="calc-rt" id="cx-rt" style="text-align:right;margin-top:4px"></div>' +
-    '<div class="seg-tabs calc-seg" style="margin-top:8px"><button data-cr="settle">우리 환율 ' + settleRate() + '</button><button data-cr="today"' + (fxUse() ? '' : ' disabled') + '>오늘 현금 ' + (fxUse() ? fxUse().toFixed(2) : '…') + '</button></div>' +
+    '<div class="seg-tabs calc-seg mt8"><button data-cr="settle">우리 환율 ' + settleRate() + '</button><button data-cr="today"' + (fxUse() ? '' : ' disabled') + '>오늘 현금 ' + (fxUse() ? fxUse().toFixed(2) : '…') + '</button></div>' +
     '<div class="calc-keys">' +
       [['C', 'fn'], ['⌫', 'fn'], ['m', 'op div4', '<span class="sym">×</span>' + n + '명'], ['n', 'op div4', '<span class="sym">÷</span>' + n + '명'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['÷', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['00'], ['.'], ['-', 'op', '−'], ['=', 'eq w3'], ['x', 'fn cx-close', '닫기']]
         .map(function (k) { return '<button class="' + (k[1] || '') + '" data-ck="' + k[0] + '">' + (k[2] || k[0]) + '</button>'; }).join('') +
@@ -1494,7 +1498,7 @@ function qcamOpen() {
     if (!el('#qcam')) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
     stream = s; v.srcObject = s; msg.style.display = 'none'; el('#qc-shot', box).disabled = false;
   }, function (e) {
-    msg.innerHTML = (e && e.name === 'NotAllowedError' ? '카메라 사용이 막혀 있어요.<br>폰 설정에서 크롬의 카메라를 허용하거나' : '이 폰에서는 빠른 촬영을 쓸 수 없어요.') + '<br><button class="btn pri" id="qc-fb" style="margin-top:12px">📷 기본 카메라로 찍기</button>';
+    msg.innerHTML = (e && e.name === 'NotAllowedError' ? '카메라 사용이 막혀 있어요.<br>폰 설정에서 크롬의 카메라를 허용하거나' : '이 폰에서는 빠른 촬영을 쓸 수 없어요.') + '<br><button class="btn pri mt12" id="qc-fb">📷 기본 카메라로 찍기</button>';
     el('#qc-fb', box).onclick = el('#qc-sys', box).onclick;
   });
   el('#qc-shot', box).onclick = function () {
@@ -1521,12 +1525,12 @@ function kakaoFabRefresh() { var k = el('#kakao-fab'); if (k) k.style.display = 
 function kakaoMenu() {
   var t = kakaoTarget();
   var sh = sheet('<h3>💬 카톡으로 보내기</h3>' +
-    '<button class="btn km-opt" data-km="open" style="margin-top:6px">💬 카톡 바로 열기<div class="small muted">그냥 하고 싶은 말을 쓸 때 — 카톡 앱이 열려요</div></button>' +
-    (t ? '<button class="btn km-opt" data-km="text" style="margin-top:8px">📝 이 화면 내용을 글로<div class="small muted">' + esc((t.querySelector('small') || {}).textContent || '이 화면 내용') + ' — 글자로 정리해서</div></button>' : '') +
-    '<button class="btn km-opt" data-km="view" style="margin-top:8px">📸 지금 보이는 화면 그대로<div class="small muted">폰 화면에 보이는 만큼 그림 한 장으로</div></button>' +
-    '<button class="btn km-opt" data-km="page" style="margin-top:8px">📜 이 페이지 전체 (길게)<div class="small muted">위에서 아래 끝까지 긴 그림 한 장으로</div></button>' +
-    '<div class="small muted" style="margin-top:8px">지도 부분은 그림에 안 나올 수 있어요.</div>' +
-    '<div id="km-msg" class="small" style="margin-top:6px"></div>' +
+    '<button class="btn km-opt mt6" data-km="open">💬 카톡 바로 열기<div class="small muted">그냥 하고 싶은 말을 쓸 때 — 카톡 앱이 열려요</div></button>' +
+    (t ? '<button class="btn km-opt mt8" data-km="text">📝 이 화면 내용을 글로<div class="small muted">' + esc((t.querySelector('small') || {}).textContent || '이 화면 내용') + ' — 글자로 정리해서</div></button>' : '') +
+    '<button class="btn km-opt mt8" data-km="view">📸 지금 보이는 화면 그대로<div class="small muted">폰 화면에 보이는 만큼 그림 한 장으로</div></button>' +
+    '<button class="btn km-opt mt8" data-km="page">📜 이 페이지 전체 (길게)<div class="small muted">위에서 아래 끝까지 긴 그림 한 장으로</div></button>' +
+    '<div class="small muted mt8">지도 부분은 그림에 안 나올 수 있어요.</div>' +
+    '<div id="km-msg" class="small mt6"></div>' +
     '<div style="text-align:right;margin-top:10px"><button class="btn close-btn" data-close>✕ 닫기</button></div>', null, true);
   els('[data-km]', sh).forEach(function (b) {
     b.onclick = function () {
@@ -1819,7 +1823,7 @@ function vSetHalf(rd, who, f, b) {
 // 알아들은 내용을 카드로 → [저장]
 function vShow(o, said, out, sh) {
   var me = S.me.name, card = function (h) { out.innerHTML = '<div class="vc-card">' + h + '</div>'; };
-  var nameLine = function (who) { return who === me ? '내 스코어' : '<b style="color:var(--warn)">' + esc(who) + ' 님</b> 기록을 대신 적어요'; };
+  var nameLine = function (who) { return who === me ? '내 스코어' : '<b class="warn-t">' + esc(who) + ' 님</b> 기록을 대신 적어요'; };
   if (!o || o.intent === 'unknown') { card('🤔 알아듣지 못했어요. 아래 예시처럼 다시 말해 주세요.'); return; }
   if (o.intent === 'hole' || o.intent === 'half') {
     var rd = vRoundFor(); if (!rd) { card('라운드가 없어요.'); return; }
@@ -1831,11 +1835,11 @@ function vShow(o, said, out, sh) {
       if ((v === undefined || v === null) && o.rel !== undefined) { if (!par) { card((hi + 1) + '번 홀 파를 몰라서 타수로 말해 주세요. 예) ' + (hi + 1) + '번 홀 5타'); return; } v = par + Number(o.rel); }
       v = Number(v); if (!(v >= 1 && v <= 15)) { card('타수를 다시 말해 주세요.'); return; }
       var relTxt = par ? ' <span class="muted">(파' + par + ' · ' + (v - par === 0 ? '파' : (v - par > 0 ? '+' : '') + (v - par)) + ')</span>' : '';
-      card('⛳ ' + label + '<br>' + nameLine(who) + '<div class="vc-big">' + (hi + 1) + '번 홀 <b>' + v + '타</b>' + relTxt + '</div><button class="btn pri" id="vc-save" style="width:100%">✓ 저장</button>');
+      card('⛳ ' + label + '<br>' + nameLine(who) + '<div class="vc-big">' + (hi + 1) + '번 홀 <b>' + v + '타</b>' + relTxt + '</div><button class="btn pri w100" id="vc-save">✓ 저장</button>');
       el('#vc-save', sh).onclick = function () { var err = vSetHole(rd, who, hi, v); if (err) { card(err); return; } closeSheet(); toast('⛳ ' + (who === me ? '' : who + ' 님 ') + (hi + 1) + '번 홀 ' + v + '타 저장'); if (S.tab === 'score') renderMain(); };
     } else {
       if (o.front === null && o.back === null) { card('전반·후반 타수를 다시 말해 주세요.'); return; }
-      card('⛳ ' + label + '<br>' + nameLine(who) + '<div class="vc-big">' + (o.front !== null ? '전반 <b>' + o.front + '</b> ' : '') + (o.back !== null ? '후반 <b>' + o.back + '</b>' : '') + '</div><button class="btn pri" id="vc-save" style="width:100%">✓ 저장</button>');
+      card('⛳ ' + label + '<br>' + nameLine(who) + '<div class="vc-big">' + (o.front !== null ? '전반 <b>' + o.front + '</b> ' : '') + (o.back !== null ? '후반 <b>' + o.back + '</b>' : '') + '</div><button class="btn pri w100" id="vc-save">✓ 저장</button>');
       el('#vc-save', sh).onclick = function () { var err = vSetHalf(rd, who, o.front, o.back); if (err) { card(err); return; } closeSheet(); toast('⛳ 전·후반 저장'); if (S.tab === 'score') renderMain(); };
     }
     return;
@@ -1844,7 +1848,7 @@ function vShow(o, said, out, sh) {
     var ra = vRoundFor(); if (!ra) { card('라운드가 없어요.'); return; }
     var ak = o.kind === 'near' ? 'near' : 'long';
     if (!o.member || !o.hole) { closeSheet(); setTimeout(function () { S.scoreRound = ra.round_id; awardForm(ra, ak, { hole: o.hole || 0, member: o.member || '' }); }, 250); return; }
-    card(AW[ak][0] + ' ' + md(ra.date) + ' ' + esc(ra.course) + '<div class="vc-big">' + o.hole + '번 홀 ' + AW[ak][1] + ' <b>' + esc(o.member) + '</b></div><button class="btn pri" id="vc-save" style="width:100%">✓ 저장</button>');
+    card(AW[ak][0] + ' ' + md(ra.date) + ' ' + esc(ra.course) + '<div class="vc-big">' + o.hole + '번 홀 ' + AW[ak][1] + ' <b>' + esc(o.member) + '</b></div><button class="btn pri w100" id="vc-save">✓ 저장</button>');
     el('#vc-save', sh).onclick = function () {
       this.disabled = true;
       call('saveAward', { round_id: ra.round_id, kind: ak, hole: o.hole, member: o.member }).then(function (res) { S.D.awards = res.awards; saveCache(); closeSheet(); toast(AW[ak][0] + ' ' + o.hole + '번 홀 ' + AW[ak][1] + ' · ' + o.member); if (S.tab === 'score') renderMain(); })
@@ -1890,8 +1894,8 @@ function voiceOpen() {
   var sh = sheet('<h3>🎤 말로 하기</h3>' +
     '<button type="button" class="vc-mic" id="vc-mic" aria-label="듣기">🎤</button>' +
     '<div class="vc-st" id="vc-st"></div><div class="vc-said" id="vc-said"></div><div id="vc-out"></div>' +
-    '<div class="small muted" style="margin-top:10px">이렇게 말해 보세요 (눌러도 돼요)</div><div class="chips" style="margin-top:4px">' + ex.map(function (x) { return '<button type="button" class="chip" data-vex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-    '<div class="row" style="margin-top:12px"><input class="inp" id="vc-txt" placeholder="글로 적어도 돼요"><button class="btn pri" id="vc-go" style="flex:none">실행</button></div>' +
+    '<div class="small muted mt10">이렇게 말해 보세요 (눌러도 돼요)</div><div class="chips mt4">' + ex.map(function (x) { return '<button type="button" class="chip" data-vex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+    '<div class="row mt12"><input class="inp" id="vc-txt" placeholder="글로 적어도 돼요"><button class="btn pri fnone" id="vc-go">실행</button></div>' +
     '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="vc-x">닫기</button></div>');
   var out = el('#vc-out', sh), st = el('#vc-st', sh), mic = el('#vc-mic', sh), rec = null, listening = false;
   var stop = function () { listening = false; mic.classList.remove('on'); try { if (rec) rec.stop(); } catch (e) {} };
@@ -2030,22 +2034,22 @@ function viewWhisky() {
   setTimeout(drawWhiskyMap, 0);
   var adm = S.me.isAdmin, okN = S.D.members.filter(function (m) { return m.whisky_ok; }).length;
   return '<div class="card"><div class="small muted">' + (adm ? (okN ? '관리자와 허락한 ' + okN + '명만 보여요. (정보 › 관리자에서 바꿈)' : '관리자만 보이는 화면이에요. 다른 회원 폰에는 이 메뉴가 없어요.') : '관리자가 보여 준 장소 지도예요.') + '</div>' +
-      (areas.length > 2 ? '<div class="seg-tabs w-area" style="margin-top:8px">' + areas.map(function (a) { return '<button class="' + (a === area ? 'on' : '') + '" data-warea="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '') +
-      (ps.length ? '<div class="map-wrap" style="margin-top:8px"><div id="wmap" class="wmap"></div>' +
+      (areas.length > 2 ? '<div class="seg-tabs w-area mt8">' + areas.map(function (a) { return '<button class="' + (a === area ? 'on' : '') + '" data-warea="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '') +
+      (ps.length ? '<div class="map-wrap mt8"><div id="wmap" class="wmap"></div>' +
       '<div class="map-cover"><span>👆 지도를 움직이려면 한 번 누르세요</span></div></div>' : '<p class="muted" style="margin:10px 0 0">아직 넣은 장소가 없어요.' + (adm ? ' 아래 [＋ 장소 넣기]로 넣어 주세요.' : '') + '</p>') + '</div>' +   // 한 손가락은 화면 넘기기
     (ps.length ? '<div class="card"><b>📍 장소 ' + list.length + '곳</b><div class="small muted">이름을 누르면 지도에서 어디인지 보여요.</div>' + list.map(function (p) {
       var n = ps.indexOf(p) + 1, has = p.lat !== '' && p.lat !== undefined;
-      return '<div class="w-row' + (S.wSel === p.id ? ' on' : '') + '" data-wrow="' + esc(p.id) + '"><span class="w-no w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '>' + n + '</span><div style="flex:1;min-width:0"><div class="w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '><b>' + esc(p.name) + '</b>' +
+      return '<div class="w-row' + (S.wSel === p.id ? ' on' : '') + '" data-wrow="' + esc(p.id) + '"><span class="w-no w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '>' + n + '</span><div class="f1 mw0"><div class="w-tap"' + (has ? ' data-wfocus="' + esc(p.id) + '"' : '') + '><b>' + esc(p.name) + '</b>' +
         '<div class="small muted">' + esc([p.area, p.memo].filter(Boolean).join(' · ')) + '</div></div>' +
-        '<div class="row wrap-row" style="margin-top:6px">' +
+        '<div class="row wrap-row mt6">' +
           (has ? '<a class="btn sm pri" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '&travelmode=walking">🚶 길찾기</a>' : '') +
           '<a class="btn sm" target="_blank" href="' + esc(p.gurl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.query || p.name))) + '">🗺️ 장소 정보</a>' +
           (adm ? '<button class="btn sm ghost" data-wdel="' + esc(p.id) + '">🗑️</button>' : '') + '</div></div></div>';
     }).join('') + '</div>' : '') + (!adm ? '' :
     '<div class="card"><b>＋ 장소 넣기</b><p class="small muted" style="margin:4px 0">장소 이름이나, 구글지도에서 [공유 → 링크 복사]한 주소를 붙여 넣으세요. 지역은 적으면 위에 지역 단추가 생겨요.</p>' +
-      '<div class="row" style="flex-wrap:nowrap"><input class="inp" id="w-q" placeholder="예) 터미널21 파타야" style="flex:1;min-width:0"><button class="btn pri" id="w-add" style="flex-shrink:0">넣기</button></div>' +
-      '<input class="inp" id="w-area" placeholder="지역 (선택, 예: 파타야)" style="margin-top:6px" maxlength="20" list="w-areas"><datalist id="w-areas">' + areas.slice(1).map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>' +
-      '<input class="inp" id="w-memo" placeholder="메모 (선택)" style="margin-top:6px" maxlength="200"></div>');
+      '<div class="row" style="flex-wrap:nowrap"><input class="inp f1 mw0" id="w-q" placeholder="예) 터미널21 파타야"><button class="btn pri" id="w-add" style="flex-shrink:0">넣기</button></div>' +
+      '<input class="inp mt6" id="w-area" placeholder="지역 (선택, 예: 파타야)" maxlength="20" list="w-areas"><datalist id="w-areas">' + areas.slice(1).map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>' +
+      '<input class="inp mt6" id="w-memo" placeholder="메모 (선택)" maxlength="200"></div>');
 }
 var wMapObj = null, wPins = {};   // wPins[가게 id](true/false) = 지도에서 그 가게 표시 (2026-11-25)
 function drawWhiskyMap() {
@@ -2177,9 +2181,9 @@ function fxHtml() {
     ? '<div class="fx-line"><span class="small muted">' + (fx.cash ? '현금 살 때 ' : '') + '</span>1' + esc(cur) + ' = <b>' + rate.toFixed(2) + '원</b>' +
       (fx.cash ? '<span class="small muted"> · 매매기준율 ' + fx.rate.toFixed(2) + '원</span>' : '') + '</div>'
     : '<div class="fx-line muted">환율을 불러오는 중…</div>';
-  return '<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:baseline"><b style="white-space:nowrap">💱 환율</b>' +
+  return '<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:baseline"><b class="nowrap">💱 환율</b>' +
       (rate ? '<span class="small muted">(' + esc(fx.date) + ' 기준' + (fx.fallback ? ' · 고정값' : '') + ')</span>' : '') + '</div>' + head +
-    '<div class="fx-grid" style="margin-top:10px"><input class="inp" id="fxa" inputmode="decimal" placeholder="฿ THB">' +
+    '<div class="fx-grid mt10"><input class="inp" id="fxa" inputmode="decimal" placeholder="฿ THB">' +
     '<span>⇄</span><input class="inp" id="fxb" inputmode="numeric" placeholder="원"></div>' +
     (S.fx && S.fx.cash ? '<p class="small muted" style="margin:6px 0 0">계산은 현금 살 때 환율로 해요. 환전 우대를 받으면 조금 더 싸져요.</p>' : '') +
     '<p class="small muted" style="margin:6px 0 0;white-space:nowrap">정산 환율 1' + esc(cur) + ' = ' + esc(settleRate()) + '원</p>' + fxChartHtml() + '</div>';
@@ -2196,7 +2200,7 @@ function fxRangePts() {
 }
 function fxChartHtml() {
   if (S.fxh === false) return '';
-  if (!S.fxh) return '<div class="small muted" style="margin-top:10px">환율 흐름을 불러오는 중…</div>';
+  if (!S.fxh) return '<div class="small muted mt10">환율 흐름을 불러오는 중…</div>';
   var r = fxRangePts(), pts = r.pts; if (pts.length < 2) return '';
   var vals = pts.map(function (p) { return p[1]; }), vMax = Math.max.apply(null, vals), vMin = Math.min.apply(null, vals), lo = vMin, hi = vMax;
   var st = Number(settleRate()), showSt = isFinite(st) && st >= lo - 1 && st <= hi + 1;
@@ -2221,7 +2225,7 @@ function fxChartHtml() {
     '<text x="' + L + '" y="' + (H - 6) + '" class="fx-ax">' + mdd(pts[0][0]) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" class="fx-ax" text-anchor="end">' + mdd(pts[last][0]) + '</text>' +
     '<line class="fx-cross" y1="' + T + '" y2="' + (H - B) + '" x1="0" x2="0" style="display:none"/><circle class="fx-hdot" r="4" style="display:none"/>' +
     '<rect class="fx-hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '"/></svg>';
-  return '<div class="fx-chart"><div class="row between" style="margin-top:12px"><b class="small">📈 ' + (S.fxSrc === 'kr' ? '현금 살 때 흐름' : '환율 흐름') + '</b><div class="fx-rg">' +
+  return '<div class="fx-chart"><div class="row between mt12"><b class="small">📈 ' + (S.fxSrc === 'kr' ? '현금 살 때 흐름' : '환율 흐름') + '</b><div class="fx-rg">' +
     FX_RANGES.map(function (g) { return '<button class="' + (r.label === g[1] ? 'on' : '') + '" data-fxr="' + g[0] + '">' + g[1] + '</button>'; }).join('') + '</div></div>' +
     '<div class="fx-wrap">' + svg + '<div class="fx-tip" style="display:none"></div></div>' +
     '<div class="small">' + r.label + ' 전보다 바트가 <b>' + (same ? '거의 그대로예요' : Math.abs(diff).toFixed(2) + '원 ' + (diff > 0 ? '올랐어요 ▲' : '내렸어요 ▼')) + '</b>' +
@@ -2307,7 +2311,7 @@ function packOpen() {
         return '<div class="pk-cat">' + esc(c) + ' <span class="muted small">' + dn + '/' + its.length + '</span></div>' +
           its.map(function (x) { var on = !!st.done[x.k]; return '<div class="pk-row' + (on ? ' on' : '') + '"><button type="button" class="pk-chk" data-pk="' + esc(x.k) + '"><span class="pk-box">' + (on ? '✓' : '') + '</span><span class="pk-t">' + esc(x.t) + '</span></button>' + (x.mine !== undefined ? '<button type="button" class="aw-del" data-pkdel="' + x.mine + '" aria-label="지우기">✕</button>' : '') + '</div>'; }).join('');
       }).join('') +
-      '<label class="lb">＋ 내 준비물 추가</label><div class="row"><input class="inp" id="pk-new" placeholder="예) 혈압약, 돋보기"><button class="btn pri" id="pk-add" style="flex:none">추가</button></div>' +
+      '<label class="lb">＋ 내 준비물 추가</label><div class="row"><input class="inp" id="pk-new" placeholder="예) 혈압약, 돋보기"><button class="btn pri fnone" id="pk-add">추가</button></div>' +
       '<div class="row between" style="margin-top:14px"><button class="btn sm ghost" id="pk-reset">체크 모두 지우기</button><button class="btn" id="pk-x">닫기</button></div>';
   };
   var sh = sheet(draw());
@@ -2350,7 +2354,7 @@ function wrapCard() {
   var ready = wrapReady();
   if (!ready && !S.me.isAdmin) return '';
   return '<button class="card wrap-card" data-wrap><div class="row between"><b>🎉 여행 마무리</b><span class="muted small">' + (ready ? '보기' : '관리자 미리 보기') + ' ›</span></div>' +
-    '<div class="small" style="margin-top:4px">최종 순위 · 우승자 · 내기 · 지원 감사 · 경비 요약을 한 장으로</div></button>';   // 사진은 '사진 모아 보기'에서 (2026-12-03)
+    '<div class="small mt4">최종 순위 · 우승자 · 내기 · 지원 감사 · 경비 요약을 한 장으로</div></button>';   // 사진은 '사진 모아 보기'에서 (2026-12-03)
 }
 function wrapStandings() {
   var rs = rounds(), names = memberNames();
@@ -2603,7 +2607,7 @@ function wxKrCard(date) {
     var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date];
     if (!w) return '';
     return '<div class="row" style="gap:8px;align-items:center;margin-top:4px"><span style="font-size:calc(22px*var(--fs))">' + wxIcon(w.code) + '</span>' +
-      '<div style="flex:1;min-width:0"><b>' + p[0] + ' ' + p[1] + '</b> <b class="temp" style="font-size:inherit">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</b>' +
+      '<div class="f1 mw0"><b>' + p[0] + ' ' + p[1] + '</b> <b class="temp" style="font-size:inherit">' + Math.round(w.max) + '° / ' + Math.round(w.min) + '°</b>' +
       '<div class="small muted">비·눈 올 확률 ' + (w.rain === null ? '-' : w.rain + '%') + '</div></div></div>';
   }).join('');
   var cold = WX_KR.some(function (p, i) { var w = S.wxKr && S.wxKr[i] && S.wxKr[i][date]; return w && w.min < 3; });
@@ -3010,17 +3014,17 @@ function openItem(id) {
   var exHtml = !canMoney() ? '' : exs.length
     ? '<div class="fbox" style="margin:10px 0 0"><div class="row between"><b>💰 이 일정 지출 ' + exs.length + '건</b><b>' + baht(exs.reduce(function (a, e) { return a + Number(e.thb || 0); }, 0)) + '</b></div>' +
       exs.map(function (e) { return '<button class="vrow" data-iex="' + esc(e.id) + '" style="grid-template-columns:1fr auto;margin-top:6px"><span><div class="t">' + esc(e.title || e.category || '지출') + '</div><div class="s">' + esc(e.payer || '') + (e.category ? ' · ' + esc(e.category) : '') + '</div></span><b>' + baht(e.thb) + ' ›</b></button>'; }).join('') +
-      '<div class="small muted" style="margin-top:6px">줄을 누르면 고치거나 지울 수 있어요.</div>' +
-      '<button type="button" class="btn ghost" id="iexp" style="width:100%;margin-top:8px">＋ 지출 더 적기</button></div>'
-    : '<button type="button" class="btn" id="iexp" style="width:100%;margin-top:10px">💰 지출 적기</button>';
+      '<div class="small muted mt6">줄을 누르면 고치거나 지울 수 있어요.</div>' +
+      '<button type="button" class="btn ghost w100 mt8" id="iexp">＋ 지출 더 적기</button></div>'
+    : '<button type="button" class="btn w100 mt10" id="iexp">💰 지출 적기</button>';
   var html =
     /* 머리: 날짜를 위로, 제목 아래 선으로 내용과 구분 (2026-11-21 사용자 요청) */
     // [✏️ 수정]은 날짜 줄 오른쪽 → 제목이 화면 폭을 다 씀 (2026-11-21 사용자: 제목 한 줄로). 그래도 길면 글씨를 줄여 한 줄에 (fitTitle)
     '<div class="row between" style="align-items:center;gap:8px"><span class="muted small">' + md(it.date) + '(' + wd(it.date) + ')</span>' +
-      (S.me.isAdmin ? '<button class="btn sm" id="iedit" style="flex:none">✏️ 수정</button>' : '<button class="btn sm" id="ireq" style="flex:none">✋ 수정 요청</button>') + '</div>' +
+      (S.me.isAdmin ? '<button class="btn sm fnone" id="iedit">✏️ 수정</button>' : '<button class="btn sm fnone" id="ireq">✋ 수정 요청</button>') + '</div>' +
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
-      (altMemo(it) ? '<div style="margin-top:8px"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
+      (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
     (it.memo && !altMemo(it) ? '<p class="small">' + esc(memoClean(it.memo)) + '</p>' : '') + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
@@ -3030,7 +3034,7 @@ function openItem(id) {
       return '<div class="cmt"><b>' + esc(c.member) + '</b> <span class="muted small">' + esc(atLocal(c.at, 1)) + '</span>' +
         ((c.member === S.me.name || S.me.isAdmin) ? ' <button class="btn sm ghost" data-delc="' + esc(c.id) + '">지우기</button>' : '') + '<div>' + esc(c.text) + '</div></div>';
     }).join('') : '') +
-    '<div class="row" style="margin-top:8px"><input class="inp" id="ctext" placeholder="모두에게 보이는 메모"><button class="btn pri" id="cadd">등록</button></div>' + (cm.length ? '' : '</div>') +
+    '<div class="row mt8"><input class="inp" id="ctext" placeholder="모두에게 보이는 메모"><button class="btn pri" id="cadd">등록</button></div>' + (cm.length ? '' : '</div>') +
     exHtml +   // 일정 수정은 맨 위 [✏️ 수정], 일정 삭제는 수정 창 안 [🗑️ 삭제]
     '<div style="text-align:right;margin-top:14px"><button class="btn close-btn" id="iclose">✕ 닫기</button></div>';
   var sh = sheet(html);
@@ -3102,14 +3106,14 @@ function placeCenter(it) {
   if (near) return near;
   return hasLL({ lat: s.hotel_lat, lng: s.hotel_lng }) ? { lat: s.hotel_lat, lng: s.hotel_lng } : { lat: 12.9372, lng: 100.8945 };   // 숙소 좌표가 없으면 파타야
 }
-/* 장소 아이콘 이름을 폰에서 구글에 바로 물음 (구글 지도 키에 Places API(New)가 켜져 있어야 함). 못 쓰면 한 번 실패한 뒤로는 서버로만 */
-var placeTap = { memo: {}, n: 0, slow: false };
+/* 장소 아이콘 이름을 폰에서 구글에 바로 물음 (구글 지도 키에 Places API(New)가 켜져 있어야 함). 못 쓰면 2분 동안 서버로만, 그 뒤 다시 시도 (2026-12-03) */
+var placeTap = { memo: {}, n: 0, slow: 0 };
 function placeLib(g) {   // 한 번만 받음
   if (!placeTap.lib && g.maps.importLibrary) placeTap.lib = g.maps.importLibrary('places').catch(function (er) { placeTap.lib = null; throw er; });
   return placeTap.lib || Promise.reject();
 }
 function placeFast(g, id) {
-  if (placeTap.slow || !g.maps.importLibrary) return Promise.reject();
+  if ((placeTap.slow && Date.now() - placeTap.slow < 120000) || !g.maps.importLibrary) return Promise.reject();
   var t = new Promise(function (res, rej) { setTimeout(rej, 4000); });   // 첫 번째는 도구를 받느라 조금 걸릴 수 있어 넉넉히
   return Promise.race([t, placeLib(g).then(function (lib) {
     var pl = new lib.Place({ id: id, requestedLanguage: 'ko' });
@@ -3117,29 +3121,29 @@ function placeFast(g, id) {
       if (!pl.location) throw 0;
       return { name: pl.displayName || '', address: pl.formattedAddress || '', lat: pl.location.lat(), lng: pl.location.lng(), uri: pl.googleMapsURI || '' };
     });
-  })]).catch(function (er) { placeTap.slow = true; throw er; });
+  })]).then(function (r) { placeTap.slow = 0; return r; }, function (er) { placeTap.slow = Date.now(); throw er; });
 }
 function placePicker(box, it, opt) {
   var c = placeCenter(it), q0 = opt.q || it.place || '';
   box.innerHTML =
     '<div class="row"><input class="inp" id="pl-q" placeholder="장소 이름 (비워도 돼요)" value="' + esc(q0) + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
     '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
-    '<div class="small muted" style="margin-top:6px">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (c.title ? ' (' + esc(nameOf(c) || c.title) + ' 근처)' : '') + '</div>' +
+    '<div class="small muted mt6">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (c.title ? ' (' + esc(nameOf(c) || c.title) + ' 근처)' : '') + '</div>' +
     '<div id="pl-res"></div>' +
-    '<details style="margin-top:10px"><summary class="small muted">구글지도 앱에서 찾아 링크 붙여넣기</summary>' +
+    '<details class="mt10"><summary class="small muted">구글지도 앱에서 찾아 링크 붙여넣기</summary>' +
       '<a class="btn" id="pl-open" target="_blank" href="#" style="display:block;text-align:center;margin-top:6px;text-decoration:none">🗺️ 구글지도 앱 열기</a>' +
-      '<div class="small muted" style="margin-top:6px">장소를 찾으면 <b>[공유] → [링크 복사]</b> 후 돌아와 아래에 붙여넣기</div>' +
-      '<input class="inp" id="pl-link" placeholder="여기를 꾹 눌러 붙여넣기" style="margin-top:6px">' +
-      '<div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="pl-paste" style="flex:1">📋 붙여넣기</button><button class="btn" id="pl-go" style="flex:1">가져오기</button></div></details>' +
+      '<div class="small muted mt6">장소를 찾으면 <b>[공유] → [링크 복사]</b> 후 돌아와 아래에 붙여넣기</div>' +
+      '<input class="inp mt6" id="pl-link" placeholder="여기를 꾹 눌러 붙여넣기">' +
+      '<div class="row" style="gap:8px;margin-top:6px"><button class="btn f1" id="pl-paste">📋 붙여넣기</button><button class="btn f1" id="pl-go">가져오기</button></div></details>' +
     '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>';
   var msg = el('#pl-msg', box), res = el('#pl-res', box), map = null, label = opt.pickLabel || '✓ 이 곳으로 넣기';
   /* map = 구글 위성 또는 Esri 위성. map.pick(p) 고른 곳 핀 · map.pins(list, on) 번호 핀 · map.go(p) 옮기기 */
   var choose = function (p, noMap) {   // 고른 곳을 아래에 보여 주고 [이 곳으로 …]
     msg.textContent = '';
     res.innerHTML = '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri-soft)"><b>📍 ' + esc(p.name || '지도에서 고른 곳') + '</b>' +
-      (p.address ? '<div class="small muted" style="margin-top:2px">' + esc(p.address) + '</div>' : '') +
+      (p.address ? '<div class="small muted mt2">' + esc(p.address) + '</div>' : '') +
       (noMap ? '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(p, 16, 1)) + '" style="width:100%;height:180px;border:0;border-radius:10px;display:block;margin-top:6px"></iframe>' : '') +
-      '<button class="btn pri" id="pl-put" style="width:100%;margin-top:8px">' + label + '</button></div>';
+      '<button class="btn pri w100 mt8" id="pl-put">' + label + '</button></div>';
     el('#pl-put', box).onclick = function () { opt.onPick(p, this); };
     if (map) map.pick(p);
     setTimeout(function () { var b = el('#pl-put', box); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
@@ -3237,7 +3241,7 @@ function placePicker(box, it, opt) {
 /* 📍 장소 넣기 창 (위치 없는 일정): 지도에서 고르면 바로 저장 */
 function placeLinkSheet(it) {
   var sh = sheet('<h3 style="margin:0 0 4px">📍 장소 넣기</h3><div class="small muted">' + md(it.date) + '(' + wd(it.date) + ') ' + esc(it.time || '') + ' ' + esc(it.title) + '</div>' +
-    '<div class="fbox" style="margin-top:12px"><div class="fbt">🗺️ 구글지도에서 장소 찾기</div><div id="pl-box"></div></div>' +
+    '<div class="fbox mt12"><div class="fbt">🗺️ 구글지도에서 장소 찾기</div><div id="pl-box"></div></div>' +
     '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="pl-x">닫기</button></div>');
   el('#pl-x', sh).onclick = closeSheet;
   placePicker(el('#pl-box', sh), it, { onPick: function (p, btn) {
@@ -3268,27 +3272,27 @@ function editItem(it, preset) {
   var ty0 = TYPES[it.type] ? it.type : (isNew ? '' : 'etc');   // 새 일정은 아무 종류도 안 고른 상태
   var html =
     '<h3>' + (isNew ? '＋ 일정 추가' : '✏️ 일정 수정') + '</h3>' +
-    '<div class="row"><div style="flex:1"><label class="lb">날짜</label><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
-    '<div style="flex:1"><label class="lb">시각 (눌러서 고르기)</label><input class="inp" id="e-time" readonly placeholder="🕐 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
-    '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost" id="e-tclear" style="margin-top:6px">시각 비우기</button></div>' +
+    '<div class="row"><div class="f1"><label class="lb">날짜</label><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
+    '<div class="f1"><label class="lb">시각 (눌러서 고르기)</label><input class="inp" id="e-time" readonly placeholder="🕐 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
+    '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost mt6" id="e-tclear">시각 비우기</button></div>' +
     '<label class="lb">끝 시각 <span class="small muted">(꼭 필요할 때만 · 비워 두면 다음 일정까지로 자동 계산)</span></label><input class="inp" id="e-end" readonly placeholder="🕐 고르기 (안 적어도 돼요)" style="cursor:pointer" value="' + esc(it.end_time || '') + '">' +
-    '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost" id="e-eclear" style="margin-top:6px">끝 시각 비우기</button></div>' +
+    '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost mt6" id="e-eclear">끝 시각 비우기</button></div>' +
     '<label class="lb">종류' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</label><input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
     '<label class="lb">할 일 <span class="small muted">(종류를 고르면 자동으로 채워져요. 고쳐 써도 돼요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁">' +
     '<div class="fbox"><div class="fbt">📍 장소</div>' +
     /* 장소 고르기는 [📍 장소 넣기]와 같은 지도 (오사카 앱에서 옮김 2026-12-03) */
-    '<button type="button" class="btn pri" id="e-pick" style="width:100%">🗺️ 지도에서 장소 고르기</button><div id="e-pickbox"></div>' +
+    '<button type="button" class="btn pri w100" id="e-pick">🗺️ 지도에서 장소 고르기</button><div id="e-pickbox"></div>' +
     '<button type="button" class="btn" id="e-here" style="width:100%;margin-top:6px">📡 지금 있는 곳으로 찾기</button>' +
     '<div id="e-res"></div>' +
     '<label class="lb">원래 이름 (장소)</label><input class="inp" id="e-place" value="' + esc(it.place) + '">' +
     '<label class="lb">표시 이름 (화면에 보일 짧은 이름, 비우면 원래 이름)</label><input class="inp" id="e-display" value="' + esc(it.display) + '" placeholder="예) 신오복">' +
-    '<div class="row small muted" style="margin-top:6px"><span id="e-ll">' + (hasLL(it) ? '위치 ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lng).toFixed(5) : '위치 없음') + '</span>' +
+    '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '위치 ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lng).toFixed(5) : '위치 없음') + '</span>' +
       (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
     '<div class="fbox reco" id="e-recobox" style="display:none"><div class="fbt">⭐ 근처 추천</div><div id="e-reco"></div></div>' +
     '<label class="lb">메모</label><textarea class="inp" id="e-memo" rows="2">' + esc(it.memo) + '</textarea>' +
-    '<label class="row" style="margin-top:10px"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '> <span>🔒</span><span>고정 일정<br><span class="small muted">예약된 시각, 자동으로 밀지 않음</span></span></label>' +
-    '<p class="small" id="e-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row between" style="margin-top:6px">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
+    '<label class="row mt10"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '> <span>🔒</span><span>고정 일정<br><span class="small muted">예약된 시각, 자동으로 밀지 않음</span></span></label>' +
+    '<p class="small err-msg" id="e-msg"></p>' +
+    '<div class="row between mt6">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
     '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
   var sh = sheet(html);
   var loc = { lat: it.lat, lng: it.lng, gurl: it.gurl || '' };
@@ -3325,7 +3329,7 @@ function editItem(it, preset) {
   var showRes = function (box, results, q, reco) {
     var r = { results: results };
     box.innerHTML = r.results.map(function (x, i) { return '<button class="vrow" data-er="' + i + '" style="grid-template-columns:auto 1fr"><span class="ic">' + (reco ? icon(reco) : '📍') + '</span><span><div class="t">' + esc(x.name) + '</div><div class="s">' +
-        (x.rating ? '<b style="color:var(--warn)">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + ') · ' + x.km + 'km<br>' : '') + esc(x.address) + '</div></span></button>'; }).join('');
+        (x.rating ? '<b class="warn-t">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + ') · ' + x.km + 'km<br>' : '') + esc(x.address) + '</div></span></button>'; }).join('');
     {
       box.insertAdjacentHTML('beforeend', '<div id="e-map"></div>');
       els('[data-er]', box).forEach(function (b) { b.onclick = function () {
@@ -3367,15 +3371,15 @@ function editItem(it, preset) {
     var sub = S.recoSub || 'all';
     box.innerHTML = '<p class="small muted" style="margin:0 0 6px">기준: <b style="color:var(--ink)">' + esc(b.name) + '</b> 근처<br>다른 곳 근처를 보려면 위 📍 장소에서 먼저 찾아 넣으세요.</p>' +
       (ty === 'meal' ? '<div class="rsub">' + RECO_SUB.map(function (s) { return '<button type="button" class="btn sm' + (s[0] === sub ? ' on' : '') + '" data-rs="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') +
-      '<button type="button" class="btn sm pri" id="e-rb" style="width:100%">' + icon(ty) + ' 근처 ' + (ty === 'meal' && sub !== 'all' ? RECO_SUB.filter(function (s) { return s[0] === sub; })[0][1] + ' ' : '') + w + ' 찾기</button><div id="e-rl"></div>';
+      '<button type="button" class="btn sm pri w100" id="e-rb">' + icon(ty) + ' 근처 ' + (ty === 'meal' && sub !== 'all' ? RECO_SUB.filter(function (s) { return s[0] === sub; })[0][1] + ' ' : '') + w + ' 찾기</button><div id="e-rl"></div>';
     els('[data-rs]', box).forEach(function (s) { s.onclick = function () { S.recoSub = s.dataset.rs; drawReco(); el('#e-rb', sh).click(); }; });
     el('#e-rb', sh).onclick = function () {
       var rl = el('#e-rl', sh); rl.innerHTML = '<p class="small muted">찾는 중…</p>';
       var tm = el('#e-time', sh).value.trim() ? parseTime(el('#e-time', sh).value) : '';
       call('recommendPlaces', { kind: ty, sub: sub, lat: b.lat, lng: b.lng, date: el('#e-date', sh).value, time: tm || '' }).then(function (r) {
-        if (!r.results.length) { rl.innerHTML = '<p class="small" style="color:var(--warn)">근처 5km 안에서 추천할 곳을 찾지 못했어요.</p>'; return; }
+        if (!r.results.length) { rl.innerHTML = '<p class="small warn-t">근처 5km 안에서 추천할 곳을 찾지 못했어요.</p>'; return; }
         recoMap(rl, b, r.results, ty, r.mapsKey, r.checked ? tm : '');
-      }).catch(function (e) { rl.innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
+      }).catch(function (e) { rl.innerHTML = '<p class="small bad-t">' + esc(e.message) + '</p>'; });
     };
   };
   var RECO_SUB = [['all', '전체'], ['thai', '태국'], ['seafood', '해산물'], ['korean', '한식']];
@@ -3396,12 +3400,12 @@ function editItem(it, preset) {
       if (M) { M.active(cur); if (pan) M.pan(cur); }
       el('#e-rcard', sh).innerHTML = '<div class="rcard">' +
         '<a class="rname" target="_blank" href="' + esc(gmapOpen(x)) + '"><span class="rno">' + (cur + 1) + '</span> ' + esc(x.name) + ' <span class="rgo">↗</span></a>' +
-        '<div class="small" style="margin-top:2px"><b style="color:var(--warn)">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + '명) · ' + x.km + 'km</div>' +
-        (openTag(x, tm) ? '<div class="small" style="margin-top:2px">' + openTag(x, tm) + (x.hours ? ' <span class="muted">(그날 ' + esc(x.hours) + ')</span>' : '') + '</div>' : '') +
+        '<div class="small mt2"><b class="warn-t">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + '명) · ' + x.km + 'km</div>' +
+        (openTag(x, tm) ? '<div class="small mt2">' + openTag(x, tm) + (x.hours ? ' <span class="muted">(그날 ' + esc(x.hours) + ')</span>' : '') + '</div>' : '') +
         '<div class="small muted">' + esc(x.address) + '</div>' +
         '<div class="rnav"><button type="button" class="btn" id="e-rp">◀ 이전</button><span><b>' + (cur + 1) + '</b> / ' + list.length + '</span><button type="button" class="btn" id="e-rn">다음 ▶</button></div>' +
-        '<button type="button" class="btn pri" id="e-rput" style="width:100%;margin-top:8px">✓ 이 곳으로 넣기</button>' +
-        '<div class="small muted" style="margin-top:4px">가게 이름(↗)을 누르면 구글지도에서 사진·후기·영업시간을 볼 수 있어요</div></div>';
+        '<button type="button" class="btn pri w100 mt8" id="e-rput">✓ 이 곳으로 넣기</button>' +
+        '<div class="small muted mt4">가게 이름(↗)을 누르면 구글지도에서 사진·후기·영업시간을 볼 수 있어요</div></div>';
       el('#e-rp', sh).onclick = function () { pick(cur - 1, true); };
       el('#e-rn', sh).onclick = function () { pick(cur + 1, true); };
       // 카드를 옆으로 밀어도 넘어감
@@ -3454,7 +3458,7 @@ function editItem(it, preset) {
       });
     };
     (mapsKey ? useGoogle().catch(useLeaflet) : useLeaflet()).then(function () { pick(0); })
-      .catch(function (e) { pick(0); if (box) box.outerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
+      .catch(function (e) { pick(0); if (box) box.outerHTML = '<p class="small bad-t">' + esc(e.message) + '</p>'; });
   };
   els('[data-ty]', sh).forEach(function (b) { b.onclick = function () {
     el('#e-type', sh).value = b.dataset.ty;
@@ -3469,16 +3473,16 @@ function editItem(it, preset) {
   // 현위치: 폰 위치 → '지금 있는 곳' + 바로 옆 가게들(가까운 순) → 고르면 넣음
   el('#e-here', sh).onclick = function () {
     var box = el('#e-res', sh);
-    if (!navigator.geolocation) { box.innerHTML = '<p class="small" style="color:var(--bad)">이 폰에서는 위치를 쓸 수 없어요.</p>'; return; }
+    if (!navigator.geolocation) { box.innerHTML = '<p class="small bad-t">이 폰에서는 위치를 쓸 수 없어요.</p>'; return; }
     box.innerHTML = '<p class="small muted">지금 위치를 찾는 중… (위치 허용을 물으면 [허용]을 눌러 주세요)</p>';
     navigator.geolocation.getCurrentPosition(function (pos) {
       call('placesHere', { lat: pos.coords.latitude, lng: pos.coords.longitude }).then(function (r) {
         r.results.forEach(function (x) { if (!x.here && x.km !== undefined) x.address = Math.round(x.km * 1000) + 'm · ' + x.address; });
         showRes(box, r.results, '');
         box.insertAdjacentHTML('afterbegin', '<p class="small muted" style="margin:6px 0 2px">맨 위는 지금 서 있는 곳, 아래는 바로 옆 가게예요. 맞는 줄을 누르세요.</p>');
-      }).catch(function (e) { box.innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
+      }).catch(function (e) { box.innerHTML = '<p class="small bad-t">' + esc(e.message) + '</p>'; });
     }, function (err) {
-      box.innerHTML = '<p class="small" style="color:var(--bad)">' + (err.code === 1 ? '위치 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 위치를 [허용]으로 바꿔 주세요.' : '위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.') + '</p>';
+      box.innerHTML = '<p class="small bad-t">' + (err.code === 1 ? '위치 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 위치를 [허용]으로 바꿔 주세요.' : '위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.') + '</p>';
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
   };
   if (!isNew) el('#e-del', sh).onclick = function () { deleteItemAsk(it); };
@@ -3688,7 +3692,7 @@ function relTotal(h, pars) {
 function roundPars(r) { return String((r && r.pars) || '').split(/[,\s]+/).filter(Boolean).map(Number); }
 function noteSwitch(pars) {
   var miss = pars.filter(Boolean).length < 18;
-  return '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><span class="small muted" style="white-space:nowrap">적는 방식</span><div class="mapsw"><button class="' + (!noteRel() ? 'on' : '') + '" data-note="strokes">타수</button><button class="' + (noteRel() ? 'on' : '') + '" data-note="rel">± 파 기준</button></div></div>' +
+  return '<div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><span class="small muted nowrap">적는 방식</span><div class="mapsw"><button class="' + (!noteRel() ? 'on' : '') + '" data-note="strokes">타수</button><button class="' + (noteRel() ? 'on' : '') + '" data-note="rel">± 파 기준</button></div></div>' +
     (noteRel() && miss ? '<div class="small" style="color:var(--warn);margin-top:2px">파 정보가 없는 홀은 타수로 적어요.</div>' : '');
 }
 /* 27홀 골프장: 설정 nines_<라운드ID> = "마운틴=4,5,…;레이크=…" → 그날 도는 전반·후반 코스 고르기 */
@@ -3706,7 +3710,7 @@ function ninesPick(r) {
     return '<select class="inp" data-nine="' + which + '" style="width:100%;min-height:40px;padding:4px 8px">' + (hit < 0 ? '<option value="">(모름)</option>' : '') +
       ns.map(function (n, i) { return '<option value="' + i + '"' + (i === hit ? ' selected' : '') + '>' + esc(n.name) + '</option>'; }).join('') + '</select>';
   }
-  return '<div class="small muted" style="margin-top:10px">⛳ 코스 (27홀) — 그날 배정된 코스를 고르면 파가 바뀌어요</div>' +
+  return '<div class="small muted mt10">⛳ 코스 (27홀) — 그날 배정된 코스를 고르면 파가 바뀌어요</div>' +
     '<div style="display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px;align-items:center;margin-top:10px"><span class="small">전반</span>' + sel('f', f) + '<span class="small">후반</span>' + sel('b', b) + '</div>';
 }
 /* 라운드 파 바꾸기: 화면은 바로 바꾸고(기다리지 않음) 서버 저장은 뒤에서. 실패하면 되돌림 */
@@ -3754,7 +3758,7 @@ function extraOptions(r) {
 function anyExtraScore(rid) { return S.D.scores.some(function (x) { if (x.round_id !== rid) return false; var t = totalOf(x); return t && t.x !== null; }); }
 /* 홀별 칸 아래: [＋ 추가 9홀] 또는 추가 코스 고르기·빼기 */
 function extraBar(r) {
-  if (!hasExtra(r)) return '<button class="btn" data-act="extra-add" style="width:100%;margin-top:10px">＋ 추가 9홀 (27홀 치는 날)</button>';
+  if (!hasExtra(r)) return '<button class="btn w100 mt10" data-act="extra-add">＋ 추가 9홀 (27홀 치는 날)</button>';
   var ops = extraOptions(r), p = roundPars(r), cur = p.slice(18, 27).join(','), hit = -1;
   ops.forEach(function (o, i) { if (hit < 0 && o.pars.join(',') === cur) hit = i; });
   return '<div style="display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-top:8px"><span class="small">추가 9홀</span>' +
@@ -3768,7 +3772,7 @@ function extraForm(rid, after) {
   var order = ops.map(function (o, i) { return { o: o, i: i, u: !!ninesOf(r) && used.indexOf(o.pars.join(',')) >= 0 }; }).sort(function (a, b) { return a.u - b.u; });
   var sh = sheet('<h3>＋ 추가 9홀</h3><p class="small muted">18홀을 돈 뒤 9홀을 더 치는 날, 추가로 도는 코스를 고르세요. 19~27번 칸에 적고, <b>합계와 순위에 들어갑니다.</b> (추가 9홀을 안 친 사람은 그만큼 합계가 적게 나와요)</p>' +
     order.map(function (x) { return '<button class="btn" style="width:100%;margin:4px 0;justify-content:space-between;display:flex" data-xo="' + x.i + '"><span>' + esc(x.o.name) + (x.u ? ' <span class="small muted">(오늘 18홀에 이미 돈 코스)</span>' : '') + '</span><span class="small muted">파 ' + x.o.pars.reduce(function (a, b) { return a + b; }, 0) + '</span></button>'; }).join('') +
-    '<button class="btn ghost" style="width:100%;margin-top:8px" data-close>취소</button>');
+    '<button class="btn ghost w100 mt8" data-close>취소</button>');
   els('[data-xo]', sh).forEach(function (b) {
     b.onclick = function () {
       var o = ops[Number(b.dataset.xo)], pars = p.slice(0, 18).concat(o.pars);
@@ -3807,7 +3811,7 @@ function viewScore() {
     '<div class="card sc-me"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><b style="min-width:0">' + (who === S.me.name ? '✍️ 내 스코어' : '✍️ ' + esc(who) + ' 님<br><span class="small muted" style="font-weight:400;white-space:nowrap">스코어 대신 입력</span>') + '</b>' +
       '<div class="row" style="flex:none;flex-wrap:nowrap;white-space:nowrap"><button class="btn sm' + (mode === 'half' ? ' pri' : '') + '" data-mode="half">전·후반</button><button class="btn sm' + (mode === 'holes' ? ' pri' : '') + '" data-mode="holes">홀별</button></div></div>' +
     (mode === 'half'
-      ? '<div class="sc-big" style="margin-top:12px"><div><div class="lab">전반</div>' + stepper('front', tt.f) + '</div><div><div class="lab">후반</div>' + stepper('back', tt.b) + '</div>' +
+      ? '<div class="sc-big mt12"><div><div class="lab">전반</div>' + stepper('front', tt.f) + '</div><div><div class="lab">후반</div>' + stepper('back', tt.b) + '</div>' +
         (NH === 27 ? '<div><div class="lab">추가 9홀</div>' + stepper('extra', tt.x) + '</div>' : '') +
         '<div class="sc-total"><div class="lab">합계</div><div class="sum" id="sum">' + (tt.f !== null || tt.b !== null || tt.x !== null ? tt.t : '-') + '</div></div></div>'
       : ninesPick(r) + noteSwitch(pars) + '<div class="holes' + (noteRel() ? ' rel' : '') + '">' + holes.map(function (h, i) {
@@ -3817,7 +3821,7 @@ function viewScore() {
               : i === 26 ? sumCell('추가', 'id="hx"', tt.x, hasP ? '(P' + (sumN(pars, 18, 27) || '-') + ')' : undefined) : '');
         }).join('') + '</div>' + extraBar(r) +
         '<div class="row" style="margin-top:12px;gap:14px;align-items:baseline"><span class="muted">합계' + (NH === 27 ? ' (27홀)' : '') + '</span><span><span class="sum" id="sum">' + (tt.f !== null || tt.b !== null || tt.x !== null ? tt.t : '-') + '</span> <span class="muted" id="sumrel">' + (relTotal(holes, pars) ? '(' + relTotal(holes, pars) + ')' : '') + '</span></span></div>') +
-    '<div class="row between" style="margin-top:8px"><span class="save-st muted" id="sst">' + esc(S.saveState) + '</span>' +
+    '<div class="row between mt8"><span class="save-st muted" id="sst">' + esc(S.saveState) + '</span>' +
       '<div class="row" style="white-space:nowrap;justify-content:flex-end;flex-wrap:wrap;flex:1 1 0;min-width:0">' + (tt.f !== null || tt.b !== null || tt.x !== null || filled(holes) ? '<button class="btn sm bad" data-act="score-clear">🗑️ 지우기</button>' : '') +
       (who !== S.me.name ? '<button class="btn sm" data-for="">내 스코어로 돌아가기</button>' : '') + '</div></div></div>';
 
@@ -3826,7 +3830,7 @@ function viewScore() {
     '<div class="card scan"><b>📋 스코어카드 사진으로 입력</b><div class="small muted" style="margin:4px 0 8px">종이 스코어카드를 찍으면 점수를 읽어서 채워 줍니다. 각자 카드(1인 카드)는 <b>갤러리</b>에서 여러 장을 한꺼번에 골라도 돼요. 저장 전에 확인할 수 있어요.</div>' +
       '<div class="scan-btns"><label class="btn pri">카드 찍기<input type="file" accept="image/*" capture="environment" data-scan hidden></label>' +
       '<label class="btn">갤러리<input type="file" accept="image/*" multiple data-scan hidden></label></div>' +
-      (String(r.cards || '').split(',').filter(Boolean).length ? '<div class="small muted" style="margin-top:6px">이 라운드 스코어카드 ' + String(r.cards).split(',').filter(Boolean).length + '장 · <a href="#" data-cards="' + esc(r.round_id) + '">보기</a></div>' : '') +
+      (String(r.cards || '').split(',').filter(Boolean).length ? '<div class="small muted mt6">이 라운드 스코어카드 ' + String(r.cards).split(',').filter(Boolean).length + '장 · <a href="#" data-cards="' + esc(r.round_id) + '">보기</a></div>' : '') +
     '</div>' +
     '<button class="btn big-btn" data-act="grp-open" style="margin:0 0 12px">⛳ ' + members.length + '명 함께 입력 (홀마다)</button>' +
     editor + '<div id="sc-tables">' + scoreTables(r) + '</div>' + photoCard(r.date, md(r.date) + ' ' + r.course + ' 사진', r.round_id);
@@ -3886,7 +3890,7 @@ function restSegHtml(r) {   // (이름 주의: segHtml은 일정 사이 이동 �
     return '<div class="seg-row"><div class="seg-h">' + s.i + '구간 <span class="muted">' + s.a + '~' + s.b + '번 홀</span></div><div class="seg-res">' + res + '</div>' +
       (s.done ? '<div class="seg-detail small muted">' + s.rows.slice().sort(function (x, y) { return x.sum - y.sum; }).map(function (x) { return esc(x.n) + ' ' + x.sum; }).join(' · ') + '</div>' : '') + '</div>';
   }).join('');
-  if (!isRO()) h += '<button class="btn sm" data-brk style="margin-top:6px">✂️ 구간 ' + (b.length ? '고치기' : '정하기') + '</button>';
+  if (!isRO()) h += '<button class="btn sm mt6" data-brk>✂️ 구간 ' + (b.length ? '고치기' : '정하기') + '</button>';
   return h;
 }
 function saveBreaks(rid, b, cb) {
@@ -3903,9 +3907,9 @@ function breaksForm(rid, after) {
     return '<h3>✂️ 쉼터 구간 정하기</h3><p class="small muted">' + md(r.date) + ' ' + esc(r.course) + ' · 쉼터 <b>바로 앞 홀</b>을 누르세요(최대 3곳). 18번은 자동으로 마지막 구간 끝이에요.</p>' +
       '<div class="aw-holes">' + Array.apply(null, Array(17)).map(function (_, i) { return '<button type="button" class="pick' + (sel.indexOf(i + 1) >= 0 ? ' on' : '') + '" data-bh="' + (i + 1) + '">' + (i + 1) + '<small>' + (sel.indexOf(i + 1) >= 0 ? '🍺' : '&nbsp;') + '</small></button>'; }).join('') + '</div>' +
       '<p class="small" style="margin:8px 0 0">구간: <b>' + (sel.length ? segs.join(' · ') : '(안 정함)') + '</b></p>' +
-      '<div class="row wrap-row" style="margin-top:6px"><button class="btn sm" data-bq="6,12">6홀씩 (6·12)</button><button class="btn sm" data-bq="9">전·후반 (9)</button><button class="btn sm ghost" data-bq="">지우기</button></div>' +
-      '<p class="small" id="bk-msg" style="color:var(--bad);min-height:18px"></p>' +
-      '<div class="row" style="justify-content:flex-end"><button class="btn" id="bk-x">취소</button><button class="btn pri" id="bk-ok">저장</button></div>';
+      '<div class="row wrap-row mt6"><button class="btn sm" data-bq="6,12">6홀씩 (6·12)</button><button class="btn sm" data-bq="9">전·후반 (9)</button><button class="btn sm ghost" data-bq="">지우기</button></div>' +
+      '<p class="small err-msg" id="bk-msg"></p>' +
+      '<div class="row row-end"><button class="btn" id="bk-x">취소</button><button class="btn pri" id="bk-ok">저장</button></div>';
   };
   var sh = sheet(draw());
   var bind = function () {
@@ -3932,7 +3936,7 @@ function awardsHtml(r) {
       return '<div class="aw-row"><span>' + AW[a.kind][0] + ' ' + AW[a.kind][1] + ' <span class="muted">' + Number(a.hole) + '번 홀</span></span><b class="aw-who">' + esc(a.member) + '</b>' +
         (mine && !isRO() ? '<button class="aw-del" data-awdel="' + esc(a.id) + '" aria-label="지우기">✕</button>' : '') + '</div>';
     }).join('') : '<p class="small muted" style="margin:6px 0">니어핀·롱기스트 수상자를 누구나 적을 수 있어요.</p>') +
-    (isRO() ? '' : '<div class="grid2 aw-btns" style="margin-top:8px"><button class="btn" data-aw="near">🎯 니어핀 적기</button><button class="btn" data-aw="long">🏌️ 롱기스트 적기</button></div>') +
+    (isRO() ? '' : '<div class="grid2 aw-btns mt8"><button class="btn" data-aw="near">🎯 니어핀 적기</button><button class="btn" data-aw="long">🏌️ 롱기스트 적기</button></div>') +
     '<div class="aw-sub">🐦 버디 · 이글 <span class="small muted">(홀별 스코어에서 저절로)</span></div>' +
     (birdieRows || '<p class="small muted" style="margin:4px 0 0">' + (anyHoles ? '아직 버디가 없어요.' : '홀별로 적으면 버디·이글을 저절로 세어 드려요.') + '</p>') +
     restSegHtml(r) + '</div>';
@@ -3962,8 +3966,8 @@ function awardForm(r, kind, preset) {
       var p = pars[i]; return '<button type="button" class="pick' + (p && !good(p) ? ' dim' : '') + (st.hole === i + 1 ? ' on' : '') + '" data-ah="' + (i + 1) + '">' + (i + 1) + (p ? '<small>P' + p + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
     '<label class="lb">누가?</label><div class="grid4">' + names.map(function (n) { return '<button type="button" class="pick' + (st.member === n ? ' on' : '') + '" data-am="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
-    '<p class="small" id="aw-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="aw-x">취소</button><button class="btn pri" id="aw-ok">저장</button></div>');
+    '<p class="small err-msg" id="aw-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="aw-x">취소</button><button class="btn pri" id="aw-ok">저장</button></div>');
   els('[data-ah]', sh).forEach(function (b) { b.onclick = function () { st.hole = Number(b.dataset.ah); els('[data-ah]', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   els('[data-am]', sh).forEach(function (b) { b.onclick = function () { st.member = b.dataset.am; els('[data-am]', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   el('#aw-x', sh).onclick = closeSheet;
@@ -4004,7 +4008,7 @@ function scoreTables(r) {
   var best = ranked.length ? ranked[0].t.t : null;
   var xcol = hasExtra(r) || rows.some(function (x) { return x.t && x.t.x !== null; });
   var table =
-    '<div class="card"><b>📋 ' + esc(r.course) + ' · ' + md(r.date) + ' 순위</b><div style="overflow-x:auto"><table class="tbl" style="margin-top:6px"><tr><th>이름</th><th>전반</th><th>후반</th>' + (xcol ? '<th>추가</th>' : '') + '<th>합계</th><th></th></tr>' +
+    '<div class="card"><b>📋 ' + esc(r.course) + ' · ' + md(r.date) + ' 순위</b><div style="overflow-x:auto"><table class="tbl mt6"><tr><th>이름</th><th>전반</th><th>후반</th>' + (xcol ? '<th>추가</th>' : '') + '<th>합계</th><th></th></tr>' +
     rows.sort(function (a, b) { return (a.t && a.t.done ? a.t.t : 999) - (b.t && b.t.done ? b.t.t : 999); }).map(function (x) {
       var t = x.t;
       var crown = t && t.done && t.t === best ? ' 👑' : '';
@@ -4042,7 +4046,7 @@ function overallHtml() {
       return '<tr' + (i === 0 && x.cnt ? ' class="first"' : '') + '><td>' + (x.cnt ? (i + 1) : '-') + '</td><td>' + esc(x.n) + '</td>' + x.per.map(function (p) { return '<td>' + (p === null ? '-' : p) + '</td>'; }).join('') +
         '<td><b>' + (x.cnt ? x.sum : '-') + '</b></td><td>' + (x.avg === null ? '-' : x.avg.toFixed(1)) + '</td></tr>';
     }).join('') + '</table>' +
-    '<div class="small" style="margin-top:6px">' + rs.map(function (r) {   // 라운드별 1등
+    '<div class="small mt6">' + rs.map(function (r) {   // 라운드별 1등
       var best = null; members.forEach(function (n) { var t = totalOf(scoreOf(r.round_id, n)); if (t && t.done && (!best || t.t < best.t)) best = { n: n, t: t.t }; });
       var ties = best ? members.filter(function (n) { var t = totalOf(scoreOf(r.round_id, n)); return t && t.done && t.t === best.t; }) : [];
       return '<div>⛳ ' + md(r.date) + ' ' + esc(r.course) + ' — ' + (best ? '👑 <b>' + ties.map(esc).join(', ') + '</b> ' + best.t + '타' : '<span class="muted">기록 없음</span>') + '</div>';
@@ -4165,9 +4169,9 @@ function reviewScorecard(res, r, shot) {
     '<div class="card" id="rv-pars"><b>⛳ 홀별 파(PAR)</b> <span class="small muted" id="rv-pars-help"></span>' +
       '<div class="holes">' + pars.map(function (v, k) { return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="1" class="' + (cardPars ? 'auto' : '') + '" data-par="' + k + '" value="' + (v || '') + '"></div>' +
         (k === 8 ? sumCell('전반', 'data-parsum="f"') : k === 17 ? sumCell('후반', 'data-parsum="b"') : ''); }).join('') + '</div>' +
-      '<div class="small" id="rv-par-sum" style="margin-top:4px"></div></div>' +
+      '<div class="small mt4" id="rv-par-sum"></div></div>' +
     '<p class="small"><b style="background:var(--auto);padding:0 4px;border-radius:4px">노란 칸</b>은 자동으로 읽은 값(카드에 적힌 그대로)입니다. 틀린 칸은 눌러서 고쳐 주세요.</p>' +
-    (res.fails && res.fails.length ? '<p class="small" style="color:var(--warn)">⚠️ ' + res.fails.join(', ') + '번째 사진은 읽지 못했어요. 그 사람 점수는 다시 찍거나 직접 입력해 주세요.</p>' : '') +
+    (res.fails && res.fails.length ? '<p class="small warn-t">⚠️ ' + res.fails.join(', ') + '번째 사진은 읽지 못했어요. 그 사람 점수는 다시 찍거나 직접 입력해 주세요.</p>' : '') +
     (shots.length ? '<details><summary class="small">찍은 사진 보기' + (shots.length > 1 ? ' (' + shots.length + '장)' : '') + '</summary>' + shots.map(function (u) { return '<img class="rimg" src="' + u + '">'; }).join('') + '</details>' : '');
   var taken = {}; players.forEach(function (p) { if (names.indexOf(p.member) >= 0) { if (taken[p.member]) p.member = ''; else taken[p.member] = 1; } });
   var noScore = function (n) { var t = totalOf(scoreOf(r.round_id, n)); return !t || (t.f === null && t.b === null); };
@@ -4177,16 +4181,16 @@ function reviewScorecard(res, r, shot) {
   players.forEach(function (p, i) {
     var h = p.raw.slice(0, 18); while (h.length < 18) h.push(null);
     var mem = names.indexOf(p.member) >= 0 ? p.member : '';
-    html += '<div class="card" data-pl="' + i + '"><div class="row between"><span class="small muted">' + (p._card ? p._card + '번째 사진 · ' : '') + '카드 이름: ' + esc(p.written || '없음') + (p._guess ? '<br><span style="color:var(--warn)">이름을 못 찾아 미리 골라 둠 — 맞는지 확인</span>' : '') + '</span>' +
+    html += '<div class="card" data-pl="' + i + '"><div class="row between"><span class="small muted">' + (p._card ? p._card + '번째 사진 · ' : '') + '카드 이름: ' + esc(p.written || '없음') + (p._guess ? '<br><span class="warn-t">이름을 못 찾아 미리 골라 둠 — 맞는지 확인</span>' : '') + '</span>' +
       '<select class="inp' + (p._guess ? ' plm-auto' : '') + '" data-plm style="width:auto;min-height:40px">' + ['<option value="">(회원 선택)</option>'].concat(names.map(function (n) { return '<option' + (n === mem ? ' selected' : '') + '>' + esc(n) + '</option>'; })).join('') + '</select></div>' +
       '<div class="holes">' + h.map(function (v, k) {
         var shown = v === null || v === undefined ? '' : (Number(v) > 0 && st.mode === 'relative' ? '+' + v : String(v));
         return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="3" class="' + (shown !== '' ? 'auto' : '') + '" data-ph="' + k + '" value="' + shown + '"></div>' +
           (k === 8 ? sumCell('전반', 'data-psum="f"') : k === 17 ? sumCell('후반', 'data-psum="b"') : '');
       }).join('') + '</div>' +
-      '<div class="small" data-pchk style="margin-top:6px"></div></div>';
+      '<div class="small mt6" data-pchk></div></div>';
   });
-  html += '<p class="small" id="rv-msg" style="color:var(--bad);min-height:18px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="rv-x">취소</button><button class="btn pri" id="rv-ok">이대로 저장</button></div>';
+  html += '<p class="small err-msg" id="rv-msg"></p><div class="row row-end"><button class="btn" id="rv-x">취소</button><button class="btn pri" id="rv-ok">이대로 저장</button></div>';
   var sh = sheet(html);
 
   function parVals() { return els('[data-par]', sh).map(function (x) { var n = parseInt(x.value, 10); return n >= 3 && n <= 6 ? n : null; }); }
@@ -4213,8 +4217,8 @@ function reviewScorecard(res, r, shot) {
     if (!same(p.in, b, rb)) bad.push('카드 후반 ' + p.in);
     if (!same(p.total, t, rt)) bad.push('카드 합계 ' + p.total);
     var empty = raw.filter(function (v) { return v === null; }).length;
-    card.querySelector('[data-pchk]').innerHTML = msg + (needPar ? ' <span style="color:var(--bad)">⚠️ 파가 빈 홀이 있어 계산할 수 없습니다</span>' : '') +
-      (bad.length ? ' <span style="color:var(--bad)">⚠️ ' + bad.join(', ') + '와 다름</span>' : '') + (empty ? ' <span style="color:var(--warn)">빈 칸 ' + empty + '개</span>' : '');
+    card.querySelector('[data-pchk]').innerHTML = msg + (needPar ? ' <span class="bad-t">⚠️ 파가 빈 홀이 있어 계산할 수 없습니다</span>' : '') +
+      (bad.length ? ' <span class="bad-t">⚠️ ' + bad.join(', ') + '와 다름</span>' : '') + (empty ? ' <span class="warn-t">빈 칸 ' + empty + '개</span>' : '');
     card.querySelector('[data-psum="f"]').textContent = f === null ? '-' : f;
     card.querySelector('[data-psum="b"]').textContent = b === null ? '-' : b;
     card.classList.toggle('sum-bad', bad.length > 0 || needPar);
@@ -4319,11 +4323,11 @@ function openPicker(inp) {
   inp.classList.add('picking');
   var p = document.createElement('div');
   p.className = 'picker';
-  p.innerHTML = '<div class="row between" style="flex-wrap:nowrap"><b style="white-space:nowrap">' + esc(cfg.title) + '</b><span class="small muted" style="white-space:nowrap">' + esc(cfg.hint === undefined ? '고르면 다음 홀로' : cfg.hint) + '</span></div>' +
+  p.innerHTML = '<div class="row between" style="flex-wrap:nowrap"><b class="nowrap">' + esc(cfg.title) + '</b><span class="small muted nowrap">' + esc(cfg.hint === undefined ? '고르면 다음 홀로' : cfg.hint) + '</span></div>' +
     '<div class="pk-grid">' + cfg.vals.map(function (x) {
       return '<button class="v' + (x.par ? ' par' : '') + (String(x.v) === cur ? ' on' : '') + '" data-pv="' + esc(x.v) + '">' + esc(x.big) + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>';
     }).join('') + '</div>' +
-    '<div class="row" style="margin-top:10px"><button class="btn" data-pk="clear" style="flex:1">지우기</button><button class="btn pri" data-pk="close" style="flex:1">닫기</button></div>';
+    '<div class="row mt10"><button class="btn f1" data-pk="clear">지우기</button><button class="btn pri f1" data-pk="close">닫기</button></div>';
   document.body.appendChild(p);
   document.body.classList.add('pk-open');
   // 고르는 칸이 고르기 창에 가리지 않게 위로 올림
@@ -4453,7 +4457,7 @@ function showCards(rid) {
     ids.map(function (id, i) {
       return '<div class="card" style="padding:10px;margin:8px 0"><div class="row between"><b class="small">' + (i + 1) + '번째</b>' +
         '<button class="btn sm bad" data-cdel="' + esc(id) + '">🗑️ 삭제</button></div><div data-cbox="' + i + '"></div></div>';
-    }).join('') + '<button class="btn" id="cx" style="margin-top:8px">닫기</button>');
+    }).join('') + '<button class="btn mt8" id="cx">닫기</button>');
   el('#cx', sh).onclick = closeSheet;
   ids.forEach(function (id, i) { showReceipt(id, el('[data-cbox="' + i + '"]', sh), 'full', (i + 1) + '번째 스코어카드'); });
   els('[data-cdel]', sh).forEach(function (b) {
@@ -4543,14 +4547,14 @@ function calcSettle() {
   var names = memberNames(), paid = {}, owed = {}, enjoyed = {}, support = {};
   names.forEach(function (n) { paid[n] = 0; owed[n] = 0; enjoyed[n] = 0; support[n] = 0; });
   var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, supportTotal = 0, byCat = {}, byDay = {}, byPhase = { pre: 0, mid: 0, post: 0 };
-  var bt = { byCat: {}, byPhase: { pre: 0, mid: 0, post: 0 }, common: 0, personal: 0, support: 0 };   // 실제 바트(영수증) — 보여 주기만
+  var bt = { byCat: {}, byPhase: { pre: 0, mid: 0, post: 0 }, common: 0, bank: 0, personal: 0, support: 0 };   // 실제 바트(영수증) — 보여 주기만
   (S.D.expenses || []).forEach(function (e) {
     var thb = expThb(e), sup = e.kind === '지원' ? thb : e.kind === '일부지원' ? expSup(e) : 0;
     var shared = thb - sup, parts = partsOf(e);
     var ph = phaseOf(e.date); total += thb; byPhase[ph] += thb;
     var y = expBt(e), yr = thb ? y / thb : 0; bt.byPhase[ph] += y;
     if (ph !== 'pre') { byCat[e.category] = (byCat[e.category] || 0) + thb; byDay[e.date] = (byDay[e.date] || 0) + thb; bt.byCat[e.category] = (bt.byCat[e.category] || 0) + y; }
-    if (e.payer === '공금' || e.payer === '통장') bt.common += y; else { bt.support += sup * yr; bt.personal += (thb - sup) * yr; }
+    if (e.payer === '공금' || e.payer === '통장') { bt.common += y; if (e.payer === '통장') bt.bank += y; } else { bt.support += sup * yr; bt.personal += (thb - sup) * yr; }
     parts.forEach(function (n) { if (enjoyed[n] !== undefined) enjoyed[n] += thb / parts.length; });
     if (e.payer === '공금') { common += thb; cashUsed += expCashThb(e); return; }
     if (e.payer === '통장') { bank += thb; return; }   // 회비 통장에서 낸 돈: 정산에서 빠짐, 바트 현금은 안 줄어듦
@@ -4612,13 +4616,13 @@ function safeMoveForm() {
     '<p class="small muted">은행 앱에서 세이프박스 돈을 계좌로 옮긴 뒤, 그 금액을 적어 주세요. 회비 통장 합계는 그대로이고 두 칸만 바뀝니다.</p>' +
     '<div class="small">지금 세이프박스 <b>' + won(sf) + '</b></div>' +
     '<label class="lb">옮긴 금액 (원)</label><input class="inp money" id="sm-amt" inputmode="numeric">' +
-    '<div class="small" id="sm-pre" style="margin-top:4px"></div>' +
-    '<p class="small" id="sm-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="sm-x">취소</button><button class="btn pri" id="sm-ok">옮기기</button></div>');
+    '<div class="small mt4" id="sm-pre"></div>' +
+    '<p class="small err-msg" id="sm-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="sm-x">취소</button><button class="btn pri" id="sm-ok">옮기기</button></div>');
   var inp = el('#sm-amt', sh);
   inp.oninput = function () {
     commaLive(inp, false); var v = Number(inp.value.replace(/[^\d]/g, '')) || 0;
-    el('#sm-pre', sh).innerHTML = v ? '→ 세이프박스 <b>' + won(sf - v) + '</b>' + (v > sf ? ' <span style="color:var(--bad)">(모자람)</span>' : '') : '';
+    el('#sm-pre', sh).innerHTML = v ? '→ 세이프박스 <b>' + won(sf - v) + '</b>' + (v > sf ? ' <span class="bad-t">(모자람)</span>' : '') : '';
   };
   el('#sm-x', sh).onclick = closeSheet;
   el('#sm-ok', sh).onclick = function () {
@@ -4631,10 +4635,10 @@ function viewMoney() {
   var c = calcSettle(), sub = S.moneyTab || 'list', fs = feeStats();
   var pct = c.cash ? Math.max(0, Math.min(100, c.cashLeft / c.cash * 100)) : 0;
   var head =
-    '<div class="card cash"><b style="white-space:nowrap">💰 공금 남은 돈</b>' +
+    '<div class="card cash"><b class="nowrap">💰 공금 남은 돈</b>' +
     '<div class="cbox"><div class="ctop"><span class="lab">💵 남은 바트 현금</span><b class="big">' + baht(c.cashLeft) + '</b></div>' +
-      '<div class="ctop" style="margin-top:2px"><span class="muted">처음 ' + baht(c.cash0) + (c.exThb ? ' + 환전 ' + baht(c.exThb) : '') + '</span><span>쓴돈 <span class="spent">' + baht(c.cashUsed) + '</span></span></div>' +
-      '<div class="bar-bg" style="margin-top:8px"><div class="bar-fg" style="width:' + pct + '%"></div></div>' +
+      '<div class="ctop mt2"><span class="muted">처음 ' + baht(c.cash0) + (c.exThb ? ' + 환전 ' + baht(c.exThb) : '') + '</span><span>쓴돈 <span class="spent">' + baht(c.cashUsed) + '</span></span></div>' +
+      '<div class="bar-bg mt8"><div class="bar-fg" style="width:' + pct + '%"></div></div>' +
       walletLine() + '</div>' +
     '<div class="cbox"><div class="ctop"><span class="lab">🏦 회비 통장</span><b class="big">' + won(fs.balance) + '</b></div>' +
       '<div class="small muted" style="text-align:right">' + esc(S.D.settings.fee_asof || '') + ' 기준' + (c.exThb ? ' + 추가 환전 반영' : '') + '</div>' + bankSplit(fs.balance) + '</div>' +
@@ -4684,7 +4688,7 @@ function viewEstimate(c) {
     .sort(function (a, b) { var w = function (k) { return k === '기타' ? 2 : k === '개인 용돈' ? 1 : 0; }; return w(a) !== w(b) ? w(a) - w(b) : (est[b] || 0) - (est[a] || 0); });   // 아래쪽 순서: … · 개인 용돈 · 기타
   var pct = total ? Math.round(actTotal / total * 100) : 0;
   return '<div class="card"><div class="row between"><b>📊 예상 대비 쓴 돈 (4인)</b><span class="small muted">관리자만 보여요</span></div>' +
-      '<div class="row between" style="margin-top:6px"><span class="small muted">예상 ' + won(total) + '<br>฿' + num(Math.round(total / R)) + '</span><b style="text-align:right">' + won(actTotal) + ' <span class="small muted">' + pct + '%</span><br><span class="est-thb">฿' + num(Math.round(actTotal / R)) + '</span></b></div>' + bar(actTotal, total) +
+      '<div class="row between mt6"><span class="small muted">예상 ' + won(total) + '<br>฿' + num(Math.round(total / R)) + '</span><b style="text-align:right">' + won(actTotal) + ' <span class="small muted">' + pct + '%</span><br><span class="est-thb">฿' + num(Math.round(actTotal / R)) + '</span></b></div>' + bar(actTotal, total) +
       cats.map(function (k) {
         var a = act[k] || 0, e = est[k] || 0, p = e ? Math.round(a / e * 100) : 0, ov = e && a > e;
         return '<div class="est-cat"><div class="row between" style="align-items:flex-start"><span><span class="' + (k === '개인 용돈' ? 'ico-soft' : '') + '">' + (icon[k] || '⭐') + '</span> ' + esc(k) + '</span><span class="small' + (ov ? ' est-over' : ' muted') + '" style="text-align:right">' +
@@ -4704,10 +4708,10 @@ function viewEstimate(c) {
       rows.map(function (r) {
         var mul = (r.cur === 'THB' ? R : 1) * (r.basis === '4인' ? 1 : 4), w = 0;
         ds.forEach(function (d) { w += estNum(r[dk(d)]) * mul; });
-        return '<button type="button" class="mrow mrow-btn" data-est="' + esc(r.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + (icon[r.category] || (/개인/.test(r.category || '') ? '👛' : '⭐')) + ' ' + esc(r.item) + '</b><span class="bal">' + won(w) + ' <span class="muted">›</span></span></div>' +
+        return '<button type="button" class="mrow mrow-btn" data-est="' + esc(r.id) + '"><div class="f1 mw0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + (icon[r.category] || (/개인/.test(r.category || '') ? '👛' : '⭐')) + ' ' + esc(r.item) + '</b><span class="bal">' + won(w) + ' <span class="muted">›</span></span></div>' +
           '<div class="small muted">' + esc(r.category || '기타') + ' · ' + payLb(r.pay) + ' · ' + (r.cur === 'KRW' ? '원' : '바트') + (r.basis === '4인' ? '' : ' · 한 사람 × 4명') + (r.where ? ' · ' + esc(r.where) : '') + '</div></div></button>';
       }).join('') +
-      (S.me.isAdmin ? '<button class="btn pri big-btn" data-act="est-add" style="margin-top:8px">＋ 예상 적기</button>' : '') + '</div>';
+      (S.me.isAdmin ? '<button class="btn pri big-btn mt8" data-act="est-add">＋ 예상 적기</button>' : '') + '</div>';
 }
 /* 📊 예상 적기·고치기 창 (오사카 앱에서 옮김 2026-12-03): 무엇·어디서·바트/원·4인 전체/1인·누가 내나·분류·날짜별 금액·메모 */
 /* 누가 내나: 태국 시트는 현금·회비·각자·(이름) 카드 — 시트에 있는 값도 고를 수 있게 (2026-12-03) */
@@ -4729,9 +4733,9 @@ function estimateForm(r) {
     '<label class="lb">누가 내나</label><div class="grid2" id="e-pay">' + payOpts().map(function (v) { return '<button type="button" class="pick' + (v === st.pay ? ' on' : '') + '" data-v="' + esc(v) + '">' + esc(payLb(v)) + '</button>'; }).join('') + '</div>' +
     '<label class="lb">분류 <span class="small muted">(지출 분류와 같아야 서로 비교돼요)</span></label><div class="grid4" id="e-cat">' + cats.map(function (c) { return '<button type="button" class="pick tile' + (c[0] === st.cat ? ' on' : '') + '" data-v="' + esc(c[0]) + '"><span class="ti">' + c[1] + '</span><span>' + esc(c[0]) + '</span></button>'; }).join('') + '</div>' +
     '<label class="lb">날짜별 금액 <span class="small muted" id="e-unit">(' + (st.cur === 'KRW' ? '원' : '바트') + ')</span></label>' +
-    ds.map(function (d) { return '<div class="row" style="gap:8px;margin-bottom:6px"><span style="min-width:5.5em">' + md(d) + '(' + wd(d) + ')</span><input class="inp money e-day" data-k="' + dk(d) + '" inputmode="decimal" style="flex:1" placeholder="0" value="' + (estNum(r[dk(d)]) ? num(estNum(r[dk(d)])) : '') + '"></div>'; }).join('') +
+    ds.map(function (d) { return '<div class="row" style="gap:8px;margin-bottom:6px"><span style="min-width:5.5em">' + md(d) + '(' + wd(d) + ')</span><input class="inp money e-day f1" data-k="' + dk(d) + '" inputmode="decimal" placeholder="0" value="' + (estNum(r[dk(d)]) ? num(estNum(r[dk(d)])) : '') + '"></div>'; }).join('') +
     '<label class="lb">메모</label><input class="inp" id="e-memo" value="' + esc(r.memo || '') + '">' +
-    '<p class="small" id="e-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<p class="small err-msg" id="e-msg"></p>' +
     '<div class="row between">' + (ed ? '<button class="btn bad" id="e-del">삭제</button>' : '<span></span>') + '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
   var sh = sheet(html);
   [['e-cur', 'cur'], ['e-basis', 'basis'], ['e-pay', 'pay'], ['e-cat', 'cat']].forEach(function (g) {
@@ -4761,17 +4765,17 @@ function walletLine() {
   return '<div class="wsub">👛 이 돈을 누가 갖고 있나요</div>' + w.list.map(function (h) {
     return '<div class="wrow"><span>' + esc(h.name) + (h.start && h.start !== h.left ? ' <span class="small muted">처음 ' + baht(h.start) + '</span>' : '') + '</span><b>' + baht(h.left) + '</b></div>';
   }).join('') +
-    (w.none ? '<div class="wrow"><span class="small" style="color:var(--warn)">지갑을 안 고른 지출 (눌러서 "누구 지갑"을 골라 주세요)</span><b style="color:var(--warn)">−' + baht(w.none) + '</b></div>' : '') +
+    (w.none ? '<div class="wrow"><span class="small warn-t">지갑을 안 고른 지출 (눌러서 "누구 지갑"을 골라 주세요)</span><b class="warn-t">−' + baht(w.none) + '</b></div>' : '') +
     movesHtml();
 }
 /* 공금 넘겨준 기록 + [🔁 공금 넘겨주기] 버튼 */
 function movesHtml() {
   var mv = (S.D.cashMoves || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  return '<div class="row wrap-row" style="margin-top:6px"><button class="btn sm" data-act="cash-move">🔁 공금 넘겨주기</button><button class="btn sm" data-act="cash-exch">💱 추가 환전</button></div>' +
+  return '<div class="row wrap-row mt6"><button class="btn sm" data-act="cash-move">🔁 공금 넘겨주기</button><button class="btn sm" data-act="cash-exch">💱 추가 환전</button></div>' +
     exchListHtml() +
     mv.filter(function (m) { return m.from !== '회비'; }).map(function (m) {
       var canDel = m.by === S.me.name || S.me.isAdmin, ex = m.from === '회비';
-      return '<div class="small" style="margin-top:4px">' + (ex ? '💱 ' + md(m.date) + ' 회비 환전 → ' + esc(m.to) + ' <b>' + baht(m.thb) + '</b> <span class="muted">(' + won(m.krw) + ')</span>'
+      return '<div class="small mt4">' + (ex ? '💱 ' + md(m.date) + ' 회비 환전 → ' + esc(m.to) + ' <b>' + baht(m.thb) + '</b> <span class="muted">(' + won(m.krw) + ')</span>'
         : '🔁 ' + md(m.date) + ' ' + esc(m.from) + ' → ' + esc(m.to) + ' <b>' + baht(m.thb) + '</b>') + (m.memo ? ' <span class="muted">' + esc(m.memo) + '</span>' : '') +
         (canDel ? ' <a href="#" data-mvdel="' + esc(m.id) + '">✕</a>' : '') + '</div>';
     }).join('');
@@ -4802,8 +4806,8 @@ function exchListHtml() {
     '<div class="exl-g exl-t"><span>합계</span><span></span><span>' + num(t) + '</span><span>' + num(k) + '</span><span><b>' + r2(avg) + '</b></span></div>' +
     (Math.abs(avg - sr) >= 0.005 ? '<div class="small" style="color:var(--warn);margin-top:6px">⚠️ 지금 정산 환율 ' + sr + '원이 환전 평균 ' + r2(avg) + '원과 달라요.' +
       (S.me.isAdmin ? ' <button class="btn sm" data-act="settle-rate" style="margin-left:4px">정산 환율 바꾸기</button>' : ' 관리자에게 알려 주세요.') + '</div>'
-      : '<div class="small muted" style="margin-top:6px">정산 환율 ' + sr + '원 = 환전 평균 ✓</div>') +
-    '<div class="small muted" style="margin-top:2px">줄을 누르면 자세히 볼 수 있어요</div>' +
+      : '<div class="small muted mt6">정산 환율 ' + sr + '원 = 환전 평균 ✓</div>') +
+    '<div class="small muted mt2">줄을 누르면 자세히 볼 수 있어요</div>' +
     '</details>';
 }
 /* 💱 추가 환전: 회비 통장 원화를 현지에서 바트로 바꿈 → 받은 사람 지갑 +바트, 회비 사용 +원화 */
@@ -4813,13 +4817,13 @@ function cashExchForm() {
   var st = { to: hs.indexOf(S.me.name) >= 0 ? S.me.name : (hs[0] || '') };
   var sh = sheet('<h3>💱 공금 추가 환전</h3><p class="small muted">회비 통장 돈을 바트로 더 바꿨을 때(한국 은행이든 현지든) 적어 주세요. 바트는 받은 사람 지갑(공금)에 더해지고, 원화는 회비 통장에서 빠집니다.</p>' +
     '<label class="lb">바꾼 바트를 받은 사람</label><div class="grid4" id="ex-to">' + names.map(function (n) { return '<button class="pick' + (n === st.to ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
-    '<div class="fx-grid x-money" style="margin-top:10px"><label class="mwrap"><span class="unit">THB</span><input class="inp money" id="ex-thb" inputmode="decimal" placeholder="0"></label><span>⇄</span><label class="mwrap won"><span class="unit">원</span><input class="inp money" id="ex-krw" inputmode="numeric" placeholder="0"></label></div>' +
+    '<div class="fx-grid x-money mt10"><label class="mwrap"><span class="unit">THB</span><input class="inp money" id="ex-thb" inputmode="decimal" placeholder="0"></label><span>⇄</span><label class="mwrap won"><span class="unit">원</span><input class="inp money" id="ex-krw" inputmode="numeric" placeholder="0"></label></div>' +
     '<p class="small muted" id="ex-rate" style="margin:4px 2px 0">원화는 <b>통장에서 실제로 나간 금액</b>(환전 영수증)을 적어 주세요. 환율은 저절로 계산돼요.' + (cashRate ? ' (참고: 오늘 현금 살 때 ' + cashRate.toFixed(2) + '원)' : '') + '</p>' +
-    '<div class="row" style="margin-top:8px;align-items:flex-start"><label class="lb" style="margin:0;padding-top:12px">날짜</label><div style="flex:1;min-width:0"><input type="date" class="inp" id="ex-date" style="width:100%" value="' + today + '">' +
+    '<div class="row" style="margin-top:8px;align-items:flex-start"><label class="lb" style="margin:0;padding-top:12px">날짜</label><div class="f1 mw0"><input type="date" class="inp w100" id="ex-date" value="' + today + '">' +
     '<p class="small muted" style="margin:2px 0 0;padding-left:13px">환전하거나 신청한 날</p></div></div>' +
     '<label class="lb">메모 (선택)</label><input class="inp" id="ex-memo" placeholder="예) 공항 환전소, ATM">' +
-    '<p class="small" id="ex-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" data-close>취소</button><button class="btn pri" id="ex-ok">저장</button></div>');
+    '<p class="small err-msg" id="ex-msg"></p>' +
+    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="ex-ok">저장</button></div>');
   els('#ex-to .pick', sh).forEach(function (b) { b.onclick = function () { st.to = b.dataset.v; els('#ex-to .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   var tIn = el('#ex-thb', sh), kIn = el('#ex-krw', sh);
   /* 바트·원화 둘 다 적으면 실제 환율을 보여 줌 (지금 환율로 미리 채우지 않음 — 2026-11-21 사용자 요청) */
@@ -4847,10 +4851,10 @@ function cashMoveForm() {
     '<label class="lb">주는 사람</label><div class="grid4" id="mv-from">' + hs.map(function (h) { return '<button class="pick' + (h.name === st.from ? ' on' : '') + '" data-v="' + esc(h.name) + '">' + esc(h.name) + '<br><span class="small">' + baht(h.left) + '</span></button>'; }).join('') + '</div>' +
     '<label class="lb">받는 사람</label><div class="grid4" id="mv-to">' + names.map(function (n) { return '<button class="pick" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
     '<label class="lb">금액 (바트)</label><input class="inp money" id="mv-thb" inputmode="decimal" placeholder="예) 5000">' +
-    '<div class="row" style="margin-top:8px"><label class="lb" style="margin:0">날짜</label><select class="inp" id="mv-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === (ds.indexOf(today) >= 0 ? today : ds[0]) ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
+    '<div class="row mt8"><label class="lb" style="margin:0">날짜</label><select class="inp f1" id="mv-date">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === (ds.indexOf(today) >= 0 ? today : ds[0]) ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
     '<label class="lb">메모 (선택)</label><input class="inp" id="mv-memo" placeholder="예) 마사지비 쓰라고">' +
-    '<p class="small" id="mv-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" data-close>취소</button><button class="btn pri" id="mv-ok">저장</button></div>');
+    '<p class="small err-msg" id="mv-msg"></p>' +
+    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="mv-ok">저장</button></div>');
   ['from', 'to'].forEach(function (k) {
     els('#mv-' + k + ' .pick', sh).forEach(function (b) { b.onclick = function () { st[k] = b.dataset.v; els('#mv-' + k + ' .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   });
@@ -4938,7 +4942,7 @@ function viewSettle(c) {
     var g = gone[k];
     html += '<p class="small" style="color:var(--warn);margin:8px 0 0">⚠️ 전에 <b>' + esc(k.replace('>', ' → ')) + '</b>' + (g.amt ? ' ' + won(Number(g.amt)) : '') + '을 "' + g.what.join('·') + '"로 표시했지만, 지출이 바뀌어 지금 계산에는 없어요. 이미 주고받은 돈이면 서로 돌려주거나 관리자와 맞춰 주세요.</p>';
   });
-  if (allDone) html += '<p class="chip" style="margin-top:8px">🎉 송금이 모두 끝났습니다. 정산 종료!</p>';
+  if (allDone) html += '<p class="chip mt8">🎉 송금이 모두 끝났습니다. 정산 종료!</p>';
   html += shareRow('settle', '정산 결과 · 누가 누구에게') + '</div>';
 
   // 회원별
@@ -4946,8 +4950,8 @@ function viewSettle(c) {
   names.forEach(function (n) {
     var b = c.net[n], cls = b > 0 ? 'good' : b < 0 ? 'bad' : '';
     html += '<div class="mrow"><div><b>' + esc(n) + '</b>' + (settleOn('confirm', n, sig) ? ' <span class="chip">✓ 확인</span>' : '') +
-      '<div class="small muted">내가 낸 공동경비 ' + baht(c.paid[n]) + '<br>− 나눠 낼 몫 ' + baht(c.owed[n]) + ' = <b>' + (c.paid[n] - c.owed[n] >= 0 ? '+' : '−') + baht(Math.abs(Math.round((c.paid[n] - c.owed[n]) * 100) / 100)) + '</b></div>' +
-      '<div class="small muted">(참고) 공금·지원까지 합친 내 몫 ' + baht(Math.round(c.enjoyed[n])) + ' (약 ' + wonShort(c.enjoyed[n] * c.rate) + ')</div></div>' +
+      '<div class="small muted">내가 낸 공동경비 ' + wonShort(c.paid[n] * c.rate) + '<br>− 나눠 낼 몫 ' + wonShort(c.owed[n] * c.rate) + ' = <b>' + (c.paid[n] - c.owed[n] >= 0 ? '+' : '−') + wonShort(Math.abs(c.paid[n] - c.owed[n]) * c.rate) + '</b></div>' +
+      '<div class="small muted">(참고) 공금·지원까지 합친 내 몫 약 ' + wonShort(c.enjoyed[n] * c.rate) + '</div></div>' +
       '<div class="bal ' + cls + '">' + (!b ? '0원' : (b > 0 ? '받을 돈<br>' : '보낼 돈<br>') + won(Math.abs(b))) + '</div></div>';
   });
   html += '</div>';
@@ -4960,8 +4964,8 @@ function viewSettle(c) {
   names.forEach(function (n) {
     if (!c.support[n]) return;
     html += '<div class="mrow"><div><b>' + esc(n) + '</b> 님 <span class="small muted">덕분에 잘 먹고 잘 놀았습니다!</span><div class="small">' +
-      sups.filter(function (e) { return e.payer === n; }).map(function (e) { return md(e.date) + ' ' + esc(e.title || e.category) + ' ' + baht(e.kind === '지원' ? e.thb : e.support_thb); }).join(' · ') +
-      '</div></div><div class="bal good">' + baht(c.support[n]) + '<br><span class="small">' + wonShort(c.support[n] * c.rate) + '</span></div></div>';
+      sups.filter(function (e) { return e.payer === n; }).map(function (e) { return md(e.date) + ' ' + esc(e.title || e.category) + ' ' + wonShort((e.kind === '지원' ? expThb(e) : expSup(e)) * c.rate); }).join(' · ') +
+      '</div></div><div class="bal good">' + wonShort(c.support[n] * c.rate) + '</div></div>';   /* 원화 크게 (A9와 같게 2026-12-03) */
   });
   html += '</div>';
   }
@@ -4970,15 +4974,15 @@ function viewSettle(c) {
   html += '<div class="card"><b>📊 어디에 썼나</b>' + catOrder(c.byCat).map(function (k) {
     return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b class="cat-amt">' + won(Math.round(c.byCat[k] * c.rate)) + '<small>' + btSm(c.bt.byCat[k]) + '</small></b></div>';   // 원화 크게·바트 작게 (2026-12-03 사용자 A9)
   }).join('') +
-  (c.byPhase.pre ? '<div class="small muted" style="margin-top:8px">여행 중·뒤에 쓴 돈만 · 여행 전 ' + wonShort(c.byPhase.pre * c.rate) + '은 빼고</div>' : '') +   // 위 총 지출과 합이 다른 까닭
-  '<div class="small muted" style="margin-top:8px">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
+  (c.byPhase.pre ? '<div class="small muted mt8">여행 중·뒤에 쓴 돈만 · 여행 전 ' + wonShort(c.byPhase.pre * c.rate) + '은 빼고</div>' : '') +   // 위 총 지출과 합이 다른 까닭
+  '<div class="small muted mt8">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
 
   // 확인 · 출력
   html += '<div class="card"><b>✅ 정산 확인</b><p class="small muted">내용을 확인했으면 눌러 주세요. 4명 모두 누르면 정산 확정입니다. 이상한 지출은 그 지출을 눌러 메모를 남겨 주세요.</p>' +
     '<div class="cf-chips" style="grid-template-columns:repeat(' + names.length + ',1fr)">' + names.map(function (n) { return '<span class="chip' + (settleOn('confirm', n, sig) ? '' : ' warn') + '">' + esc(n) + (settleOn('confirm', n, sig) ? ' ✓' : ' …') + '</span>'; }).join('') + '</div>' +
     (names.some(function (n) { return settleStale('confirm', n, sig); }) ? '<p class="small" style="color:var(--warn);margin:6px 0 0">⚠️ 확인한 뒤에 지출이 바뀌어서, 바뀌기 전에 확인한 사람은 다시 눌러야 합니다.</p>' : '') +
     '<button class="btn ' + (settleOn('confirm', S.me.name, sig) ? '' : 'pri ') + 'big-btn" data-mark="confirm" data-stamp="' + sig + '" data-on="' + (settleOn('confirm', S.me.name, sig) ? '' : '1') + '">' + (settleOn('confirm', S.me.name, sig) ? '확인 취소' : '확인했어요') + '</button>' +
-    (allOk ? '<p class="chip" style="margin-top:8px">🎉 4명 모두 확인 — 정산 확정</p>' : '') + '</div>' +
+    (allOk ? '<p class="chip mt8">🎉 4명 모두 확인 — 정산 확정</p>' : '') + '</div>' +
     '<div class="row wrap-row no-print"><button class="btn" data-act="exp-csv">📊 엑셀 받기</button><button class="btn" data-act="exp-print">🖨️ 인쇄 · PDF</button></div>';
   return html;
 }
@@ -5031,12 +5035,12 @@ function viewFee() {
     box('bank', '통장 잔고', wonShort(balance), asof) + '</div>' +
     '<p class="small muted" style="margin:0 2px 6px;text-align:center">위 칸을 누르면 아래 내용이 바뀌어요</p>';
   var unpaidRows = unpaid
-    ? '<div class="kv" style="color:var(--warn)"><span>안 들어온 회비</span><b>' + won(unpaid) + '</b></div>' +
-      '<div class="kv" style="color:var(--warn)"><span>다 들어오면 잔고</span><b>' + won(balance + unpaid) + '</b></div>'
+    ? '<div class="kv warn-t"><span>안 들어온 회비</span><b>' + won(unpaid) + '</b></div>' +
+      '<div class="kv warn-t"><span>다 들어오면 잔고</span><b>' + won(balance + unpaid) + '</b></div>'
     : '<div class="kv" style="color:var(--good)"><span>✅ 모두 완납</span><b></b></div>';
   if (fv === 'paid') {
-    html += '<div class="card"><div class="row between" style="flex-wrap:wrap"><b>👥 회원별 납부 현황</b><span class="small muted" style="white-space:nowrap">1인 목표 ' + won(target) + '</span></div>' +
-      '<div style="margin-top:6px">' + '<div class="kv"><span>총 납부</span><b>' + won(paidTotal) + '</b></div>' + unpaidRows + '</div>';
+    html += '<div class="card"><div class="row between" style="flex-wrap:wrap"><b>👥 회원별 납부 현황</b><span class="small muted nowrap">1인 목표 ' + won(target) + '</span></div>' +
+      '<div class="mt6">' + '<div class="kv"><span>총 납부</span><b>' + won(paidTotal) + '</b></div>' + unpaidRows + '</div>';
     names.forEach(function (n) {
       var p = paidBy[n], left = target - p, pct = target ? Math.min(100, p / target * 100) : 0;
       var rows = fees.filter(function (f) { return f.member === n; });
@@ -5049,24 +5053,24 @@ function viewFee() {
           return '<div class="fee-y"><span>' + esc(lab) + (S.me.isAdmin ? ' <a href="#" data-feedel="in:' + esc(f.id) + '">✕</a>' : '') + '</span><span>' + won(f.amount) + '</span></div>';
         }).join('') + '</div>';
     });
-    html += (S.me.isAdmin ? '<button class="btn sm" data-act="fee-in" style="margin-top:8px">＋ 입금 기록 (관리자)</button>' : '') + '</div>';
+    html += (S.me.isAdmin ? '<button class="btn sm mt8" data-act="fee-in">＋ 입금 기록 (관리자)</button>' : '') + '</div>';
   } else if (fv === 'use') {
     html += '<div class="card"><b>📤 회비 사용 내역</b>' +
       '<div class="use-tot"><span>사용 합계</span><b>' + won(useTotal) + '</b></div>' +
       (uses.length ? uses.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); }).map(function (u) {
-        return '<button type="button" class="mrow mrow-btn" data-feeuse="' + esc(u.ex ? 'ex:' + u.mvid : u.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(u.title) + '</b><span class="bal">' + won(u.amount) + ' <span class="muted">›</span></span></div><div class="small muted">' + esc(u.date) + '</div><div class="small muted">' + esc(u.by) + (u.memo ? ' · ' + esc(u.memo) : '') + '</div></div></button>';
+        return '<button type="button" class="mrow mrow-btn" data-feeuse="' + esc(u.ex ? 'ex:' + u.mvid : u.id) + '"><div class="f1 mw0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(u.title) + '</b><span class="bal">' + won(u.amount) + ' <span class="muted">›</span></span></div><div class="small muted">' + esc(u.date) + '</div><div class="small muted">' + esc(u.by) + (u.memo ? ' · ' + esc(u.memo) : '') + '</div></div></button>';
       }).join('') : '<p class="muted small">아직 사용 기록이 없습니다.</p>') +
-      (S.me.isAdmin ? '<button class="btn sm" data-act="fee-use" style="margin-top:8px">＋ 사용 기록 (관리자)</button>' : '') + '</div>';
+      (S.me.isAdmin ? '<button class="btn sm mt8" data-act="fee-use">＋ 사용 기록 (관리자)</button>' : '') + '</div>';
   } else {
     html += '<div class="card"><b>🏦 통장 잔고</b>' + (asof ? ' <span class="small muted">(' + esc(s.fee_asof) + ' 기준)</span>' : '') +
-      '<div style="margin-top:6px">' +
+      '<div class="mt6">' +
       '<div class="kv"><span>총 납부</span><b>' + won(paidTotal) + '</b></div>' +
       '<div class="kv"><span>이자 등</span><b>' + (interest >= 0 ? '+' : '−') + won(Math.abs(interest)) + '</b></div>' +
       '<div class="kv"><span>사용</span><b>−' + won(useTotal) + '</b></div>' +
       '<div class="kv" style="font-size:calc(17px*var(--fs))"><span><b>통장 잔고</b></span><b style="color:var(--pri)">' + won(balance) + '</b></div>' +
       unpaidRows + '</div>' +
-      (S.me.isAdmin ? '<button class="btn sm" data-act="fee-bank" style="margin-top:8px">🏦 통장 잔고 맞추기 (관리자)</button>' : '') +
-      '<p class="small muted" style="margin-top:8px">환전한 바트(공금)는 여행에서 쓰고, 남은 공금은 돌아와서 회비로 다시 넣으면 됩니다.</p></div>';
+      (S.me.isAdmin ? '<button class="btn sm mt8" data-act="fee-bank">🏦 통장 잔고 맞추기 (관리자)</button>' : '') +
+      '<p class="small muted mt8">환전한 바트(공금)는 여행에서 쓰고, 남은 공금은 돌아와서 회비로 다시 넣으면 됩니다.</p></div>';
   }
   return html;
 }
@@ -5104,7 +5108,7 @@ function expenseForm(e, preset) {
   }
   var html =
     '<h3>' + (isNew ? '＋ 지출 적기' : (canEdit ? '✏️ 지출 고치기' : '🧾 지출')) + '</h3>' +
-    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp" id="x-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + dLb(d) + '</option>'; }).join('') + '<option value="__pick">📅 다른 날짜 고르기…</option></select>' +
+    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp f1" id="x-date">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + dLb(d) + '</option>'; }).join('') + '<option value="__pick">📅 다른 날짜 고르기…</option></select>' +
       '<input type="date" id="x-date-pick" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></div>' +
     '<div class="rc-box"><div class="row wrap-row"><label class="btn pri sm">영수증 찍기<input type="file" accept="image/*" capture="environment" id="x-cam" hidden></label>' +
       '<label class="btn sm">갤러리<input type="file" accept="image/*" id="x-pic" hidden></label></div>' +
@@ -5116,7 +5120,7 @@ function expenseForm(e, preset) {
     '<div class="fx-grid x-money"><label class="mwrap"><span class="unit">THB</span><input class="inp money" id="x-thb" inputmode="decimal" placeholder="0" value="' + esc(e.thb) + '"></label><span>⇄</span><label class="mwrap won"><span class="unit">원</span><input class="inp money" id="x-krw" inputmode="numeric" placeholder="0" value="' + esc(e.krw ? num(e.krw) : '') + '"></label></div>' +
     '<button class="btn card-tg' + (st.card ? ' on' : '') + '" id="x-card" type="button">' + (st.card ? '💳 카드로 냄 ✓ (바트·원 따로 적기)' : '💳 카드로 냈어요 (빠진 원화를 직접 적기)') + '</button>' +
     '<label class="lb">누가 냈나요</label><div id="x-payer"><div class="grid2"><button class="pick wide' + (st.payer === '공금' ? ' on' : '') + '" data-v="공금">💰 공금(바트)</button><button class="pick wide' + (st.payer === '통장' ? ' on' : '') + '" data-v="통장">🏦 회비(원화)</button></div>' +
-      '<div class="grid4" style="margin-top:6px">' + names.map(function (n) { return '<button class="pick' + (n === st.payer ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="grid4 mt6">' + names.map(function (n) { return '<button class="pick' + (n === st.payer ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>' +
     '<div id="x-kind-box"><label class="lb">어떻게 나눌까요</label><div class="grid3" id="x-kind">' +
       [['공동', '👥', '다 같이'], ['지원', '🙏', '지원(쏨)'], ['일부지원', '🙏', '일부 지원']].map(function (k) { return '<button class="pick tile' + (k[0] === st.kind ? ' on' : '') + '" data-v="' + k[0] + '"><span class="ti">' + k[1] + '</span><span>' + k[2] + '</span></button>'; }).join('') + '</div>' +
     '<p class="small muted" id="x-kind-help"></p></div>' +
@@ -5126,10 +5130,10 @@ function expenseForm(e, preset) {
     '<div id="x-sup-box"><label class="lb">지원한 금액 (바트) — 나머지만 나눕니다</label><input class="inp money" id="x-sup" inputmode="decimal" value="' + esc(e.support_thb) + '"></div>' +
     '<div id="x-parts-box"><label class="lb">함께한 사람 (빠진 사람은 눌러서 해제)</label><div class="grid4" id="x-parts">' + names.map(function (n) { return '<button class="pick' + (st.parts.indexOf(n) >= 0 ? ' on' : '') + '" data-v="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div></div>' +
     '<label class="lb">무엇에</label><div class="grid4" id="x-cat">' + CATS.map(function (c) { return '<button class="pick tile' + (c[0] === st.cat ? ' on' : '') + '" data-v="' + c[0] + '"><span class="ti">' + c[1] + '</span><span>' + c[0] + '</span></button>'; }).join('') + '</div>' +
-    '<input class="inp" id="x-title" placeholder="가게 이름이나 내용 (선택)" value="' + esc(e.title) + '" style="margin-top:8px">' +
+    '<input class="inp mt8" id="x-title" placeholder="가게 이름이나 내용 (선택)" value="' + esc(e.title) + '">' +
     '<label class="lb">메모</label><textarea class="inp" id="x-memo" rows="2">' + esc(e.memo) + '</textarea>' +
     (e.created_by ? '<p class="small muted">적은 사람: ' + esc(e.created_by) + (e.updated_at ? ' · ' + esc(atLocal(e.updated_at)) : '') + '</p>' : '') +
-    '<p class="small" id="x-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<p class="small err-msg" id="x-msg"></p>' +
     '<div class="row between">' + (!isNew && canEdit ? '<button class="btn bad" id="x-del">삭제</button>' : '<span></span>') +
     '<div class="row"><button class="btn" id="x-x">' + (canEdit ? '취소' : '닫기') + '</button>' + (canEdit ? '<button class="btn pri" id="x-ok">저장</button>' : '') + '</div></div>';
   var sh = sheet(html);
@@ -5434,8 +5438,8 @@ function vouchersHtml() {
   fl.sort(vSort); none.sort(vSort);
   return '<div class="card"><div class="row between"><b>📄 바우처</b><span class="small muted">' + (vs.length ? vs.length + '개' : '') + '</span></div>' +
     // 안내(작은 글씨)와 '없음'(점선 상자)을 나눠 보이게 (2026-11-21 사용자: 두 내용이 섞여 보임). 바우처가 없으면 안내는 숨김
-    (vs.length ? '<div class="small muted" style="margin-top:4px">누르면 화면 가득 보여요. 이 칸을 한 번 열어 두면 폰에 저장돼서 인터넷이 약해도 열려요. <span id="v-pre"></span></div>' : '<span id="v-pre"></span>') +
-    (vs.length ? '' : '<div class="empty-box">📭 <b>아직 올린 바우처가 없습니다.</b>' + (S.me.isAdmin ? '<div class="small muted" style="margin-top:4px">구글 드라이브 「여행 자료 폴더 › 바우처」에 PDF·사진을 넣거나 아래 버튼으로 올려 주세요.</div>' : '<div class="small muted" style="margin-top:4px">관리자가 올리면 여기에 보여요.</div>') + '</div>') +
+    (vs.length ? '<div class="small muted mt4">누르면 화면 가득 보여요. 이 칸을 한 번 열어 두면 폰에 저장돼서 인터넷이 약해도 열려요. <span id="v-pre"></span></div>' : '<span id="v-pre"></span>') +
+    (vs.length ? '' : '<div class="empty-box">📭 <b>아직 올린 바우처가 없습니다.</b>' + (S.me.isAdmin ? '<div class="small muted mt4">구글 드라이브 「여행 자료 폴더 › 바우처」에 PDF·사진을 넣거나 아래 버튼으로 올려 주세요.</div>' : '<div class="small muted mt4">관리자가 올리면 여기에 보여요.</div>') + '</div>') +
     (fl.length ? '<div class="vday">✈️ 항공권 <span class="small muted" style="font-weight:400">· 가는 날·오는 날 일정에도 보여요</span></div>' + fl.map(vRow).join('') : '') +
     Object.keys(days).sort().map(function (d) { return '<div class="vday">' + md(d) + '(' + wd(d) + ')</div>' + days[d].sort(vSort).map(vRow).join(''); }).join('') +
     (none.length ? '<div class="vday">날짜 없음</div>' + none.map(vRow).join('') : '') +
@@ -5472,8 +5476,8 @@ function voucherUpForm(file) {
   var sh = sheet('<h3>＋ 바우처 올리기</h3><p class="small muted">' + esc(file.name) + ' (' + vSize(file.size) + ')</p>' +
     '<label class="lb">이름</label><input class="inp" id="vu-t" maxlength="60" value="' + esc(base) + '" placeholder="예) 타이항공 전자항공권">' +
     '<label class="lb">어느 날 바우처인가요?</label><select class="inp" id="vu-d"><option value="">날짜 없음 (전체 목록에만)</option>' + ds.map(function (d) { return '<option value="' + d + '">' + md(d) + '(' + wd(d) + ') · ' + esc(dayLabel(d)) + '</option>'; }).join('') + '</select>' +
-    '<p class="small" id="vu-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" data-close>취소</button><button class="btn pri" id="vu-ok">올리기</button></div>');
+    '<p class="small err-msg" id="vu-msg"></p>' +
+    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="vu-ok">올리기</button></div>');
   el('#vu-ok', sh).onclick = function () {
     var b = el('#vu-ok', sh); b.disabled = true; b.textContent = '올리는 중…';
     var fr = new FileReader();
@@ -5695,13 +5699,13 @@ function photoCard(date, title, rid) {
   var ps = photosOf(date, rid), shown = photosShown(date, rid);
   return '<div class="card" data-pdate="' + date + '"' + (rid ? ' data-pround="' + esc(rid) + '"' : '') + ' data-ptitle="' + esc(title || '') + '"><div class="row between"><b>📸 ' + esc(title || md(date) + ' 사진') + '</b>' + ((S.D.photos || []).length ? '<button class="linkbtn small" data-pall-open>전체 사진 ›</button>' : '') + '<span class="small muted">' + (ps.length ? (phBy ? shown.length + '/' : '') + ps.length + '장' : '') + '</span></div>' +
     phByHtml(ps) +
-    (isRO() ? (ps.length ? '' : '<div class="small muted" style="margin-top:4px">사진이 없어요.</div>') : (ps.length || rid ? '' : '<div class="small muted" style="margin-top:4px">이날 찍은 사진을 올려 두면 모두 같이 볼 수 있어요. 여러 장을 한꺼번에 골라도 돼요.</div>') +
-    '<div class="scan-btns" style="margin-top:8px"><label class="btn pri">사진 찍기<input type="file" accept="image/*" capture="environment" data-pup="' + date + '" hidden></label>' +
+    (isRO() ? (ps.length ? '' : '<div class="small muted mt4">사진이 없어요.</div>') : (ps.length || rid ? '' : '<div class="small muted mt4">이날 찍은 사진을 올려 두면 모두 같이 볼 수 있어요. 여러 장을 한꺼번에 골라도 돼요.</div>') +
+    '<div class="scan-btns mt8"><label class="btn pri">사진 찍기<input type="file" accept="image/*" capture="environment" data-pup="' + date + '" hidden></label>' +
     '<label class="btn">갤러리<input type="file" accept="image/*" multiple data-pup="' + date + '" hidden></label></div>') +
     '<div class="small" data-pst style="margin-top:6px;color:var(--pri)"></div>' +
     '<div data-psbar>' + psbarHtml(date) + '</div><div class="pgrid" data-pg>' + pgridHtml(date, rid) + '</div>' +
-    (phBy && ps.length && !shown.length ? '<div class="small muted" style="margin-top:6px">이날은 ' + esc(phBy) + ' 님이 올린 사진이 없어요.</div>' : '') +
-    (rid && !isRO() ? '<div class="small muted" style="margin-top:6px">골프장에서 찍은 사진만 보여요. 그날 사진 전부는 일정 탭에 있어요.</div>' : '') +
+    (phBy && ps.length && !shown.length ? '<div class="small muted mt6">이날은 ' + esc(phBy) + ' 님이 올린 사진이 없어요.</div>' : '') +
+    (rid && !isRO() ? '<div class="small muted mt6">골프장에서 찍은 사진만 보여요. 그날 사진 전부는 일정 탭에 있어요.</div>' : '') +
     (ps.length ? '<div class="small muted" data-phint style="margin-top:6px' + (pSel && pSel.date === date ? ';display:none' : '') + '">사진을 꾹 누르면 여러 장 골라 폰에 저장하거나 지울 수 있어요.</div>' : '') + '</div>';
 }
 /* 폰에 저장: 파일로 내려받음 → 갤러리 'Download' 앨범에 들어감 (src = File/Blob 또는 data: 주소) */
@@ -5738,9 +5742,9 @@ function psbarHtml(date) {
   if (!pSel || pSel.date !== date) return '';
   var ids = Object.keys(pSel.ids), n = ids.length, nd = ids.filter(function (id) { var p = (S.D.photos || []).filter(function (x) { return x.id === id; })[0]; return p && canDelPhoto(p); }).length;
   var nMine = ids.filter(function (id) { var p = (S.D.photos || []).filter(function (x) { return x.id === id; })[0]; return p && p.by === S.me.name; }).length;   // 내 사진은 폰에 이미 있을 수 있어 알려 줌 (2026-11-20)
-  return '<div class="psbar"><div class="row between" style="width:100%"><b>' + (n ? n + '장 골랐어요' + (nMine ? ' <span class="small" style="font-weight:400;color:var(--sub)">(내 사진 ' + nMine + '장 포함)</span>' : '') : '사진을 눌러 고르세요') + '</b><button class="btn sm" data-psx>취소</button></div>' +
-    '<div class="row" style="width:100%;gap:8px"><button class="btn sm pri" data-pssave style="flex:1"' + (n ? '' : ' disabled') + '>📥 폰에 저장</button>' +
-    (isRO() ? '' : '<button class="btn sm bad" data-psdel style="flex:1"' + (nd ? '' : ' disabled') + '>🗑️ 지우기' + (nd && nd < n ? ' (' + nd + ')' : '') + '</button>') + '</div></div>';
+  return '<div class="psbar"><div class="row between w100"><b>' + (n ? n + '장 골랐어요' + (nMine ? ' <span class="small" style="font-weight:400;color:var(--sub)">(내 사진 ' + nMine + '장 포함)</span>' : '') : '사진을 눌러 고르세요') + '</b><button class="btn sm" data-psx>취소</button></div>' +
+    '<div class="row" style="width:100%;gap:8px"><button class="btn sm pri f1" data-pssave' + (n ? '' : ' disabled') + '>📥 폰에 저장</button>' +
+    (isRO() ? '' : '<button class="btn sm bad f1" data-psdel' + (nd ? '' : ' disabled') + '>🗑️ 지우기' + (nd && nd < n ? ' (' + nd + ')' : '') + '</button>') + '</div></div>';
 }
 function refreshPhotoGrid(date) {
   els('[data-pdate="' + date + '"]').forEach(function (card) {
@@ -5873,7 +5877,7 @@ function photosAllShown() {
 function photosCard() {
   var n = (S.D.photos || []).length; if (!n) return '';
   return '<button class="card pall-card" data-pall-open><div class="row between"><b>📸 사진 ' + n + '장 · 모아 보기</b><span class="muted small">›</span></div>' +
-    '<div class="small muted" style="margin-top:2px">날짜별로 · 찍은 사람별로 · 크게 넘겨 보기</div></button>';
+    '<div class="small muted mt2">날짜별로 · 찍은 사람별로 · 크게 넘겨 보기</div></button>';
 }
 var pallSel = null, pDrag = null, pDragEnd = 0;
 function openGallery() {
@@ -5887,7 +5891,7 @@ function openGallery() {
       '<div class="row between" style="align-items:center"><h3 style="margin:0">📸 사진 모아 보기 <span class="muted small">' + every.length + '장</span></h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
       phByHtml(every) +
       '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' + (pallSel
-        ? '<button class="btn pri" data-pall-save style="flex:1 1 100%">📥 선택한 ' + Object.keys(pallSel).length + '장 저장</button><button class="btn" data-pall-all style="flex:1">' + (Object.keys(pallSel).length === ps.length ? '전체 해제' : '전체 선택') + '</button><button class="btn" data-pall-cancel style="flex:1">선택 취소</button>'   /* 2026-12-01 사용자: '그만'이 '닫기'와 헷갈림 */
+        ? '<button class="btn pri" data-pall-save style="flex:1 1 100%">📥 선택한 ' + Object.keys(pallSel).length + '장 저장</button><button class="btn f1" data-pall-all>' + (Object.keys(pallSel).length === ps.length ? '전체 해제' : '전체 선택') + '</button><button class="btn f1" data-pall-cancel>선택 취소</button>'   /* 2026-12-01 사용자: '그만'이 '닫기'와 헷갈림 */
         : (ps.length ? '<button class="btn" data-pall-pick style="flex:1 1 0;min-width:0">👆 선택 저장</button><button class="btn pri" data-pall-saveall style="flex:1 1 0;min-width:0">📥 전체 저장 (' + ps.length + '장)</button>' : '')) + '</div>' +
       (days.length ? days.map(function (d) {
         var r = (S.D.rounds || []).filter(function (x) { return x.date === d; })[0];
@@ -5986,7 +5990,7 @@ function openPhoto(date, id, rid) {
         (i > 0 ? '<button class="pv-nav" data-pvgo="-1" style="left:6px">‹</button>' : '') + (i < ps.length - 1 ? '<button class="pv-nav" data-pvgo="1" style="right:6px">›</button>' : '') + '</div>' +
       '<div class="pv-cap" id="pv-cap">' + esc(p.caption || '') + '</div>' +
       '<div class="small" style="color:#aaa">' + esc(p.by) + ' · ' + esc(atLocal(p.at, 1).replace('-', '/')) + '</div>' +
-      '<button class="btn pri" data-pvsave style="width:100%;margin-top:10px">📥 폰에 저장</button>' +
+      '<button class="btn pri w100 mt10" data-pvsave>📥 폰에 저장</button>' +
       (mine || S.me.isAdmin ? '<div class="row" style="margin-top:8px;gap:8px">' + (S.me.isAdmin ? '<button class="btn sm' + (starred(p) ? ' pri' : '') + '" data-pvstar>' + (starred(p) ? '⭐ 앨범에 넣음' : '☆ 앨범에 넣기') + '</button>' : '') + (mine ? '<button class="btn sm" data-pvcap>✏️ 설명</button><button class="btn sm bad" data-pvdel>🗑️ 지우기</button>' : '') + '</div>' : '');
     els('[data-close]', sh).forEach(function (b) { b.onclick = function () { closeSheet(); if (changed) renderMain(); }; });
     var im = el('#pv-im', sh);
@@ -6041,10 +6045,10 @@ function feeBankForm() {
     '<p class="small muted">통장 앱에 보이는 지금 잔고를 적으면, 납부·사용 기록과의 차이를 <b>이자 등</b>으로 넣어 앱 잔고를 통장과 똑같이 맞춥니다.</p>' +
     '<div class="small">납부 합계 ' + won(F.paidTotal) + ' − 사용 ' + won(F.useTotal) + ' = <b>' + won(F.paidTotal - F.useTotal) + '</b> · 지금 이자 등 ' + won(F.interest) + '</div>' +
     '<label class="lb">실제 통장 잔고 (원)</label><input class="inp money" id="fb-bal" inputmode="numeric" value="' + num(F.balance) + '">' +
-    '<div class="small" id="fb-int" style="margin-top:4px"></div>' +
+    '<div class="small mt4" id="fb-int"></div>' +
     '<label class="lb">기준일</label><input class="inp" id="fb-date" value="' + localNow().date + '" placeholder="2026-12-01">' +
-    '<p class="small" id="fb-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
+    '<p class="small err-msg" id="fb-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
   var inp = el('#fb-bal', sh);
   function show() { var v = Number(inp.value.replace(/[^\d]/g, '')) || 0; el('#fb-int', sh).innerHTML = '→ 이자 등 <b>' + won(v - (F.paidTotal - F.useTotal)) + '</b>로 맞춰집니다.'; }
   inp.oninput = function () { var v = inp.value.replace(/[^\d]/g, ''); inp.value = v ? num(Number(v)) : ''; show(); };
@@ -6065,10 +6069,10 @@ function feeBankForm2() {
     '<div class="small">지금 앱 계산: 계좌 ' + won(acc0) + ' · 세이프박스 ' + won(saf0) + ' = <b>' + won(F.balance) + '</b></div>' +
     '<label class="lb">💳 계좌 (원)</label><input class="inp money" id="fb-acc" inputmode="numeric" value="' + num(Math.round(acc0)) + '">' +
     '<label class="lb">🔒 세이프박스 (원)</label><input class="inp money" id="fb-saf" inputmode="numeric" value="' + num(Math.round(saf0)) + '">' +
-    '<div class="small" id="fb-int" style="margin-top:6px"></div>' +
+    '<div class="small mt6" id="fb-int"></div>' +
     '<label class="lb">기준일</label><input class="inp" id="fb-date" value="' + localNow().date + '" placeholder="2026-12-01">' +
-    '<p class="small" id="fb-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
+    '<p class="small err-msg" id="fb-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
   var ia = el('#fb-acc', sh), is = el('#fb-saf', sh);
   function v(i) { return Number(i.value.replace(/[^\d]/g, '')) || 0; }
   function show() {
@@ -6107,7 +6111,7 @@ function undoRepay() {
 function undoRepayCard() {   // 마지막 먼저 갚기를 언제든 되돌리는 칸 (관리자)
   var lr = S.me.isAdmin && S.D.lastRepay; if (!lr) return '';
   return '<div class="card undo-rp"><div class="row between" style="flex-wrap:nowrap;gap:8px"><div class="small"><b>↩️ 마지막 먼저 갚기</b><br>' + esc(atLocal(lr.at, 1)) + ' · ' + (lr.source === 'bank' ? '🏦 회비 통장' : '💵 바트 현금' + (lr.holder ? '(' + esc(lr.holder) + ')' : '')) + ' · ' + esc(String(lr.summary || '').split(', ').map(function (x) { return x.split(' ')[0]; }).filter(function (x, i, arr) { return arr.indexOf(x) === i; }).join('·')) + ' 님 ' + (lr.n || '') + '건</div>' +
-    '<button class="btn sm" data-act="undo-repay" style="flex:none">되돌리기</button></div></div>';
+    '<button class="btn sm fnone" data-act="undo-repay">되돌리기</button></div></div>';
 }
 function repayCard(c) {
   if (!S.me.isAdmin) return '';
@@ -6116,7 +6120,7 @@ function repayCard(c) {
   return '<div class="card repay"><b>💡 남은 공금으로 먼저 갚기</b>' +
     '<p class="small muted" style="margin:4px 0 6px">회원이 카드·현금으로 낸 공동경비를 <b>남은 바트 현금</b>이나 <b>회비 통장</b>에서 돌려주면, 회원끼리 원화로 보낼 돈이 없어져요.</p>' +
     '<div class="small muted">돌려줄 돈</div>' + Object.keys(L.by).map(function (n) { return '<div class="rp-row"><span><b>' + esc(n) + '</b> 님 <span class="muted">(' + L.by[n].n + '건)</span></span><span class="rp-amt"><b>' + baht(L.by[n].amt) + '</b><small>≈ ' + won(L.by[n].amt * c.rate) + '</small></span></div>'; }).join('') +
-    '<div class="grid2" style="margin-top:8px">' +
+    '<div class="grid2 mt8">' +
       '<button class="btn' + (enough ? ' pri' : '') + ' rp-src" data-act="repay" data-src="cash"' + (enough ? '' : ' disabled') + '><span>💵 바트 현금</span><small>남는 돈 ' + baht(c.cashLeft - L.total) + '</small></button>' +
       '<button class="btn' + (bankOk ? ' pri' : '') + ' rp-src" data-act="repay" data-src="bank"' + (bankOk ? '' : ' disabled') + '><span>🏦 회비 통장</span><small>남는 돈 ' + wonShort(bankBal - krw) + '</small></button></div>' +
     (!enough ? '<p class="small" style="color:var(--warn);margin:6px 0 0">바트 현금이 ' + baht(L.total - c.cashLeft) + ' 모자라요.</p>' : '') +
@@ -6130,8 +6134,8 @@ function repayForm(src) {
   var sh = sheet('<h3>💡 공금에서 돌려주기</h3><p class="small muted">아래 금액을 공금을 가진 사람이 현금(바트)으로 돌려주고, 지출 기록은 "공금으로 낸 것"으로 바뀌어요(메모에 원래 낸 사람이 남아요).</p>' +
     Object.keys(L.by).map(function (n) { return '<div class="kv"><span>' + esc(n) + ' 님에게</span><b>' + baht(L.by[n].amt) + '</b></div>'; }).join('') +
     '<label class="lb">👛 누구 지갑의 공금으로 돌려주나요?</label><div class="grid4" id="rp-w">' + w.map(function (h) { return '<button class="pick' + (h.name === st.holder ? ' on' : '') + '" data-v="' + esc(h.name) + '">' + esc(h.name) + '<br><small>' + baht(h.left) + '</small></button>'; }).join('') + '</div>' +
-    '<p class="small" id="rp-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="rp-x">취소</button><button class="btn pri" id="rp-ok">돌려줬어요</button></div>');
+    '<p class="small err-msg" id="rp-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="rp-x">취소</button><button class="btn pri" id="rp-ok">돌려줬어요</button></div>');
   els('#rp-w .pick', sh).forEach(function (b) { b.onclick = function () { st.holder = b.dataset.v; els('#rp-w .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   el('#rp-x', sh).onclick = closeSheet;
   el('#rp-ok', sh).onclick = function () {
@@ -6145,8 +6149,8 @@ function repayBankForm() {
   var L = repayList(), rate = settleRate();
   var sh = sheet('<h3>🏦 회비 통장에서 돌려주기</h3><p class="small muted">회비 통장에서 아래 금액을 각 회원에게 <b>계좌이체</b>로 보내 주세요. 보낸 뒤 [보냈어요]를 누르면 지출은 "회비 통장으로 낸 것"으로 바뀌고, 회비 사용 내역에 저절로 적혀요(정산 환율 ฿1 = ' + rate + '원).</p>' +
     Object.keys(L.by).map(function (n) { return '<div class="kv"><span>' + esc(n) + ' 님에게 <span class="muted">(' + baht(L.by[n].amt) + ')</span></span><b>' + won(L.by[n].amt * rate) + '</b></div>'; }).join('') +
-    '<p class="small" id="rp-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="rp-x">취소</button><button class="btn pri" id="rp-ok">보냈어요</button></div>');
+    '<p class="small err-msg" id="rp-msg"></p>' +
+    '<div class="row row-end"><button class="btn" id="rp-x">취소</button><button class="btn pri" id="rp-ok">보냈어요</button></div>');
   el('#rp-x', sh).onclick = closeSheet;
   el('#rp-ok', sh).onclick = function () {
     var btn = this; btn.disabled = true; el('#rp-msg', sh).textContent = '바꾸는 중…';
@@ -6164,7 +6168,7 @@ function feeForm(kind, u) {
     '<label class="lb">금액 (원)</label><input class="inp money" id="f-amt" inputmode="numeric" value="' + (u.amount ? num(Number(String(u.amount).replace(/,/g, ''))) : '') + '">' +
     '<label class="lb">날짜</label><input class="inp" id="f-date" placeholder="예) 2026-11-12" value="' + esc(u.date || localNow().date) + '">' +
     '<label class="lb">메모</label><input class="inp" id="f-memo" value="' + esc(u.memo || '') + '">' +
-    '<p class="small" id="f-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<p class="small err-msg" id="f-msg"></p>' +
     '<div class="row between">' + (ed ? '<button class="btn bad" id="f-del">삭제</button>' : '<span></span>') + '<div class="row"><button class="btn" id="f-x">취소</button><button class="btn pri" id="f-ok">저장</button></div></div>';
   var sh = sheet(html);
   el('#f-x', sh).onclick = closeSheet;
@@ -6207,14 +6211,14 @@ function settleRateForm() {
   var cur = settleRate(), avg = exchAvgRate(), live = S.fx && S.fx.rate;
   var sh = sheet('<h3>✏️ 정산 환율 바꾸기</h3><p class="small muted">회원끼리 주고받을 원화를 이 환율로 계산합니다. (회비 예상 잔액은 은행 "현금 팔 때" 환율, 못 받으면 이 환율) 바꾸면 송금 금액이 달라지므로, 이미 누른 "보냈어요·받았어요·확인했어요"는 다시 눌러야 합니다.</p>' +
     '<div class="small">지금 정산 환율: <b>฿1 = ' + cur + '원</b></div>' +
-    '<div class="row wrap-row" style="margin-top:8px">' +
+    '<div class="row wrap-row mt8">' +
       (avg ? '<button class="btn sm" data-r="' + avg.rate + '">환전 평균 ' + avg.rate + '원</button>' : '') +
       '</div>' + 
     (avg ? '<p class="small muted" style="margin:4px 2px 0">환전 평균 = 바꾼 원화 ' + won(avg.krw) + ' ÷ 받은 바트 ' + baht(avg.thb) + '</p>' : '') +
     (live ? '<p class="small muted" style="margin:4px 2px 0">참고: 오늘 은행 환율 ' + live.toFixed(2) + '원 (정산에는 쓰지 않아요 — 정산은 우리가 실제로 바트를 산 환전 평균으로)</p>' : '') +
     '<label class="lb">정산 환율 (원/바트)</label><input class="inp money" id="sr-v" inputmode="decimal" value="' + cur + '">' +
-    '<p class="small" id="sr-msg" style="color:var(--bad);min-height:18px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" data-close>취소</button><button class="btn pri" id="sr-ok">저장</button></div>');
+    '<p class="small err-msg" id="sr-msg"></p>' +
+    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="sr-ok">저장</button></div>');
   els('[data-r]', sh).forEach(function (b) { b.onclick = function () { el('#sr-v', sh).value = b.dataset.r; }; });
   el('#sr-ok', sh).onclick = function () {
     var v = el('#sr-v', sh).value.replace(/[^\d.]/g, '');
@@ -6233,20 +6237,23 @@ function reportTables() {
   var T = [];
   /* 원 칸 먼저 · 여행 전/중/뒤 · 합계 = 위 줄을 더한 값 · '다 같이' (오사카 앱에서 옮김 2026-12-03) */
   var Y = function (b) { return Math.round(Number(b) * 100) / 100; };
+  /* 요약의 바트 칸 = 영수증에 찍힌 실제 바트 (원화로만 낸 항공권 등은 빠짐, 화면과 같게 2026-12-03) */
+  var bp = c.bt.byPhase, YB = function (b) { return b > 0.004 ? Y(b) : ''; };
+  var sell = (S.fx && S.fx.sell) || rate;
   T.push({ id: 'sum', title: '요약', head: ['구분', '원', '바트'], rows: [
-    ['총 지출', R(c.total), Y(c.total)],
-    ['  ✈️ 여행 전', R(c.byPhase.pre), Y(c.byPhase.pre)],
-    ['  🌴 여행 중', R(c.byPhase.mid), Y(c.byPhase.mid)],
-    ['  🏠 여행 뒤', R(c.byPhase.post), Y(c.byPhase.post)],
-    ['  공금으로 낸 돈', R(c.common), Y(c.common)],
-    ['  회비 통장으로 낸 돈', R(c.bank), Y(c.bank)],
-    ['  개인이 낸 공동경비 (정산 대상)', R(c.personalShared), Y(c.personalShared)],
-    ['  지원 (정산에서 빠짐)', R(c.supportTotal), Y(c.supportTotal)],
+    ['총 지출', R(c.total), YB(bp.pre + bp.mid + bp.post)],
+    ['  ✈️ 여행 전', R(c.byPhase.pre), YB(bp.pre)],
+    ['  🌴 여행 중', R(c.byPhase.mid), YB(bp.mid)],
+    ['  🏠 여행 뒤', R(c.byPhase.post), YB(bp.post)],
+    ['  공금으로 낸 돈', R(c.common), YB(c.bt.common - c.bt.bank)],
+    ['  회비 통장으로 낸 돈', R(c.bank), YB(c.bt.bank)],
+    ['  개인이 낸 공동경비 (정산 대상)', R(c.personalShared), YB(c.bt.personal)],
+    ['  지원 (정산에서 빠짐)', R(c.supportTotal), YB(c.bt.support)],
     ['공금 처음', R(c.cash0), Y(c.cash0)],
     ['공금 추가 환전', R(c.exThb), Y(c.exThb)],
     ['공금 남은 바트', R(c.cashLeft), Y(c.cashLeft)],
     ['회비 통장 잔고', F.balance, ''],
-    ['회비 예상 잔액 (통장 + 남은 바트 환산)', F.balance + R(c.cashLeft), '']
+    ['회비 예상 잔액 (통장 + 남은 바트를 ' + (sell !== rate ? '현금 팔 때 환율(' + Y(sell) + '원)' : '정산 환율') + '로 환산)', F.balance + Math.round(c.cashLeft * sell), '']
   ], note: '정산 환율 ฿1 = ' + rate + '원 · 정산 확인 ' + names.filter(function (n) { return settleOn('confirm', n, sig); }).length + '/' + names.length + '명' });
   T.push({ id: 'tr', title: '이렇게 보내면 끝 (송금)', head: ['보내는 사람', '받는 사람', '금액(원)', '보냈어요', '받았어요'],
     rows: c.transfers.length ? c.transfers.map(function (t) { var k = t.from + '>' + t.to; return [t.from, t.to, t.krw, mark('sent:' + k, t.krw), mark('recv:' + k, t.krw)]; }) : [['주고받을 돈이 없습니다', '', '', '', '']] });
@@ -6394,7 +6401,7 @@ function thaiHtml() {
     '<div class="thai-body">' + (cat === '숫자' ? thaiNums() : THAI[cat].map(function (p, i) {
       return '<button class="tp" data-tp="' + i + '"><div class="ko">' + esc(p[0]) + '</div><div class="say">' + esc(p[1]) + '</div><div class="th">' + esc(p[2]) + '</div></button>';
     }).join('')) + '</div>' +
-    '<div class="small muted" style="margin-top:6px">말끝 \'크랍\'은 남자 말투예요. (여자는 \'카\')</div></div>';
+    '<div class="small muted mt6">말끝 \'크랍\'은 남자 말투예요. (여자는 \'카\')</div></div>';
 }
 function viewInfo() {
   var s = S.D.settings;
@@ -6410,7 +6417,7 @@ function viewInfo() {
   var tabs = '<div class="seg-tabs folder ' + (list.length === 6 ? 'six' : list.length === 5 ? 'five' : 'four') + (tab === 'admin' ? ' adm-on' : '') + '">' + list.map(function (t) {
     return '<button class="' + (tab === t[0] ? 'on' : '') + (t[0] === 'admin' ? ' adm' : '') + (t[0] === 'admin' && wait ? ' has-dot' : '') + '" data-itab="' + t[0] + '">' + t[1] + (t[0] === 'admin' && wait ? '<span class="req-dot" title="기다리는 요청 ' + wait + '건">' + wait + '</span>' : '') + '</button>';
   }).join('') + '</div>';
-  if (tab === 'admin') return tabs + '<div class="admin-box" style="margin-top:8px"><div class="adm-title">🛠️ 관리자만 보이는 화면</div>' + adminHtml() + '</div>';
+  if (tab === 'admin') return tabs + '<div class="admin-box mt8"><div class="adm-title">🛠️ 관리자만 보이는 화면</div>' + adminHtml() + '</div>';
   if (tab === 'thai') return tabs + thaiHtml();
   if (tab === 'voucher') return tabs + vouchersHtml();
   var hotelHtml =
@@ -6455,7 +6462,7 @@ function viewInfo() {
         var sub = [mm ? mm[2] : '', c.note].filter(Boolean).join(' · ');
         // 이름은 한 줄 전체, 그 아래 왼쪽 메모 · 오른쪽 전화 버튼
         return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div>' + esc(nm) + '</div>' +
-          '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted" style="flex:1;min-width:0">' + esc(sub) + '</div>' +
+          '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(sub) + '</div>' +
           '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(c.phone) + '">' + esc(c.phone) + '</a></div></div>';
       }).join('') + '</div>';
     }).join('');
@@ -6469,12 +6476,12 @@ function viewInfo() {
         '<li>삼성 인터넷이라면: 아래 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></li>' +
       '</ol><p class="small muted">⛳ 아이콘이 생깁니다. 처음 한 번은 PIN을 다시 넣어야 할 수 있습니다.</p>' +
       '<button class="btn sm" data-act="copy-link">🔗 앱 링크 복사</button>' +
-      '<p class="small muted" style="margin-top:8px">화면 버전 ' + APP_VER + ' · 화면 폭 ' + window.innerWidth + 'px · 글씨 ' + esc(fsLabel()) + ' (' + getComputedStyle(document.documentElement).getPropertyValue('--fs').trim() + ')</p></div>' +
-    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row" style="margin-top:8px"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
-      '<div class="small muted" style="margin-top:10px">🌙 화면 밝기</div><div class="seg-tabs" style="margin-top:4px">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) {
+      '<p class="small muted mt8">화면 버전 ' + APP_VER + ' · 화면 폭 ' + window.innerWidth + 'px · 글씨 ' + esc(fsLabel()) + ' (' + getComputedStyle(document.documentElement).getPropertyValue('--fs').trim() + ')</p></div>' +
+    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row mt8"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
+      '<div class="small muted mt10">🌙 화면 밝기</div><div class="seg-tabs mt4">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) {
         return '<button class="' + ((LS.get('trip_theme', 'auto') || 'auto') === x[0] ? 'on' : '') + '" data-theme="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
-      '<div class="small muted" style="margin-top:10px">떠 있는 단추 ' + (fabRail() ? '(스크롤: 위아래로 밀어 넘겨요)' : '(꾹 눌러 끌면 자리를 옮길 수 있어요)') + '</div>' +
+      '<div class="small muted mt10">떠 있는 단추 ' + (fabRail() ? '(스크롤: 위아래로 밀어 넘겨요)' : '(꾹 눌러 끌면 자리를 옮길 수 있어요)') + '</div>' +
       '<div class="fab-set"><span>단추 모양</span><div class="seg-tabs">' + [['free', '모두 보기'], ['rail', '스크롤']].map(function (x) {
         return '<button class="' + (LS.get('trip_fab_mode', 'rail') === x[0] ? 'on' : '') + '" data-fabmode="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
@@ -6493,14 +6500,14 @@ function viewInfo() {
       '<div class="fab-set"><span>🧮 계산기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
         return '<button class="' + (LS.get('trip_calc', fabDef()) === x[0] ? 'on' : '') + '" data-calcf="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
-      '<button class="btn sm" data-act="fab-reset" style="margin-top:6px">단추 처음 자리로</button>' +
+      '<button class="btn sm mt6" data-act="fab-reset">단추 처음 자리로</button>' +
       myRequests() + '</div>';
   return html;
 }
 function myRequests() {
   var mine = S.D.requests.filter(function (r) { return r.member === S.me.name; });
   if (!mine.length || S.me.isAdmin) return '';
-  return '<div class="small" style="margin-top:10px"><b>내 요청</b>' + mine.map(function (r) { return '<div>· ' + esc(r.text) + ' <span class="chip' + (r.status === '대기' ? ' warn' : '') + '">' + esc(r.status) + '</span></div>'; }).join('') + '</div>';
+  return '<div class="small mt10"><b>내 요청</b>' + mine.map(function (r) { return '<div>· ' + esc(r.text) + ' <span class="chip' + (r.status === '대기' ? ' warn' : '') + '">' + esc(r.status) + '</span></div>'; }).join('') + '</div>';
 }
 function itemLabel(id) { var it = S.D.items.filter(function (x) { return x.id === id; })[0]; return it ? md(it.date) + ' ' + it.time + ' ' + (it.display || it.title) : ''; }
 /* ═════════ 📦 여행 보관 · 종료 (관리자) ═════════
@@ -6513,13 +6520,13 @@ function baselineCard() {
   var st = S.D.settings || {};
   if (st.start_date && localNow().date >= st.start_date) return '';
   return '<div class="card"><b>🧪 시험 기본값</b><p class="small muted">여행 전에 이것저것 시험해 본 뒤 처음 상태로 되돌려요. 여행이 시작되면 이 칸은 사라져요.</p>' +
-    '<div class="small">' + (st.baseline_at ? '저장한 기본값: <b>' + esc(atLocal(st.baseline_at)) + '</b>' : '<span style="color:var(--warn)">아직 저장한 기본값이 없어요.</span>') + '</div>' +
+    '<div class="small">' + (st.baseline_at ? '저장한 기본값: <b>' + esc(atLocal(st.baseline_at)) + '</b>' : '<span class="warn-t">아직 저장한 기본값이 없어요.</span>') + '</div>' +
     '<div class="bl-tbl">' +
-      '<span class="bl-k" style="color:var(--warn)">📌 저장</span><span>일정 · 항공 · 라운드 · 연락처 · 현지 팁 · 설정 · 회비 · 공금 환전·이동</span>' +
-      '<span class="bl-k" style="color:var(--bad)">🗑️ 지움</span><span>지출 · 스코어 · 내기 · 사진 · 댓글 · 수정 요청 · 정산 확인 · 변경 기록</span>' +
+      '<span class="bl-k warn-t">📌 저장</span><span>일정 · 항공 · 라운드 · 연락처 · 현지 팁 · 설정 · 회비 · 공금 환전·이동</span>' +
+      '<span class="bl-k bad-t">🗑️ 지움</span><span>지출 · 스코어 · 내기 · 사진 · 댓글 · 수정 요청 · 정산 확인 · 변경 기록</span>' +
       '<span class="bl-k">✋ 그대로</span><span>회원 · PIN · 기기 허락 · 바우처</span></div>' +
     '<div class="bl-btns"><button class="btn sm pri" data-act="bl-save">📌 기본값 저장</button>' +
-    '<button class="btn sm" data-act="bl-reset" style="color:var(--bad)"' + (st.baseline_at ? '' : ' disabled') + '>↺ 되돌리기</button></div></div>';
+    '<button class="btn sm bad-t" data-act="bl-reset"' + (st.baseline_at ? '' : ' disabled') + '>↺ 되돌리기</button></div></div>';
 }
 function baselineAct(act, b) {
   if (act === 'bl-save') {
@@ -6544,7 +6551,7 @@ function archiveCard() {
   var step = function (n, done, title, body) { return '<div class="ar-step' + (done ? ' done' : '') + '"><div class="ar-n">' + (done ? '✓' : n) + '</div><div class="ar-b"><b>' + title + '</b>' + body + '</div></div>'; };
   return '<div class="card"><b>📦 여행 보관 · 종료</b><p class="small muted">여행이 끝나면 위에서부터 차례로 하세요. 데이터는 지우지 않아요.</p>' +
     step(1, false, '📖 사진 앨범 PDF', '<div class="small muted">표지 · 날짜별 사진 · 스코어 · 지원 감사. 사진 ' + nPh + '장 중 ⭐ ' + nStar + '장 고름 (사진을 크게 열어 ⭐ 누르기, 안 고른 날은 모두 들어가요)</div><button class="btn sm pri" data-act="album">앨범 만들기</button>') +
-    step(2, !!st.photo_share_url, '📷 사진 묶음 링크', st.photo_share_url ? '<div class="small">링크가 있는 사람은 사진 원본을 볼 수 있어요(보기 전용).</div><div class="row wrap-row" style="margin-top:4px"><button class="btn sm pri" data-act="ar-copy">링크 복사</button><a class="btn sm" target="_blank" href="' + esc(st.photo_share_url) + '">열기 ↗</a><button class="btn sm ghost" data-act="ar-unshare">공유 끄기</button></div>'
+    step(2, !!st.photo_share_url, '📷 사진 묶음 링크', st.photo_share_url ? '<div class="small">링크가 있는 사람은 사진 원본을 볼 수 있어요(보기 전용).</div><div class="row wrap-row mt4"><button class="btn sm pri" data-act="ar-copy">링크 복사</button><a class="btn sm" target="_blank" href="' + esc(st.photo_share_url) + '">열기 ↗</a><button class="btn sm ghost" data-act="ar-unshare">공유 끄기</button></div>'
       : '<div class="small muted">드라이브 「사진」 폴더를 <b>링크가 있는 사람 보기</b>로 공유해요. 단톡방에 링크를 올리면 회원이 원본을 한꺼번에 받을 수 있어요.</div><button class="btn sm pri" data-act="ar-share">링크 만들기</button>') +
     step(3, !!st.archive_sheet_at, '📊 기록 시트 사본', st.archive_sheet_at ? '<div class="small">' + esc(atLocal(st.archive_sheet_at)) + ' 만듦 · <a target="_blank" href="' + esc(st.archive_sheet_url) + '">열기 ↗</a> (파일 › 다운로드 › 엑셀)</div><button class="btn sm" data-act="ar-sheet">다시 만들기</button>'
       : '<div class="small muted">일정·스코어·경비·정산·변경기록이 담긴 시트를 드라이브 「보관」 폴더에 통째로 복사해요.</div><button class="btn sm pri" data-act="ar-sheet">사본 만들기</button>') +
@@ -6664,7 +6671,7 @@ function deviceCard() {
         '<button class="dv-chip' + (d.phone ? ' live' : '') + '" data-act="dvphone" data-nm="' + nm + '">' + (d.phone ? '● 입장 중' : '안 들어옴') + '</button>' +
         '<button class="dv-chip' + (d.pc ? ' live' : m.pc_ok ? ' ok' : '') + '" data-act="dvpc" data-nm="' + nm + '">' + (d.pc ? '● 입장 중' : m.pc_ok ? '허락됨' : '🔒 막힘') + '</button>';
     }).join('') + '</div>' +
-    '<div class="small muted" style="margin-top:8px">👆 📱 <b>입장 중</b> 칸을 누르면 기기 풀기<br>👆 💻 칸을 누르면 PC 허락 · 막기</div></div>';
+    '<div class="small muted mt8">👆 📱 <b>입장 중</b> 칸을 누르면 기기 풀기<br>👆 💻 칸을 누르면 PC 허락 · 막기</div></div>';
 }
 function devPhoneTap(name) {
   if (devOf(name).phone) unlockDevice(name);
@@ -6692,7 +6699,7 @@ function adminHtml() {
   return baselineCard() + archiveCard() + '<div class="card"><b>✋ 수정 요청 (' + reqs.filter(function (r) { return r.status === '대기'; }).length + '건 대기)</b>' +
     (reqs.length ? reqs.map(function (r) {
       return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div class="small muted">' + esc(r.member) + ' · ' + esc(atLocal(r.at, 1)) + (r.item_id ? ' · ' + esc(itemLabel(r.item_id)) : '') + '</div><div>' + esc(r.text) + '</div>' +
-        (r.status === '대기' ? '<div class="row" style="margin-top:6px">' + (/PC에서 입장/.test(r.text) ? '<button class="btn sm pri" data-act="pcok" data-nm="' + esc(r.member) + '" data-on="1">💻 PC 허락</button>' : '') + (r.item_id ? '<button class="btn sm" data-ropen="' + esc(r.item_id) + '">일정 열기</button>' : '') + '<button class="btn sm pri" data-res="' + esc(r.id) + '" data-st="반영">반영함</button><button class="btn sm" data-res="' + esc(r.id) + '" data-st="반려">반려</button></div>' : '<span class="chip">' + esc(r.status) + '</span>') + '</div>';
+        (r.status === '대기' ? '<div class="row mt6">' + (/PC에서 입장/.test(r.text) ? '<button class="btn sm pri" data-act="pcok" data-nm="' + esc(r.member) + '" data-on="1">💻 PC 허락</button>' : '') + (r.item_id ? '<button class="btn sm" data-ropen="' + esc(r.item_id) + '">일정 열기</button>' : '') + '<button class="btn sm pri" data-res="' + esc(r.id) + '" data-st="반영">반영함</button><button class="btn sm" data-res="' + esc(r.id) + '" data-st="반려">반려</button></div>' : '<span class="chip">' + esc(r.status) + '</span>') + '</div>';
     }).join('') : '<p class="small muted">요청이 없습니다.</p>') + '</div>' +
     '<div class="card"><b>🔍 사진 인식 점검</b><p class="small muted">영수증·스코어카드 자동 인식이 안 될 때 눌러서 결과를 캡처해 주세요.</p><button class="btn sm" data-act="ai-check">점검하기</button></div>' +
     '<div class="card"><b>📜 변경 기록</b><div id="logbox"><button class="btn sm" data-act="log">불러오기</button></div></div>' +
@@ -6702,9 +6709,9 @@ function adminHtml() {
       '<div class="seg-tabs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr"><button class="' + (S.D.moneyOpen ? 'on' : '') + '" data-money="1">👀 보이기</button><button class="' + (S.D.moneyOpen ? '' : 'on') + '" data-money="0">🙈 숨기기</button></div>' +
       '<p class="small muted" style="margin:6px 0 0">지금: <b>' + (S.D.moneyOpen ? '회원도 봅니다' : '관리자만 봅니다') + '</b></p></div>' +
     '<div class="card"><b>✏️ 회원 이름 바꾸기</b><p class="small muted">점수·지출·회비·정산 기록의 이름도 함께 바뀝니다. 바꾼 회원은 임시 PIN으로 다시 입장합니다(입장해 있는 폰은 그대로).</p>' +
-      '<div class="row" style="margin-top:6px"><select class="inp" id="rn-from" style="flex:1">' + S.D.members.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select>' +
-      '<span>→</span><input class="inp" id="rn-to" placeholder="새 이름" style="flex:1;min-width:0"></div>' +
-      '<button class="btn sm pri" data-act="rename" style="margin-top:8px">이름 바꾸기</button></div>' +
+      '<div class="row mt6"><select class="inp f1" id="rn-from">' + S.D.members.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select>' +
+      '<span>→</span><input class="inp f1 mw0" id="rn-to" placeholder="새 이름"></div>' +
+      '<button class="btn sm pri mt8" data-act="rename">이름 바꾸기</button></div>' +
     deviceCard() +
     '<div class="card"><b>🔑 PIN 초기화</b><p class="small muted">PIN을 잊은 회원의 PIN을 임시 번호로 바꿉니다. 회원은 다음 입장 때 새 PIN을 정합니다.</p><div style="display:grid;grid-template-columns:repeat(' + Math.min(S.D.members.length, 4) + ',1fr);gap:6px">' +
       S.D.members.map(function (m) { return '<button class="btn sm" style="padding-left:0;padding-right:0" data-reset="' + esc(m.name) + '">' + esc(m.name) + '</button>'; }).join('') + '</div></div>';
@@ -6724,7 +6731,7 @@ function bindMain() {
       var p = THAI[S.thaiCat || '인사'][Number(b.dataset.tp)];
       sheet('<div class="thai-big"><div class="small muted">' + esc(p[0]) + '</div><div class="th">' + esc(p[2]) + '</div><div class="say">' + esc(p[1]) + '</div></div>' +
         '<button class="btn" style="width:100%;margin-top:14px" data-trgo>🔵 구글 번역에서 이어서 하기</button>' +
-        '<button class="btn" style="width:100%;margin-top:8px" data-close>닫기</button>', null, true);
+        '<button class="btn w100 mt8" data-close>닫기</button>', null, true);
       var g = el('[data-trgo]'); if (g) g.onclick = function () { openTranslator('google', String(p[0]).replace(/\s*\(.*?\)\s*/g, ' ').trim()); };
     };
   });
@@ -6915,7 +6922,7 @@ function bindMain() {
       if (S.me.isAdmin) { feeForm('use', u); return; }
       var sh = sheet('<h3>📤 회비 사용</h3><div class="kv"><span>어디에</span><b>' + esc(u.title) + '</b></div><div class="kv"><span>금액</span><b>' + won(Number(String(u.amount).replace(/,/g, ''))) + '</b></div>' +
         '<div class="kv"><span>날짜</span><b>' + esc(u.date) + '</b></div><div class="kv"><span>처리</span><b>' + esc(u.by) + '</b></div>' + (u.memo ? '<div class="kv"><span>메모</span><b>' + esc(u.memo) + '</b></div>' : '') +
-        '<p class="small muted">고칠 곳이 있으면 관리자에게 알려 주세요.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>닫기</button></div>');
+        '<p class="small muted">고칠 곳이 있으면 관리자에게 알려 주세요.</p><div class="row row-end"><button class="btn" data-close>닫기</button></div>');
       els('[data-close]', sh).forEach(function (x) { x.onclick = closeSheet; });
     };
   });
