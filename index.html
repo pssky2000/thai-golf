@@ -967,7 +967,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.03-140';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.03-141';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1440,7 +1440,7 @@ function buildFabRail() {
       els('input', c).forEach(function (x) { x.remove(); });
       c.addEventListener('click', function (ev) {   // 복제본을 누르면 원래 단추가 하는 일
         ev.preventDefault(); ev.stopPropagation();
-        if (f.id === 'cam-fab') { var ci = el('#cam-in'); if (ci) ci.click(); } else f.click();
+        if (f.id === 'cam-fab') { if (qcamOk()) qcamOpen(); else { var ci = el('#cam-in'); if (ci) ci.click(); } } else f.click();
       });
       return c;
     });
@@ -1483,7 +1483,7 @@ function qcamOpen() {
     '<div class="qc-hint">셔터를 누르면 <b>바로 저장</b>돼요</div>' +
     '<div class="qc-tip"><b>이럴 땐 기본 카메라</b><br>🌙 어두운 곳<br>🔍 멀리 당겨 찍기<br>⭐ 꼭 잘 나와야 할 사진</div>' +
     '<div class="qc-msg" id="qc-msg">카메라를 켜는 중…</div>' +
-    '<div class="qc-bot"><div class="qc-last" id="qc-last"><span id="qc-n"></span></div>' +
+    '<div class="qc-bot"><div class="qc-last" id="qc-last" role="button"><span id="qc-n">사진</span></div>' +
     '<button class="qc-shot" id="qc-shot" aria-label="찍기" disabled></button>' +
     '<button class="qc-sys" id="qc-sys">📷<span>기본<br>카메라</span></button></div>';
   document.body.appendChild(box); document.documentElement.classList.add('qcam-on');
@@ -1493,12 +1493,13 @@ function qcamOpen() {
   function onVis() { if (document.hidden) close(); }   // 다른 앱으로 가면 카메라를 끔 (배터리·개인정보)
   document.addEventListener('visibilitychange', onVis);
   el('#qc-x', box).onclick = close;
+  el('#qc-last', box).onclick = function () { close(); go(d); };   // 왼쪽 칸 = 이날 사진 보기 (2026-12-03 사용자: 눌러도 아무 일 없음)
   el('#qc-sys', box).onclick = function () { close(); var i = el('#cam-in'); if (i) i.click(); };   // 폰 카메라 앱 (예전 방식)
   navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4032 }, height: { ideal: 3024 } } }).then(function (s) {
     if (!el('#qcam')) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
     stream = s; v.srcObject = s; msg.style.display = 'none'; el('#qc-shot', box).disabled = false;
   }, function (e) {
-    msg.innerHTML = (e && e.name === 'NotAllowedError' ? '카메라 사용이 막혀 있어요.<br>폰 설정에서 크롬의 카메라를 허용하거나' : '이 폰에서는 빠른 촬영을 쓸 수 없어요.') + '<br><button class="btn pri mt12" id="qc-fb">📷 기본 카메라로 찍기</button>';
+    msg.innerHTML = (e && e.name === 'NotAllowedError' ? '카메라 허용이 꺼져 있어요.<br><span class="small">크롬 ⋮ → 설정 → 사이트 설정 → 카메라에서<br>pssky2000.github.io를 허용한 뒤 다시 열어 주세요.<br>지금은 기본 카메라로 찍을 수 있어요.</span>' : '이 폰에서는 빠른 촬영을 쓸 수 없어요.') + '<br><button class="btn pri mt12" id="qc-fb">📷 기본 카메라로 찍기</button>';
     el('#qc-fb', box).onclick = el('#qc-sys', box).onclick;
   });
   el('#qc-shot', box).onclick = function () {
@@ -1981,7 +1982,7 @@ function render() {
   if (el('#calc-fab')) bindFab(el('#calc-fab'), 'calc', calcOpen);   // 🧮 계산기 (2026-11-23)
   if (el('#kakao-fab')) bindFab(el('#kakao-fab'), 'kakao', kakaoMenu);   // 꾹 눌러 옮기기 (2026-11-21)
   if (el('#cam-fab')) {
-    bindFab(el('#cam-fab'), 'cam', function (ev) { if (qcamOk()) { ev.preventDefault(); qcamOpen(); } });   // ⚡ 빠른 촬영 (오사카 앱에서 옮김 2026-12-03). 안 되는 폰은 예전처럼 기본 카메라
+    bindFab(el('#cam-fab'), 'cam', function (ev) { if (ev.target && ev.target.id === 'cam-in') return; if (qcamOk()) { ev.preventDefault(); qcamOpen(); } });   // ⚡ 빠른 촬영 (오사카 앱에서 옮김 2026-12-03). 안 되는 폰은 예전처럼 기본 카메라
     el('#cam-in').onchange = function () {   // 찍은 사진은 그날(여행 중이면 오늘) 사진 칸으로
       var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return;
       var d = camDate(); fs.forEach(function (f) { saveToPhone(f, d); }); toast('📸 ' + md(d) + '(' + wd(d) + ') 사진에 올리는 중… (폰 갤러리에도 저장)', null, 4000); uploadPhotos(d, fs, { cam: true });
