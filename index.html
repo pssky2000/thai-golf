@@ -270,7 +270,8 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .pl-blk{display:flex;gap:6px;margin:8px 0 0;align-items:flex-start}.pl-blk .pin{flex:none}
 .it .memo.alt{font-size:calc(14px*var(--fs))}.it .memo.alt .ghostpin{visibility:hidden}
 .it .memo{font-size:calc(13px*var(--fs));color:var(--sub)}
-.memo-p{white-space:pre-line}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
+.memo-p{white-space:pre-line}
+.memo-a{color:var(--pri);text-decoration:underline;word-break:break-all}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
 .it .stay.fix{color:var(--ink,#222);font-weight:700}
@@ -1069,7 +1070,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.05-173';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.05-174';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2818,6 +2819,16 @@ function naverNearby(it) { return 'https://map.naver.com/p/search/' + encodeURIC
 /* 메모가 '(2순위) …'처럼 다른 장소면 장소 이름 줄에 맞춰 들여 씀 */
 /* 메모 안 숨은 표시 (2026-11-21): '@위도,경도' = 2순위 장소 좌표, 'https://…' = 그 장소 지도 링크 → 화면에는 안 보임 */
 function memoClean(t) { return String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').replace(/\s*https?:\/\/\S+/g, '').trim(); }
+// 자세히 보기 메모: 링크는 지우지 않고 누를 수 있게 (2026-12-05 사용자: 주차 예약 링크)
+function memoLinkHtml(t) {
+  var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim(), out = '', last = 0, re = /https?:\/\/[^\s]+/g, m;
+  while ((m = re.exec(s))) {
+    var u = m[0].replace(/[.,)]+$/, '');
+    out += esc(s.slice(last, m.index)) + '<a class="memo-a" target="_blank" rel="noopener" href="' + esc(u) + '">🔗 ' + esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>';
+    last = m.index + u.length;
+  }
+  return out + esc(s.slice(last));
+}
 function altMemo(it) { return /^\(\d+순위\)/.test(it.memo || '') && !!nameOf(it); }
 function altParts(it) {   // '(2순위) 이름 (주소) @lat,lng https://…' → { name, addr, lat, lng, url }
   var raw = String(it.memo || ''), t = memoClean(raw), pre = (/^\(\d+순위\)\s*/.exec(t) || [''])[0], rest = t.slice(pre.length), m = /^(.*?)\s*\(([^()]*\d[^()]*)\)\s*$/.exec(rest);
@@ -3448,7 +3459,7 @@ function openItem(id) {
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
-    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + esc(memoClean(it.memo)) + '</p>' : '') + links + routeCard(it) +
+    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
     (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
