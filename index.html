@@ -270,6 +270,7 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .pl-blk{display:flex;gap:6px;margin:8px 0 0;align-items:flex-start}.pl-blk .pin{flex:none}
 .it .memo.alt{font-size:calc(14px*var(--fs))}.it .memo.alt .ghostpin{visibility:hidden}
 .it .memo{font-size:calc(13px*var(--fs));color:var(--sub)}
+.memo-p{white-space:pre-line}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
 .it .stay.fix{color:var(--ink,#222);font-weight:700}
@@ -445,6 +446,8 @@ html.qcam-on body{overflow:hidden}
 .pt b{color:#d93025}
 .pt.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .pt.on b{color:var(--pri-ink)}
+/* '전체 동선'은 장소 칩과 구분: 한 줄 전체 · 네모 버튼 (2026-12-05) */
+.pt-all{flex:0 0 100%;border-radius:10px;padding:7px 10px;font-weight:700;margin-bottom:4px}
 
 /* 스코어 */
 .rounds{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
@@ -1066,7 +1069,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.05-170';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.05-173';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3050,13 +3053,13 @@ function viewDay(date) {
   var map = pts.length
     ? '<div class="map-box"><div class="map-head"><b>🗺️ 오늘 동선</b><div class="mapsw"><button class="' + (!S.mapSat ? 'on' : '') + '" data-sat="0">지도</button><button class="' + (S.mapSat ? 'on' : '') + '" data-sat="1">위성</button></div></div>' +
       '<div class="map-wrap"><iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(selPt ? embedPlace(selPt, 16, S.mapSat) : embedRoute(pts, S.mapSat)) + '" title="오늘 지도"></iframe><div class="map-cover"><span>👆 지도를 움직이려면 한 번 누르세요</span></div></div>' +
-      '<div class="pts"><button class="pt' + (!selPt ? ' on' : '') + '" data-pt="">전체 동선</button>' +
+      '<div class="pts"><button class="pt pt-all' + (!selPt ? ' on' : '') + '" data-pt="">🧭 전체 동선 보기</button>' +
       pts.map(function (p) { return '<button class="pt' + (p === selPt ? ' on' : '') + '" data-pt="' + p.letter + '"><b>' + p.letter + '</b> ' + esc(p.name) + '</button>'; }).join('') + '</div>' +
       '<div style="padding:0 10px 12px"><a class="btn sm" target="_blank" href="' + esc(pts.length > 1 ? gmapDayRoute(pts) : gmapOpen(pts[0])) + '">' + (pts.length > 1 ? '🧭 오늘 경로 전체 보기 (구글지도)' : '🗺️ 구글지도 앱으로 열기') + '</a></div>' +
       '</div>'
     : '';
 
-  var adminTip = S.me.isAdmin ? '<p class="small muted" style="margin:6px 2px">✋ 관리자: 일정을 <b>꾹 누르면</b> 끌어서 순서를 바꿀 수 있고, 위 날짜 탭에 놓으면 다른 날로 옮겨집니다. 눌러서 열면 ✏️ 수정.</p>' : '';
+  var adminTip = S.me.isAdmin ? '<p class="small muted" style="margin:6px 2px">✋ 관리자: 일정을 <b>꾹 누르면</b> 끌어서 순서를 바꿀 수 있고, 위 날짜 탭에 놓으면 다른 날로 옮겨집니다.<br>눌러서 열면 ✏️ 수정.</p>' : '';
   var addBtn = S.me.isAdmin ? '<button class="btn add-item" data-act="add">＋ 이 날에 일정 추가</button>' : '';
 
   // 알림 카드 순서: 골프 알림은 골프장 카드 위, 비행기 알림은 골프장 카드 아래(그날 골프가 먼저)·항공 카드 바로 위
@@ -3085,7 +3088,7 @@ function itemHtml(it, letter, stay) {
       (nameOf(it) ? '<div class="plc">📍 ' + esc(nameOf(it)) + '</div>' : '') +
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +
-      (it.memo ? (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '<div class="memo">' + esc(memoClean(it.memo)) + '</div>') : '') +
+      (it.memo ? (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>') : '') +
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
     '<div class="side">' + (letter ? '<span class="letter">' + letter + '</span>' : '') +
@@ -3200,13 +3203,14 @@ function segHtml(its, i) {
   var a = null;
   for (var k = i - 1; k >= 0; k--) if (hasLL(its[k])) { a = its[k]; break; }
   var b = its[i];
+  var byCar = a && k > 0 && its[k - 1].type === 'move' && b.type === 'hotel';   // 차로 오다 잠깐 들른 곳(마트 등) → 같은 차로 숙소까지 (2026-12-05)
   if (!a || !hasLL(b)) return '';
   if (Math.abs(a.lat - b.lat) < 1e-4 && Math.abs(a.lng - b.lng) < 1e-4) return '';
   if (haversine(a, b) > 300) return '';
   var key = ll(a) + '>' + ll(b), r = S.routes[key];
   var prev = its[i - 1];
   var txt, late = false, slack = null;
-  var wk = walkMin(r);
+  var wk = byCar ? 0 : walkMin(r);
   if (wk) {   // 🚶 가까우면 걸어서 (차 시간은 작게)
     txt = '🚶 ' + r.km.toFixed(1) + 'km · 걸어서 약 ' + durText(wk) + ' <span class="muted">(차 약 ' + durText(r.min) + ')</span>';
     r = { km: r.km, min: wk };
@@ -3444,7 +3448,7 @@ function openItem(id) {
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
-    (it.memo && !altMemo(it) ? '<p class="small">' + esc(memoClean(it.memo)) + '</p>' : '') + links + routeCard(it) +
+    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + esc(memoClean(it.memo)) + '</p>' : '') + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
     (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
