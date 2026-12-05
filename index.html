@@ -224,9 +224,9 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .wxm-h{background:var(--line);color:var(--sub);font-size:calc(12px*var(--fs))}
 .wxm-day{background:rgba(127,127,127,.08)}
 .wxm-r.golf{background:rgba(255,152,0,.16)}
-.wxm-r i{font-style:normal;color:var(--sub);font-size:calc(12px*var(--fs))}
+.wxm-ic{font-style:normal;margin-right:2px}.wxm-r>span{white-space:nowrap}.wxm-r>span:first-child{white-space:normal}.wxm-c{display:grid;grid-template-columns:auto 1.65em 1.95em;column-gap:4px;justify-content:center;align-items:baseline}.wxm-c b,.wxm-c i{text-align:right}.wxm-n3 .wxm-c{grid-template-columns:auto 1.65em 1.85em;column-gap:3px}.wxm-n3 .wxm-ic{margin-right:2px}.wxm-day i{display:block;margin-top:1px}.wxm-day .wxm-ic{margin-right:7px}.wxm-r i{font-style:normal;color:var(--sub);font-size:calc(12px*var(--fs))}
 .wxm-r i.wet{color:#64b5f6;font-weight:700}
-a.wxd-naver{display:flex;justify-content:center;align-items:center;gap:8px;text-decoration:none}
+a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;text-decoration:none;background:rgba(3,199,90,.16);border:1px solid rgba(3,199,90,.55)}a.wxd-naver .muted{color:#b9dcc6}
 
 /* 골프장 화면: 넓은 화면(폴드 펼침 등)에서는 지도(왼쪽, 고정) + 목록(오른쪽) */
 @media(min-width:640px) and (min-height:500px){
@@ -1066,7 +1066,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.05-169';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.05-170';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2972,9 +2972,10 @@ function wxDetail(key, date) {
       }).join('') + '</div>' +
       (gH >= 0 ? '<div class="small muted mt6">⛳ 티오프 ' + esc(golf.time) + ' 시각을 표시했어요.</div>' : '') +
       '<div id="wxm" class="mt10"><p class="muted small">예보 3개 비교를 받는 중…</p></div>' +
+      '<div class="small muted mt6">자료: Open-Meteo — 여러 나라 기상청 예보(유럽 ECMWF·미국 GFS 등)를 모아 주는 무료 날씨 서비스.</div>' +   // 2026-12-05 사용자: 네이버 버튼 위로, '예보는 바뀔 수 있어요' 뺌
       /* 네이버 날씨(아큐웨더·웨더채널·기상청 비교)로 바로 가기 (2026-12-05 사용자: 2개 이상 비교) */
       '<a class="btn big-btn mt8 wxd-naver" href="https://m.search.naver.com/search.naver?query=' + encodeURIComponent(pl.name + ' 날씨') + '" target="_blank" rel="noopener">🟢 네이버 날씨에서 보기 <span class="small muted">아큐웨더·웨더채널' + (pl.kr ? '·기상청' : '') + '</span></a>' +
-      '<div class="small muted mt6">자료: Open-Meteo — 여러 나라 기상청 예보(유럽 ECMWF·미국 GFS 등)를 모아 주는 무료 날씨 서비스. 예보는 바뀔 수 있어요.</div>';
+      '';
     wxModels(pl, date, mk, sh, gH);
   };
   var c = wxHMem[mk];
@@ -3000,26 +3001,26 @@ function wxModels(pl, date, mk, sh, gH) {
     var mx = ms.map(function (m) { return d['temperature_2m_max_' + m[0]][0]; }), rp = ms.map(function (m) { return d['precipitation_probability_max_' + m[0]][0] || 0; });
     var tS = Math.max.apply(null, mx) - Math.min.apply(null, mx), rS = Math.max.apply(null, rp) - Math.min.apply(null, rp);
     var same = ms.length > 1 && tS <= 2 && rS <= 25;
-    var cols = 'grid-template-columns:3.6em repeat(' + ms.length + ',1fr)';
+    var cols = 'grid-template-columns:' + (ms.length > 2 ? '3em' : '3.6em') + ' repeat(' + ms.length + ',1fr)';   // 예보 3개면 시각 칸을 줄여 그림·기온 칸 넓힘
     box.innerHTML = '<div class="wxm-t"><b>🔍 예보 ' + ms.length + '개 비교</b>' + (ms.length > 1 ? '<span class="wxm-v ' + (same ? 'ok' : 'diff') + '">' + (same ? '👍 비슷해요' : '⚠️ 서로 달라요') + '</span>' : '') + '</div>' +
-      '<div class="wxd-tbl"><div class="wxm-r wxm-h" style="' + cols + '"><span>시각</span>' + ms.map(function (m) { return '<span>' + m[1] + ' ' + m[2] + '</span>'; }).join('') + '</div>' +
-        '<div class="wxm-r wxm-day" style="' + cols + '"><span>하루</span>' + ms.map(function (m, k) { return '<span><b>' + Math.round(mx[k]) + '°</b>/' + Math.round(d['temperature_2m_min_' + m[0]][0]) + '° <i class="' + (rp[k] >= 50 ? 'wet' : '') + '">☔' + rp[k] + '%</i></span>'; }).join('') + '</div>' +
+      '<div class="wxd-tbl' + (ms.length > 2 ? ' wxm-n3' : '') + '"><div class="wxm-r wxm-h" style="' + cols + '"><span>시각</span>' + ms.map(function (m) { return '<span>' + m[1] + ' ' + m[2] + '</span>'; }).join('') + '</div>' +
+        '<div class="wxm-r wxm-day" style="' + cols + '"><span>하루</span>' + ms.map(function (m, k) { var dc = d['weather_code_' + m[0]]; return '<span>' + (dc && dc[0] !== null ? '<em class="wxm-ic">' + wxIcon(dc[0]) + '</em>' : '') + '<b>' + Math.round(mx[k]) + '°</b>/' + Math.round(d['temperature_2m_min_' + m[0]][0]) + '° <i class="' + (rp[k] >= 50 ? 'wet' : '') + '">☔' + rp[k] + '%</i></span>'; }).join('') + '</div>' +
         hrs.map(function (i) {
           var hr = Number(h.time[i].slice(11, 13));
           return '<div class="wxm-r' + (hr === gH ? ' golf' : '') + '" style="' + cols + '"><span>' + h.time[i].slice(11, 13) + '시' + (hr === gH ? '⛳' : '') + '</span>' + ms.map(function (m) {
-            var t = val('temperature_2m', m, i), p = val('precipitation_probability', m, i);
-            return '<span>' + (t === null ? '-' : '<b>' + Math.round(t) + '°</b>') + ' <i class="' + (p >= 50 ? 'wet' : '') + '">' + (p === null ? '' : p + '%') + '</i></span>';
+            var t = val('temperature_2m', m, i), p = val('precipitation_probability', m, i), wc = val('weather_code', m, i);
+            return '<span class="wxm-c"><em class="wxm-ic">' + (wc === null || wc === undefined ? '' : wxIcon(wc)) + '</em><b>' + (t === null ? '-' : Math.round(t) + '°') + '</b><i class="' + (p >= 50 ? 'wet' : '') + '">' + (p === null ? '' : p + '%') + '</i></span>';   // 그림 | 기온 | 비 확률 — 기온·%는 오른쪽 정렬로 줄 맞춤 (2026-12-05 사용자)
           }).join('') + '</div>';
         }).join('') + '</div>' +
-      '<div class="small muted mt6">' + (ms.length > 1 ? (same ? '세 예보가 비슷하면 믿을 만해요. ' : '예보끼리 차이가 커요 — 날씨가 바뀔 수 있으니 가까워지면 다시 보세요. ').replace('세 예보', ms.length + '개 예보') : '') + (ms.length < WX_MODELS.length ? '독일 예보는 약 7일 전부터 나와요.' : '') + '</div>';
+      '<div class="small muted mt6">' + (ms.length > 1 ? (same ? '세 예보가 비슷하면 믿을 만해요. ' : '예보끼리 차이가 커요 — 날씨가 바뀔 수 있으니 가까워지면 다시 보세요. ').replace('세 예보', ms.length + '개 예보') : '') + '</div>';
   };
-  var c = wxHMem[mk + 'm'];
+  var c = wxHMem[mk + 'm2'];   // m2: 날씨 그림(weather_code)까지 받은 것
   if (c && Date.now() - c.at < 36e5) return draw(c.j);
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + pl.lat + '&longitude=' + pl.lng +
-    '&hourly=temperature_2m,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+    '&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
     '&models=' + WX_MODELS.map(function (m) { return m[0]; }).join(',') + '&timezone=' + encodeURIComponent(pl.tz) + '&start_date=' + date + '&end_date=' + date)
     .then(function (r) { return r.json(); })
-    .then(function (j) { if (j.error) throw new Error(j.reason); wxHMem[mk + 'm'] = { at: Date.now(), j: j }; draw(j); })
+    .then(function (j) { if (j.error) throw new Error(j.reason); wxHMem[mk + 'm2'] = { at: Date.now(), j: j }; draw(j); })
     .catch(function () { var box = el('#wxm', sh); if (box) box.innerHTML = '<p class="muted small">예보 비교를 받지 못했어요.</p>'; });
 }
 document.addEventListener('click', function (e) {
