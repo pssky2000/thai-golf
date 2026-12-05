@@ -195,6 +195,15 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .wx .ico{font-size:calc(34px*var(--fs))}
 .wx .temp{font-size:calc(22px*var(--fs));font-weight:800}
 .wx-tap{cursor:pointer}
+.card.wx.wx-both{display:block;padding:10px}
+.wx-sec{border-radius:12px;padding:8px 12px 10px;border-left:4px solid}
+.wx-sec+.wx-sec{margin-top:8px}
+.wx-sec.kr{background:rgba(66,165,245,.12);border-left-color:#42a5f5}
+.wx-sec.th{background:rgba(255,152,0,.12);border-left-color:#ff9800}
+.wx-sh{font-size:calc(13px*var(--fs));font-weight:700}
+.wx-sec.kr .wx-sh{color:#64b5f6}
+.wx-sec.th .wx-sh{color:#ffa726}
+.wx-cold{color:#90caf9}   /* 한국 칸 안 안내는 한국 칸 색(파랑)으로 — 주황은 태국 칸 색이라 헷갈림 (2026-12-05 사용자) */
 .wx-go{color:var(--sub);font-size:calc(13px*var(--fs));white-space:nowrap;align-self:center}
 .wxd-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(14px*var(--fs));margin-bottom:10px}
 .wxd-tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1022,7 +1031,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.05-161';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.05-164';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2875,12 +2884,12 @@ function wxBothCard(date, start) {
       '<div class="small muted">12월 하순 인천·청주는 보통 낮 3℃ 안팎 · 밤 영하 6℃ 안팎, 파타야는 낮 30℃ 안팎입니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</div></div></div>';
   }
   /* 한국 칸 아래에 '춥습니다' 안내, 오는 날은 현지(파타야) 먼저 → 한국 (2026-12-05 사용자: 그날 가는 순서대로) */
-  var sep = ' style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"';
-  var krB = kr ? '<div class="small muted">🇰🇷 ' + (start ? '출발하는 곳' : '도착하는 곳') + ' 날씨</div>' + kr +
-    (cold ? '<div class="small" style="margin-top:6px;color:var(--warn);display:flex;gap:4px"><span>🧥</span><span style="word-break:keep-all">한국은 춥습니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</span></div>' : '') : '';   // 둘째 줄이 글자 첫머리에 맞게 (2026-12-05 사용자)
-  var loB = lo ? '<div class="small muted">🇹🇭 현지 날씨</div>' + lo : '';
+  /* 태국·한국을 색 칸으로 나눔 (2026-12-05 사용자: 조금 구분되게) — 한국 = 파랑, 태국 = 주황 */
+  var krB = kr ? '<div class="wx-sec kr"><div class="wx-sh">🇰🇷 한국 · ' + (start ? '출발하는 곳' : '도착하는 곳') + '</div>' + kr +
+    (cold ? '<div class="small wx-cold" style="margin-top:6px;display:flex;gap:4px"><span>🧥</span><span style="word-break:keep-all">한국은 춥습니다. 두꺼운 겉옷을 기내 가방에 챙기세요.</span></div>' : '') + '</div>' : '';   // 둘째 줄이 글자 첫머리에 맞게 (2026-12-05 사용자)
+  var loB = lo ? '<div class="wx-sec th"><div class="wx-sh">🇹🇭 태국 · 현지</div>' + lo + '</div>' : '';
   var first = start ? krB : loB, second = start ? loB : krB;
-  return '<div class="card wx" style="display:block">' + first + (second ? (first ? '<div' + sep + '>' + second + '</div>' : second) : '') + '</div>';
+  return '<div class="card wx wx-both">' + first + second + '</div>';
 }
 function wxCard(date) {
   var st = (S.D && S.D.settings) || {};
@@ -5106,7 +5115,7 @@ function walletLine() {
 /* 공금 넘겨준 기록 + [🔁 공금 넘겨주기] 버튼 */
 function movesHtml() {
   var mv = (S.D.cashMoves || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  return '<div class="row wrap-row mt6"><button class="btn sm" data-act="cash-move">🔁 공금 넘겨주기</button><button class="btn sm" data-act="cash-exch">💱 추가 환전</button></div>' +
+  return '<div class="row mt6" style="gap:8px"><button class="btn sm" data-act="cash-move" style="flex:1 1 0;min-width:0;justify-content:center;font-size:min(calc(14px*var(--fs)),4.6vw)">🔁 공금 넘겨주기</button><button class="btn sm" data-act="cash-exch" style="flex:1 1 0;min-width:0;justify-content:center;font-size:min(calc(14px*var(--fs)),4.6vw)">💱 추가 환전</button></div>' +   // 두 단추 같은 폭으로 칸 끝까지 (2026-12-05 사용자)
     exchListHtml() +
     mv.filter(function (m) { return m.from !== '회비'; }).map(function (m) {
       var canDel = m.by === S.me.name || S.me.isAdmin, ex = m.from === '회비';
