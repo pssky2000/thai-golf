@@ -639,7 +639,7 @@ html.qcam-on body{overflow:hidden}
 .calc-keys .w3{grid-column:span 3}.calc-keys .cx-close{font-size:calc(16px*var(--fs))}
 .calc-keys .fn{color:var(--sub)}
 .calc-keys .div4{font-size:calc(17px*var(--fs));white-space:nowrap;letter-spacing:-.02em}.calc-keys .sym{font-size:.8em;margin-right:1px}   /* ×4명·÷4명: 기호는 작게 (2026-11-23 사용자) */
-.calc-seg{grid-template-columns:1fr 1fr!important;margin:0}.calc-seg button{font-size:min(calc(14px*var(--fs)),4.4vw)}
+.calc-seg{grid-template-columns:1fr 1fr!important;margin:0}.seg-tabs.calc-seg button{font-size:min(calc(14px*var(--fs)),4.4vw);font-weight:800;white-space:normal;word-break:keep-all;line-height:1.25}.calc-seg .cr-t{font-weight:400;opacity:.85}.calc-seg .cr-n{font-size:1.18em;font-weight:900}   /* 글씨는 가늘게, 숫자는 굵게 (2026-12-06 사용자) */
 .mic-fab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mic-fab.fab-drag{transform:scale(1.15);box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.92}
 .fab-rail{position:fixed;right:10px;z-index:41;height:206px;width:66px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 0;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:33px}
@@ -1071,7 +1071,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.06-179';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.06-180';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1433,7 +1433,7 @@ function camOn() { return LS.get('trip_cam', fabDef()) !== 'off'; }
    안드로이드: 앱이 있으면 앱(intent), 없으면 웹. 구글 번역은 한→태(문장 미리 넣기 가능), 파파고는 앱만 열림(언어는 앱에서 마지막 것) */
 function trOn() { return LS.get('trip_tr', fabDef()) !== 'off'; }
 /* 🧮 계산기 (2026-11-23 사용자 요청): 떠 있는 단추 → 계산기 + 환율 바꾸기.
-   바트로 계산하면 아래에 원, 원으로 계산하면 아래에 바트. 환율은 [우리 환율](정산 환율 = 실제 환전 평균) / [오늘 현금](은행 현금 살 때).
+   바트로 계산하면 아래에 원, 원으로 계산하면 아래에 바트. 환율은 [환전 평균 적용](정산 환율 = 실제 환전 평균) / [오늘 은행 적용](은행 현금 살 때).
    ÷N명은 지금 값을 회원 수로 나눔. 단위·환율 고른 것은 폰에 기억 */
 function calcOn() { return LS.get('trip_calc', fabDef()) !== 'off'; }
 var CALC_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
@@ -1464,7 +1464,7 @@ function calcOpen() {
   var sh = sheet('<h3>🧮 계산기</h3>' +
     '<div class="calc-pair">' + box('thb', '฿ 바트') + '<span class="cp-arr">⇄</span>' + box('krw', '₩ 원') + '</div>' +
     '<div class="calc-rt" id="cx-rt" style="text-align:right;margin-top:4px"></div>' +
-    '<div class="seg-tabs calc-seg mt8"><button data-cr="settle">우리 환율 ' + settleRate() + '</button><button data-cr="today"' + (fxUse() ? '' : ' disabled') + '>오늘 현금 ' + (fxUse() ? fxUse().toFixed(2) : '…') + '</button></div>' +
+    '<div class="seg-tabs calc-seg mt8"><button data-cr="settle"><span class="cr-t">환전 평균 적용</span> <span class="cr-n">' + settleRate() + '</span></button><button data-cr="today"' + (fxUse() ? '' : ' disabled') + '><span class="cr-t">오늘 은행 적용</span> <span class="cr-n">' + (fxUse() ? fxUse().toFixed(2) : '…') + '</span></button></div>' +
     '<div class="calc-keys">' +
       [['C', 'fn'], ['⌫', 'fn'], ['m', 'op div4', '<span class="sym">×</span>' + n + '명'], ['n', 'op div4', '<span class="sym">÷</span>' + n + '명'], ['7'], ['8'], ['9'], ['×', 'op'], ['4'], ['5'], ['6'], ['÷', 'op'], ['1'], ['2'], ['3'], ['+', 'op'], ['0'], ['00'], ['.'], ['-', 'op', '−'], ['=', 'eq w3'], ['x', 'fn cx-close', '닫기']]
         .map(function (k) { return '<button class="' + (k[1] || '') + '" data-ck="' + k[0] + '">' + (k[2] || k[0]) + '</button>'; }).join('') +
