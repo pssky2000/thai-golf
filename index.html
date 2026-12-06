@@ -271,7 +271,8 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .it .memo.alt{font-size:calc(14px*var(--fs))}.it .memo.alt .ghostpin{visibility:hidden}
 .it .memo{font-size:calc(13px*var(--fs));color:var(--sub)}
 .memo-p{white-space:pre-line}
-.memo-a{color:var(--pri);text-decoration:underline;word-break:break-all}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
+.memo-a{color:var(--pri);text-decoration:underline;word-break:break-all}
+.memo-tel{white-space:nowrap;word-break:normal}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
 .it .stay.fix{color:var(--ink,#222);font-weight:700}
@@ -1070,7 +1071,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.05-174';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.06-175';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1404,7 +1405,7 @@ function defaultTab() {
   var n = localNow(), ds = dates();
   if (n.date >= ds[0] && n.date <= ds[ds.length - 1]) return n.date;   // 여행 중에는 오늘 일정
   var t = LS.get('trip_tab', 'all');
-  return (t === 'all' || t === 'score' || t === 'info' || (t === 'money' && canMoney()) || (t === 'whisky' && myPlacesSee()) || t === 'golfmap' || ds.indexOf(t) >= 0) ? t : 'all';
+  return (t === 'all' || t === 'score' || t === 'info' || t === 'call' || (t === 'money' && canMoney()) || (t === 'whisky' && myPlacesSee()) || t === 'golfmap' || ds.indexOf(t) >= 0) ? t : 'all';
 }
 function dayLabel(date) {
   var its = itemsOf(date);
@@ -2049,12 +2050,13 @@ function render() {
     { k: 'score', i: SCORE_SVG, t: '스코어' },   // 종이와 펜 — 펜이 크게 (2026-12-04 사용자: ⛳는 골프장에, 스코어는 종이에 펜, 펜이 더 부각되게 → 이모지 대신 그림)
     canMoney() ? { k: 'money', i: '💰', t: '경비' } : null,
     myPlacesSee() ? { k: 'whisky', i: (myPlacesTitle().match(/^\S+(?=\s)/) || ['🗺️'])[0], t: myPlacesTitle().replace(/^\S+\s+/, '').slice(0, 4) } : null,   // 🗺️ 내 장소 (기본 꺼짐)
+    { k: 'call', i: '📞', t: '연락처' },   // 📞 연락처 (2026-12-06 사용자: 오사카 앱처럼 아래 메뉴에)
     { k: 'info', i: 'ℹ️', t: '정보' }
   ];
   SECS = SECS.filter(Boolean);
   if (sec === 'money' && !canMoney()) { S.tab = 'all'; sec = 'all'; }
   if (sec === 'whisky' && !myPlacesSee()) { S.tab = 'all'; sec = 'all'; }
-  var secTitle = { all: '여행 요약', score: '골프 스코어', money: '회비 · 경비 · 정산', info: '여행 정보', whisky: myPlacesTitle(), golfmap: '⛳ 골프장 지도' }[sec];
+  var secTitle = { all: '여행 요약', score: '골프 스코어', money: '회비 · 경비 · 정산', info: '여행 정보', whisky: myPlacesTitle(), golfmap: '⛳ 골프장 지도', call: '📞 연락처' }[sec];
 
   $app.innerHTML =
     '<div class="wrap">' +
@@ -2432,6 +2434,7 @@ function renderMain() {
   if (S.tab === 'all') h = viewAll();
   else if (S.tab === 'score') h = viewScore();
   else if (S.tab === 'info') h = viewInfo();
+  else if (S.tab === 'call') h = viewInfo('call');
   else if (S.tab === 'whisky') h = myPlacesSee() ? viewWhisky() : viewAll();
   else if (S.tab === 'golfmap') h = viewGolfMap();
   else if (S.tab === 'money') h = canMoney() ? viewMoney().replace(/(\d)원/g, '$1 원').replace(/฿(?=[\d−-])/g, '฿ ').replace(/(\d)만원/g, '$1 만원') : viewAll();   // 경비 화면 금액은 숫자와 '원' 사이 한 칸 (사용자 2026-11-22, 바트도 '฿ 60,500'처럼 한 칸(줄이 바뀌어도 안 떨어지는 빈칸), '1080만원'처럼 줄인 금액은 그대로)
@@ -2821,8 +2824,14 @@ function naverNearby(it) { return 'https://map.naver.com/p/search/' + encodeURIC
 function memoClean(t) { return String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').replace(/\s*https?:\/\/\S+/g, '').trim(); }
 // 자세히 보기 메모: 링크는 지우지 않고 누를 수 있게 (2026-12-05 사용자: 주차 예약 링크)
 function memoLinkHtml(t) {
-  var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim(), out = '', last = 0, re = /https?:\/\/[^\s]+/g, m;
+  // ☎ 뒤 번호는 누르면 전화 (2026-12-06 사용자)
+  var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim(), out = '', last = 0, re = /https?:\/\/[^\s]+|☎\s*(\+?\d[\d -]{5,}\d)/g, m;
   while ((m = re.exec(s))) {
+    if (m[1]) {
+      out += esc(s.slice(last, m.index)) + '<a class="memo-a memo-tel" href="tel:' + esc(m[1].replace(/[^\d+]/g, '')) + '">📞 ' + esc(m[1]) + '</a>';
+      last = m.index + m[0].length;
+      continue;
+    }
     var u = m[0].replace(/[.,)]+$/, '');
     out += esc(s.slice(last, m.index)) + '<a class="memo-a" target="_blank" rel="noopener" href="' + esc(u) + '">🔗 ' + esc(u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')) + '</a>';
     last = m.index + u.length;
@@ -6909,18 +6918,19 @@ function thaiHtml() {
     }).join('')) + '</div>' +
     '<div class="small muted mt6">말끝 \'크랍\'은 남자 말투예요. (여자는 \'카\')</div></div>';
 }
-function viewInfo() {
+function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (탭 줄 없이)
   var s = S.D.settings;
   var hotel = { lat: s.hotel_lat, lng: s.hotel_lng };
   var groups = {};
   S.D.contacts.forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
   var tel = function (p) { return 'tel:' + esc(String(p).replace(/[^\d+]/g, '')); };
-  var tab = S.infoTab || LS.get('trip_itab', 'thai');
-  var list = [['voucher', '바우처'], ['thai', '태국어'], ['hotel', '숙소'], ['call', '연락처'], ['me', '내 정보']];
+  var tab = only || S.infoTab || LS.get('trip_itab', 'thai');
+  var list = [['voucher', '바우처'], ['thai', '태국어'], ['hotel', '숙소'], ['me', '내 정보']];   // 연락처는 아래 메뉴 📞 (2026-12-06 사용자, 오사카처럼)
+  if (tab === 'call' && !only) tab = 'me';
   if (S.me.isAdmin) list.push(['admin', '관리자']);
   else if (tab === 'admin') tab = 'me';
   var wait = S.D.requests.filter(function (r) { return r.status === '대기'; }).length;
-  var tabs = '<div class="seg-tabs folder ' + (list.length === 6 ? 'six' : list.length === 5 ? 'five' : 'four') + (tab === 'admin' ? ' adm-on' : '') + '">' + list.map(function (t) {
+  var tabs = only ? '' : '<div class="seg-tabs folder ' + (list.length === 6 ? 'six' : list.length === 5 ? 'five' : 'four') + (tab === 'admin' ? ' adm-on' : '') + '">' + list.map(function (t) {
     return '<button class="' + (tab === t[0] ? 'on' : '') + (t[0] === 'admin' ? ' adm' : '') + (t[0] === 'admin' && wait ? ' has-dot' : '') + '" data-itab="' + t[0] + '">' + t[1] + (t[0] === 'admin' && wait ? '<span class="req-dot" title="기다리는 요청 ' + wait + '건">' + wait + '</span>' : '') + '</button>';
   }).join('') + '</div>';
   if (tab === 'admin') return tabs + '<div class="admin-box mt8"><div class="adm-title">🛠️ 관리자만 보이는 화면</div>' + adminHtml() + '</div>';
@@ -6961,7 +6971,10 @@ function viewInfo() {
       rowsC.map(function (ns) { return '<div class="call-row">' + cbtn(ns[0]) + (ns[1] ? cbtn(ns[1]) : '<span></span>') + '</div>'; }).join('') +
       (S.me.isAdmin && none ? '<p class="small muted" style="margin:8px 0 0">🛠️ 번호가 없는 ' + none + '명은 구글 시트 「연락처」 탭에 group 「' + CALL_ME + '」, name = 회원 이름으로 phone 칸에 적으면 몇 분 안에 보여요.</p>' : '') + '</div>';
   }
-  var callHtml = crewHtml + Object.keys(groups).filter(function (g) { return !crewOn || (g !== '인솔' && g !== CALL_ME); }).map(function (g) {
+  var hotelCall = s.hotel_phone ? '<div class="card"><b>📞 숙소</b><div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div>' + esc(s.hotel_name) + '</div>' +
+    '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(s.hotel_memo || '') + '</div>' +
+    '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(s.hotel_phone) + '">' + esc(s.hotel_phone) + '</a></div></div></div>' : '';   // 숙소 전화도 연락처에 (2026-12-06)
+  var callHtml = crewHtml + hotelCall + Object.keys(groups).filter(function (g) { return !crewOn || (g !== '인솔' && g !== CALL_ME); }).map(function (g) {
       return '<div class="card"><b>📞 ' + esc(g) + '</b>' + groups[g].map(function (c) {
         // "공항 미팅 담당 (05~19시)" → 이름 한 줄 + 괄호 안 내용은 메모 줄로 (좁은 폰 화면에서 어색하게 줄바꿈되지 않게)
         var mm = String(c.name).match(/^(.*?)\s*\(([^)]*)\)\s*$/), nm = mm ? mm[1] : c.name;
