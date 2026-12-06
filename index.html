@@ -1071,7 +1071,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.06-178';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.06-179';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2830,11 +2830,11 @@ function carrierName(c) { var f = CARRIERS.filter(function (x) { return x[0] ===
 function krDial(n, c) { return 'tel:' + (c === 'KT' ? '+82' + n.slice(1) : n); }
 function askCarrier(then) {
   var cur = carrierOf();
-  var sh = sheet('<h3 style="margin:0 0 6px">📞 쓰시는 통신사는?</h3><div class="small muted">처음 한 번만 물어봐요. 태국에서 한국 번호로 걸 때 통신사에 맞게 걸어 드려요. (정보 › 내 정보에서 바꿀 수 있어요)</div>' +
+  var sh = sheet('<h3 style="margin:0 0 6px">📞 <u>내 폰</u>의 통신사는?</h3><div class="small muted">지금 이 폰(전화를 거는 나)의 통신사를 골라 주세요. 받는 사람 통신사와는 상관없어요.<br>처음 한 번만 물어봐요. 정보 › 내 정보에서 바꿀 수 있어요.</div>' +
     '<div class="row mt8" style="gap:8px;flex-wrap:nowrap">' + CARRIERS.map(function (c) { return '<button class="btn' + (cur === c[0] ? ' pri' : '') + ' f1" data-carrier="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
     '<button class="btn mt8" style="width:100%" data-close>닫기</button>', null, true);
   els('[data-carrier]', sh).forEach(function (b) {
-    b.onclick = function () { var c = b.getAttribute('data-carrier'); LS.set('trip_carrier', c); closeSheet(); toast('📞 통신사 ' + carrierName(c) + '로 기억했어요'); if (then) setTimeout(function () { then(c); }, 350); };
+    b.onclick = function () { var c = b.getAttribute('data-carrier'); LS.set('trip_carrier', c); closeSheet(); toast('📞 내 폰 통신사 ' + carrierName(c) + '로 기억했어요'); if (then) setTimeout(function () { then(c); }, 350); };
   });
 }
 document.addEventListener('click', function (e) {
@@ -6948,8 +6948,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
   S.D.contacts.forEach(function (c) { (groups[c.group] = groups[c.group] || []).push(c); });
   var tel = telHref;
   var tab = only || S.infoTab || LS.get('trip_itab', 'thai');
-  var list = [['voucher', '바우처'], ['thai', '태국어'], ['hotel', '숙소'], ['me', '내 정보']];   // 연락처는 아래 메뉴 📞 (2026-12-06 사용자, 오사카처럼)
-  if (tab === 'call' && !only) tab = 'me';
+  var list = [['voucher', '바우처'], ['thai', '태국어'], ['hotel', '숙소'], ['call', '연락처'], ['me', '내 정보']];   // 2026-12-06 사용자: 아래 메뉴 📞 = 우리 일행만, 숙소·비상·예약·긴급은 정보 › 연락처
   if (S.me.isAdmin) list.push(['admin', '관리자']);
   else if (tab === 'admin') tab = 'me';
   var wait = S.D.requests.filter(function (r) { return r.status === '대기'; }).length;
@@ -6997,7 +6996,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
   var hotelCall = s.hotel_phone ? '<div class="card"><b>📞 숙소</b><div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div>' + esc(s.hotel_name) + '</div>' +
     '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(s.hotel_memo || '') + '</div>' +
     '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(s.hotel_phone) + '">' + esc(s.hotel_phone) + '</a></div></div></div>' : '';   // 숙소 전화도 연락처에 (2026-12-06)
-  var callHtml = crewHtml + hotelCall + Object.keys(groups).filter(function (g) { return !crewOn || (g !== '인솔' && g !== CALL_ME); }).map(function (g) {
+  var callHtml = hotelCall + Object.keys(groups).filter(function (g) { return g !== '인솔' && g !== CALL_ME; }).map(function (g) {
       return '<div class="card"><b>📞 ' + esc(g) + '</b>' + groups[g].map(function (c) {
         // "공항 미팅 담당 (05~19시)" → 이름 한 줄 + 괄호 안 내용은 메모 줄로 (좁은 폰 화면에서 어색하게 줄바꿈되지 않게)
         var mm = String(c.name).match(/^(.*?)\s*\(([^)]*)\)\s*$/), nm = mm ? mm[1] : c.name;
@@ -7008,6 +7007,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
           '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(c.phone) + '">' + esc(c.phone) + '</a></div></div>';
       }).join('') + '</div>';
     }).join('');
+  if (only) return crewHtml || '<div class="card small muted">우리 일행 연락처가 아직 없어요.</div>';   // 아래 메뉴 📞 = 인솔·우리 일행만
   if (tab === 'call') return tabs + callHtml;
   var html = tabs +
     '<div class="card home-guide"><b>📱 홈 화면에 앱 아이콘 만들기</b>' +
@@ -7019,7 +7019,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       '</ol><p class="small muted">⛳ 아이콘이 생깁니다. 처음 한 번은 PIN을 다시 넣어야 할 수 있습니다.</p>' +
       '<button class="btn sm" data-act="copy-link">🔗 앱 링크 복사</button>' +
       '<p class="small muted mt8">화면 버전 ' + APP_VER + ' · 화면 폭 ' + window.innerWidth + 'px · 글씨 ' + esc(fsLabel()) + ' (' + getComputedStyle(document.documentElement).getPropertyValue('--fs').trim() + ')</p></div>' +
-    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row mt8"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="carrier">📞 통신사: ' + esc(carrierName(carrierOf())) + '</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
+    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row mt8"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="carrier">📞 내 폰 통신사: ' + esc(carrierName(carrierOf())) + '</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
       '<div class="small muted mt10">🌙 화면 밝기</div><div class="seg-tabs mt4">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) {
         return '<button class="' + ((LS.get('trip_theme', 'auto') || 'auto') === x[0] ? 'on' : '') + '" data-theme="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
