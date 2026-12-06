@@ -1071,7 +1071,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.06-176';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.06-178';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2822,8 +2822,29 @@ function naverNearby(it) { return 'https://map.naver.com/p/search/' + encodeURIC
 /* 메모가 '(2순위) …'처럼 다른 장소면 장소 이름 줄에 맞춰 들여 씀 */
 /* 메모 안 숨은 표시 (2026-11-21): '@위도,경도' = 2순위 장소 좌표, 'https://…' = 그 장소 지도 링크 → 화면에는 안 보임 */
 function memoClean(t) { return String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').replace(/\s*https?:\/\/\S+/g, '').trim(); }
-// 전화 링크: 한국 010·070 번호는 +82로 (2026-12-06 사용자 — 로밍 통신사가 달라도 태국에서 걸리게, 국내에서도 그대로 걸림). 태국 번호(08x·09x·02…)는 그대로
-function telHref(p) { var n = String(p || '').replace(/[^\d+]/g, ''); if (/^0[17]0\d{7,8}$/.test(n)) n = '+82' + n.slice(1); return 'tel:' + esc(n); }
+// 전화 링크 (2026-12-06 사용자): 한국 010·070 번호는 처음 누를 때 통신사를 한 번 물어 기억 → SKT·U+는 010 그대로, KT는 +82로 (KT는 로밍 중 010 그대로 걸린다는 공식 안내를 못 찾음). 태국 번호는 그대로
+function telHref(p) { var n = String(p || '').replace(/[^\d+]/g, ''); if (/^0[17]0\d{7,8}$/.test(n)) return 'tel:' + esc(n) + '" data-krtel="' + esc(n); return 'tel:' + esc(n); }
+var CARRIERS = [['SKT', 'SKT'], ['KT', 'KT'], ['U+', 'LG U+']];
+function carrierOf() { return LS.get('trip_carrier', ''); }
+function carrierName(c) { var f = CARRIERS.filter(function (x) { return x[0] === c; })[0]; return f ? f[1] : '모름'; }
+function krDial(n, c) { return 'tel:' + (c === 'KT' ? '+82' + n.slice(1) : n); }
+function askCarrier(then) {
+  var cur = carrierOf();
+  var sh = sheet('<h3 style="margin:0 0 6px">📞 쓰시는 통신사는?</h3><div class="small muted">처음 한 번만 물어봐요. 태국에서 한국 번호로 걸 때 통신사에 맞게 걸어 드려요. (정보 › 내 정보에서 바꿀 수 있어요)</div>' +
+    '<div class="row mt8" style="gap:8px;flex-wrap:nowrap">' + CARRIERS.map(function (c) { return '<button class="btn' + (cur === c[0] ? ' pri' : '') + ' f1" data-carrier="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+    '<button class="btn mt8" style="width:100%" data-close>닫기</button>', null, true);
+  els('[data-carrier]', sh).forEach(function (b) {
+    b.onclick = function () { var c = b.getAttribute('data-carrier'); LS.set('trip_carrier', c); closeSheet(); toast('📞 통신사 ' + carrierName(c) + '로 기억했어요'); if (then) setTimeout(function () { then(c); }, 350); };
+  });
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-krtel]'); if (!a) return;
+  var n = a.getAttribute('data-krtel'), c = carrierOf();
+  if (c && c !== 'KT') return;   // SKT·U+ → 010 그대로 (링크대로)
+  e.preventDefault();
+  if (c === 'KT') { location.href = krDial(n, c); return; }
+  askCarrier(function (c2) { location.href = krDial(n, c2); });
+}, true);
 // 자세히 보기 메모: 링크는 지우지 않고 누를 수 있게 (2026-12-05 사용자: 주차 예약 링크)
 function memoLinkHtml(t) {
   // ☎ 뒤 번호는 누르면 전화 (2026-12-06 사용자)
@@ -6998,7 +7019,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       '</ol><p class="small muted">⛳ 아이콘이 생깁니다. 처음 한 번은 PIN을 다시 넣어야 할 수 있습니다.</p>' +
       '<button class="btn sm" data-act="copy-link">🔗 앱 링크 복사</button>' +
       '<p class="small muted mt8">화면 버전 ' + APP_VER + ' · 화면 폭 ' + window.innerWidth + 'px · 글씨 ' + esc(fsLabel()) + ' (' + getComputedStyle(document.documentElement).getPropertyValue('--fs').trim() + ')</p></div>' +
-    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row mt8"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
+    '<div class="card"><b>👤 내 정보 · ' + esc(S.me.name) + '</b><div class="row wrap-row mt8"><button class="btn sm" data-act="pin">🔑 PIN 바꾸기</button><button class="btn sm" data-act="carrier">📞 통신사: ' + esc(carrierName(carrierOf())) + '</button><button class="btn sm" data-act="req">✋ 관리자에게 요청</button><button class="btn sm" data-act="logout">나가기</button></div>' +
       '<div class="small muted mt10">🌙 화면 밝기</div><div class="seg-tabs mt4">' + [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']].map(function (x) {
         return '<button class="' + ((LS.get('trip_theme', 'auto') || 'auto') === x[0] ? 'on' : '') + '" data-theme="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
@@ -7319,6 +7340,7 @@ function bindMain() {
       else if (a === 'edit-off') { S.editMode = false; renderMain(); }
       else if (a === 'add') editItem(null);
       else if (a === 'pin') renderPinChange(null, false);
+      else if (a === 'carrier') askCarrier(function () { rerenderSoft(); });
       else if (a === 'req') requestEdit(null);
       else if (a === 'logout') confirmBox('이 기기에서 나갈까요? 다시 들어올 때 PIN이 필요합니다.' + (S.me.isAdmin ? '' : ' 다른 기기(PC 등)에서 입장하려면 먼저 여기서 나가야 해요.'), '나가기').then(function (y) { if (!y) return; call('logout').catch(function () {}); logoutLocal(); renderLogin(); });
       else if (a === 'log') loadLog();
