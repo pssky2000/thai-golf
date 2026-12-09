@@ -1096,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-195';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-196';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1599,7 +1599,7 @@ function fabRail() { return LS.get('trip_fab_mode', 'rail') === 'rail'; }
 function buildFabRail() {
   var old = el('#fab-rail'); if (old) old.remove();
   if (!fabRail()) return;
-  var fs = ['#kakao-fab', '#tr-fab', '#taxi-fab', '#calc-fab', '#cam-fab', '#mic-fab']   /* 🚕는 계산기 바로 다음 (2026-12-10 사용자) */.map(function (q) { return el(q); }).filter(function (f) { return f; });
+  var fs = ['#kakao-fab', '#tr-fab', '#calc-fab', '#taxi-fab', '#cam-fab', '#mic-fab']   /* 🚕는 계산기 바로 아래 (2026-12-10 사용자: 계산기 → 그랩 → 카메라) */.map(function (q) { return el(q); }).filter(function (f) { return f; });
   if (fs.length < 2) return;
   var nh = (el('.bnav') || { offsetHeight: 70 }).offsetHeight;
   var r = document.createElement('div'); r.id = 'fab-rail'; r.className = 'fab-rail'; r.style.bottom = (nh + 12) + 'px';
@@ -1801,7 +1801,7 @@ function placeFabs() {
   var n = el('.bnav'), nh = n ? n.offsetHeight : 70, pos = fabPos(), W = window.innerWidth, H = window.innerHeight;
   var rl = el('#fab-rail'); if (rl) rl.style.bottom = (nh + 12) + 'px';
   var k = 0;   // 처음 자리는 보이는 단추끼리 아래부터 차례로 (오사카 앱에서 옮김 2026-12-03: 여행 뒤 단추가 몇 개만 남으면 아래로 모임)
-  [['mic', '#mic-fab'], ['cam', '#cam-fab'], ['tr', '#tr-fab'], ['kakao', '#kakao-fab'], ['calc', '#calc-fab'], ['taxi', '#taxi-fab']].forEach(function (f) {
+  [['mic', '#mic-fab'], ['cam', '#cam-fab'], ['tr', '#tr-fab'], ['kakao', '#kakao-fab'], ['taxi', '#taxi-fab'], ['calc', '#calc-fab']].forEach(function (f) {
     var e = el(f[1]); if (!e || rl) return;
     var p = pos[f[0]], size = e.offsetWidth || 58;
     var r = p ? p.r : 14, b = p ? p.b : nh + 12 + (k++) * (size + 12);
