@@ -1071,7 +1071,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.06-180';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.09-182';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1278,7 +1278,9 @@ function start() {
     S.D = cached; S.me = cached.me;
     S.boot = { trip_title: cached.settings.trip_title, start_date: cached.settings.start_date, end_date: cached.settings.end_date, pin_len: Number(cached.settings.pin_len || 4), members: cached.members.map(function (m) { return m.name; }) };
     S.tab = defaultTab();
+    wxFromCache();   // 지난번 받은 날씨를 바로 보여 줌 (2026-12-09 사용자: 날씨가 한참 지나야 나옴)
     render();
+    loadWx();        // 서버(시트) 답을 기다리지 않고 날씨를 바로 받음
     setSync('🔄 최신 내용 불러오는 중…');
     loadAll().then(function () { setSync(''); }).catch(function (e) {
       if (!S.token) return renderLogin();
@@ -2464,7 +2466,7 @@ function flightCard(f) {
     '<div class="times"><div><div class="t">' + esc(f.dep) + '</div><div class="ap">' + esc(f.from) + ' ' + esc(f.from_code) + '</div>' + kr(f.dep, f.from_code) + '</div>' +
     '<div class="arrow">✈</div>' +
     '<div style="text-align:right"><div class="t">' + esc(f.arr) + '</div><div class="ap">' + esc(f.to) + ' ' + esc(f.to_code) + (f.arr_date && f.arr_date !== f.date ? ' (+1일)' : '') + '</div>' + kr(f.arr, f.to_code) + '</div></div>' +
-    (f.meet ? '<div class="meta fnote">' + meetHtml(f) + '</div>' : '') +
+    /* 모이는 곳(04:00 1·2순위 주차장)은 항공 카드에서 뺌 — 청주 출발 일정 카드에 있음 (2026-12-09 사용자) */
     // 메모는 " · " 마다 줄을 나누고 앞에 그림 표시
     (f.note ? '<div class="meta fnote">' + String(f.note).split(/\s*·\s*/).filter(Boolean).map(function (t) {
       var ic = /비행/.test(t) ? '⏱️' : /위탁/.test(t) ? '🧳' : /기내/.test(t) ? '🎒' : /도착/.test(t) ? '🌅' : '•';
@@ -3129,9 +3131,10 @@ function itemHtml(it, letter, stay) {
     '<div class="body" data-open="' + esc(it.id) + '">' +
       '<div class="ttl">' + icon(it.type) + ' ' + esc(it.title) + '</div>' +
       (nameOf(it) ? '<div class="plc">📍 ' + esc(nameOf(it)) + '</div>' : '') +
+      (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '') +   // 2순위 장소는 1순위 바로 아래 (2026-12-09 사용자)
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +
-      (it.memo ? (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>') : '') +
+      (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
     '<div class="side">' + (letter ? '<span class="letter">' + letter + '</span>' : '') +
@@ -7663,8 +7666,19 @@ function loadFx() {
     .catch(function () { return { rate: Number(s.fallback_rate), date: '정산 환율', fallback: true }; })
     .then(function (fx) { if (S.fx && S.fx.src === 'kr') return; S.fx = fx; if (el('#fxa') || S.tab === 'all' || S.tab === 'info') rerenderSoft(); });   // 우리나라 값을 이미 받았으면 그대로
 }
+/* 날씨: 폰에 6시간 기억해 두고 앱을 열면 바로 보여 줌. 받은 지 10분 안이면 다시 받지 않음 (2026-12-09) */
+function wxSave() { LS.set('trip_wx', { at: Date.now(), wx: S.wx || null, kr: S.wxKr || null }); }
+function wxFromCache() {
+  var c = LS.get('trip_wx', null);
+  if (!c || !c.at || Date.now() - c.at > 6 * 3600e3) return;
+  if (c.wx && !S.wx) S.wx = c.wx;
+  if (c.kr && !S.wxKr) S.wxKr = c.kr;
+}
+var wxAt = 0;
 function loadWx() {
   var s = S.D.settings;
+  if (Date.now() - wxAt < 10 * 60e3) return;
+  wxAt = Date.now();
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + s.weather_lat + '&longitude=' + s.weather_lng +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&timezone=' + encodeURIComponent(s.timezone || 'Asia/Bangkok') + '&forecast_days=16')
     .then(function (r) { return r.json(); })
@@ -7673,9 +7687,9 @@ function loadWx() {
       (d.time || []).forEach(function (t, i) {
         out[t] = { code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], rain: d.precipitation_probability_max[i], uv: d.uv_index_max[i] };
       });
-      S.wx = out;
+      S.wx = out; wxSave();
       if (/^\d{4}-/.test(S.tab)) rerenderSoft();
-    }).catch(function () { S.wx = {}; });
+    }).catch(function () { wxAt = 0; if (!S.wx) S.wx = {}; });
   // 한국(인천공항·청주) — 가는 날·오는 날 카드용
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + WX_KR.map(function (p) { return p[2]; }).join(',') + '&longitude=' + WX_KR.map(function (p) { return p[3]; }).join(',') +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16')
@@ -7686,8 +7700,9 @@ function loadWx() {
         (d.time || []).forEach(function (t, i) { out[t] = { code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], rain: d.precipitation_probability_max[i] }; });
         return out;
       });
+      wxSave();
       if (/^\d{4}-/.test(S.tab)) rerenderSoft();
-    }).catch(function () { S.wxKr = []; });
+    }).catch(function () { wxAt = 0; if (!S.wxKr) S.wxKr = []; });
 }
 function rerenderSoft() {
   if (el('.sheet-bg') || dragState) return;
