@@ -358,6 +358,12 @@ html.qcam-on body{overflow:hidden}
 .card-tg.on{border:2px solid var(--pri);background:color-mix(in srgb,var(--pri) 22%,transparent)}
 .seg .live{border:1px solid var(--line);border-radius:999px;padding:2px 8px;text-decoration:none;color:var(--ink);background:var(--card)}
 .seg.late{color:var(--bad);font-weight:700}
+.seg .ride{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
+.seg .ride a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;text-decoration:none;color:var(--ink);background:var(--card);font-weight:700}
+.seg .ride a i{font-style:normal;font-weight:900;font-size:.82em;border-radius:999px;padding:2px 7px;letter-spacing:-.02em}
+.seg .ride a.grab i{background:#00b14f;color:#fff}
+.seg .ride a.bolt i{background:#34d186;color:#0b1f14}
+.seg .ride small{color:var(--muted);font-weight:400}
 .map-box{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .map-box iframe{width:100%;height:260px;border:0;display:block;background:var(--line)}
 @media(min-width:600px){.map-box iframe{height:min(72vw,72vh,680px)}}
@@ -619,6 +625,21 @@ html.qcam-on body{overflow:hidden}
 .tr-fab{background:#1a73e8}   /* 🌐 번역: 구글 번역 파랑 (2026-11-21 사용자 고름) */
 .kakao-fab{background:#fee500}.kakao-fab svg{width:30px;height:28px}
 .calc-fab{background:#ef6c00}
+.taxi-fab{background:#00b14f}   /* 🚕 그랩 초록 (2026-12-10) */
+.tx-apps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.tx-apps a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;text-decoration:none;font-weight:900;font-size:calc(19px*var(--fs))}
+.tx-apps a.grab{background:#00b14f;color:#fff}.tx-apps a.bolt{background:#34d186;color:#0b1f14}
+.tx-apps a small{font-weight:600;font-size:calc(12.5px*var(--fs));opacity:.9}
+.tx-days{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;scrollbar-width:none}
+.tx-days button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-weight:700}
+.tx-days button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tx-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tx-list li{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--card)}
+.tx-list .nm{font-weight:800}.tx-list .km{color:var(--muted);font-size:.9em;margin:1px 0 6px}
+.tx-list .ride{display:flex;flex-wrap:wrap;gap:6px}
+.tx-list .ride a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;text-decoration:none;color:var(--ink);background:var(--bg);font-weight:700}
+.tx-list .ride a i{font-style:normal;font-weight:900;font-size:.82em;border-radius:999px;padding:2px 7px}
+.tx-list .ride a.grab i{background:#00b14f;color:#fff}.tx-list .ride a.bolt i{background:#34d186;color:#0b1f14}
 .grid2.aw-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2.aw-btns .btn{min-width:0;padding-left:4px;padding-right:4px;font-size:min(calc(14px*var(--fs)),4.4vw);letter-spacing:-.03em;white-space:nowrap}   /* 아주 크게 글씨에서 '롱기스트 적기'가 화면 밖으로 밀리던 것 (2026-11-23 점검) */   /* 🧮 계산기: 주황 (2026-11-23) */
 /* 🧮 계산기 창 */
 .calc-box{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:end;width:100%;text-align:right;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 12px 8px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer}
@@ -1075,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.09-192';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-195';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1442,6 +1463,47 @@ function trOn() { return LS.get('trip_tr', fabDef()) !== 'off'; }
    바트로 계산하면 아래에 원, 원으로 계산하면 아래에 바트. 환율은 [환전 평균 적용](정산 환율 = 실제 환전 평균) / [오늘 은행 적용](은행 현금 살 때).
    ÷N명은 지금 값을 회원 수로 나눔. 단위·환율 고른 것은 폰에 기억 */
 function calcOn() { return LS.get('trip_calc', fabDef()) !== 'off'; }
+function taxiOn() { return LS.get('trip_taxi', fabDef()) !== 'off'; }
+var TAXI_SVG = '<svg viewBox="1 4 22 15" width="40" height="40" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5v-2.2c0-.7.4-1.2 1-1.4l2.6-.9 2.4-3a2 2 0 0 1 1.6-.8h4.4a2 2 0 0 1 1.5.7l2.7 3.1 1.9.5c.6.2 1 .7 1 1.4v2.6"/><path d="M8.5 11h9"/><circle cx="7" cy="16" r="2" fill="#00b14f"/><circle cx="17" cy="16" r="2" fill="#00b14f"/><path d="M9 16h6"/></svg>';   // 🚗 옆모습 차, 단추를 꽉 채우게 크게 (2026-12-10 사용자 고름: 2번)
+/* 🚕 그랩·볼트 창 (2026-12-10 사용자: 일정과 안 맞을 때도 따로 누를 수 있게)
+   위: 앱만 열기(출발 = 폰 현재 위치). 아래: 고른 날의 장소 목록 → 지금 있는 곳(폰 위치)에서 거리·어림 요금, 누르면 그 곳으로 */
+var taxiHere = null;
+function taxiInTh(it) { return hasLL(it) && +it.lat > 5 && +it.lat < 21 && +it.lng > 97 && +it.lng < 106; }   // 태국 안 장소만 (인천·청주 빼기, 2026-12-10 사용자)
+function taxiPlaces(day) {
+  var seen = {};
+  return itemsOf(day).filter(function (it) {
+    if (!taxiInTh(it) || it.type === 'flight' || it.type === 'move' || it.type === 'golf' || /클럽하우스|컨트리 클럽|골프/.test(nameOf(it) + ' ' + (it.place || ''))) return false;   // 골프장은 밴으로 가니 뺌
+    var k = (+it.lat).toFixed(3) + ',' + (+it.lng).toFixed(3); if (seen[k]) return false; seen[k] = 1; return true;
+  });
+}
+function taxiOpen() {
+  var ds = dates().filter(function (d) { return taxiPlaces(d).length; }), nd = localNow().date;   // 태국 장소가 있는 날만 (돌아오는 날 빼기)
+  if (!ds.length) ds = dates();
+  var day = ds.indexOf(nd) >= 0 ? nd : (ds.indexOf(S.tab) >= 0 ? S.tab : ds[0]);
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), q = encodeURIComponent;
+  var gOnly = ios ? 'grab://open' : 'intent://open#Intent;scheme=grab;package=com.grabtaxi.passenger;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=com.grabtaxi.passenger') + ';end';
+  var bOnly = rideLinks({ lat: 0, lng: 0 }).bolt;
+  var sh = sheet('<h3>🚕 그랩 · 볼트</h3>' +
+    '<div class="tx-apps"><a class="grab" href="' + esc(gOnly) + '">Grab<small>앱 열기</small></a><a class="bolt" href="' + esc(bOnly) + '">Bolt<small>앱 열기</small></a></div>' +
+    '<p class="muted" style="margin:4px 0 0">두 앱을 차례로 열어 요금을 비교해 보세요. 출발지는 폰의 지금 위치로 잡혀요.</p>' +
+    '<div class="tx-days">' + ds.map(function (d) { return '<button data-txd="' + d + '">' + md(d) + ' ' + wd(d) + '</button>'; }).join('') + '</div>' +
+    '<p class="muted tx-here" style="margin:0 0 6px"></p><ul class="tx-list"></ul>' +
+    '<button class="btn mt6" data-close style="width:100%">닫기</button>');
+  var draw = function () {
+    els('[data-txd]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.txd === day); if (b.dataset.txd === day) { var r = b.parentNode; r.scrollLeft = b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; } });   // 고른 날을 가운데로
+    var list = taxiPlaces(day), far = taxiHere && list.length && haversine(taxiHere, list[0]) > 300;   // 아직 한국이면 거리·요금 없이
+    el('.tx-here', sh).textContent = far ? '📍 태국에 가면 지금 있는 곳에서 거리와 어림 요금이 나와요.' : taxiHere ? '📍 지금 있는 곳에서 거리 (도로는 직선의 약 1.3배로 어림)' : '📍 폰 위치를 확인하면 거리와 어림 요금이 나와요.';
+    el('.tx-list', sh).innerHTML = list.length ? list.map(function (it) {
+      var km = taxiHere && !far ? haversine(taxiHere, it) * 1.3 : 0, here = taxiHere && !far;
+      return '<li><div class="nm">' + esc(nameOf(it) || it.title) + '</div>' +
+        '<div class="km">' + esc(it.type === 'hotel' || /풀빌라|호텔|숙소/.test(nameOf(it)) ? '🏨 숙소' : (it.time ? it.time + ' ' : '') + it.title) + (here ? ' · 약 ' + (km < 10 ? km.toFixed(1) : Math.round(km)) + 'km' : '') + '</div>' +
+        (here && km < 0.5 ? '<div class="muted">지금 있는 곳 근처예요.</div>' : (here ? rideHtml(it, km).replace('<small>어림 · 실제 요금은 앱에서</small>', '') : rideHtml(it, 0).replace(/฿[\d,]+~[\d,]+/g, '이 곳으로').replace('<small>어림 · 실제 요금은 앱에서</small>', ''))) + '</li>';
+    }).join('') : '<li class="muted">이 날은 위치가 있는 장소가 없어요.</li>';
+  };
+  els('[data-txd]', sh).forEach(function (b) { b.onclick = function () { day = b.dataset.txd; draw(); }; });
+  draw();
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { taxiHere = { lat: p.coords.latitude, lng: p.coords.longitude }; if (document.body.contains(sh)) draw(); }, function () {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 120000 });
+}
 var CALC_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>';
 function calcEval(ex) {   // + − × ÷ 만, 곱하기·나누기 먼저 (eval 안 씀)
   var t = String(ex).match(/\d*\.?\d+|[+\-×÷]/g); if (!t) return null;
@@ -1537,7 +1599,7 @@ function fabRail() { return LS.get('trip_fab_mode', 'rail') === 'rail'; }
 function buildFabRail() {
   var old = el('#fab-rail'); if (old) old.remove();
   if (!fabRail()) return;
-  var fs = ['#kakao-fab', '#tr-fab', '#calc-fab', '#cam-fab', '#mic-fab'].map(function (q) { return el(q); }).filter(function (f) { return f; });
+  var fs = ['#kakao-fab', '#tr-fab', '#taxi-fab', '#calc-fab', '#cam-fab', '#mic-fab']   /* 🚕는 계산기 바로 다음 (2026-12-10 사용자) */.map(function (q) { return el(q); }).filter(function (f) { return f; });
   if (fs.length < 2) return;
   var nh = (el('.bnav') || { offsetHeight: 70 }).offsetHeight;
   var r = document.createElement('div'); r.id = 'fab-rail'; r.className = 'fab-rail'; r.style.bottom = (nh + 12) + 'px';
@@ -1716,7 +1778,7 @@ function shareFile(file, extra, done) {
 }
 function captureShare(whole) {
   toast('📸 그림으로 만드는 중…', null, 30000);
-  var hide = ['#mic-fab', '#cam-fab', '#tr-fab', '#calc-fab', '#kakao-fab', '.fab-rail', '.toast'].concat(whole ? ['.bnav'] : []);   // 긴 그림에는 아래 메뉴 빼기
+  var hide = ['#mic-fab', '#cam-fab', '#tr-fab', '#calc-fab', '#taxi-fab', '#kakao-fab', '.fab-rail', '.toast'].concat(whole ? ['.bnav'] : []);   // 긴 그림에는 아래 메뉴 빼기
   Promise.resolve().then(function () {
     var bg = getComputedStyle(document.body).backgroundColor;
     var opt = { backgroundColor: bg, scale: Math.min(2, window.devicePixelRatio || 1),
@@ -1739,7 +1801,7 @@ function placeFabs() {
   var n = el('.bnav'), nh = n ? n.offsetHeight : 70, pos = fabPos(), W = window.innerWidth, H = window.innerHeight;
   var rl = el('#fab-rail'); if (rl) rl.style.bottom = (nh + 12) + 'px';
   var k = 0;   // 처음 자리는 보이는 단추끼리 아래부터 차례로 (오사카 앱에서 옮김 2026-12-03: 여행 뒤 단추가 몇 개만 남으면 아래로 모임)
-  [['mic', '#mic-fab'], ['cam', '#cam-fab'], ['tr', '#tr-fab'], ['kakao', '#kakao-fab'], ['calc', '#calc-fab']].forEach(function (f) {
+  [['mic', '#mic-fab'], ['cam', '#cam-fab'], ['tr', '#tr-fab'], ['kakao', '#kakao-fab'], ['calc', '#calc-fab'], ['taxi', '#taxi-fab']].forEach(function (f) {
     var e = el(f[1]); if (!e || rl) return;
     var p = pos[f[0]], size = e.offsetWidth || 58;
     var r = p ? p.r : 14, b = p ? p.b : nh + 12 + (k++) * (size + 12);
@@ -1795,7 +1857,7 @@ function snapFab(e, key) {
   var base = nh + gap, step = size + gap, maxSlot = Math.floor((H - size - 4 - base) / step);
   var slot = Math.max(0, Math.min(maxSlot, Math.round((b - base) / step)));
   // 다른 단추(마이크·카메라·카톡)가 있는 칸이면 빈 칸으로 비켜 섬 — 위로 먼저, 없으면 아래로
-  var others = ['#mic-fab', '#cam-fab', '#tr-fab', '#calc-fab', '#kakao-fab'].map(function (q) { return el(q); }).filter(function (o) { return o && o !== e && o.style.display !== 'none'; });
+  var others = ['#mic-fab', '#cam-fab', '#tr-fab', '#calc-fab', '#taxi-fab', '#kakao-fab'].map(function (q) { return el(q); }).filter(function (o) { return o && o !== e && o.style.display !== 'none'; });
   var taken = function (sl) { return others.some(function (o) { return Math.abs(parseFloat(o.style.right) - r) < 2 && Math.abs(parseFloat(o.style.bottom) - (base + sl * step)) < step / 2; }); };
   if (taken(slot)) { var up = slot, dn = slot; while (up < maxSlot && taken(up)) up++; while (dn > 0 && taken(dn)) dn--; slot = !taken(up) ? up : !taken(dn) ? dn : slot; }
   e.style.transition = 'right .15s, bottom .15s';
@@ -2086,12 +2148,14 @@ function render() {
     (camOn() && !isRO() ? '<label class="mic-fab cam-fab" id="cam-fab" aria-label="사진 찍기"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4A1 1 0 0 1 9.4 5h5.2a1 1 0 0 1 .8.6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" capture="environment" id="cam-in" hidden></label>' : '') +
     (trOn() ? '<button class="mic-fab tr-fab" id="tr-fab" aria-label="번역앱 열기">' + TR_SVG + '</button>' : '') +
     (calcOn() ? '<button class="mic-fab calc-fab" id="calc-fab" aria-label="계산기">' + CALC_SVG + '</button>' : '') +
+    (taxiOn() ? '<button class="mic-fab taxi-fab" id="taxi-fab" aria-label="그랩·볼트">' + TAXI_SVG + '</button>' : '') +
     '<button class="mic-fab kakao-fab" id="kakao-fab" aria-label="카톡으로 보내기" style="display:none">' + KAKAO_SVG + '</button>';
 
   fitTitle();
   if (el('#mic-fab')) bindFab(el('#mic-fab'), 'mic', function () { voiceOpen(); });
   if (el('#tr-fab')) bindFab(el('#tr-fab'), 'tr', function () { openTranslator(); });   // 🌐 번역 (2026-11-21)
   if (el('#calc-fab')) bindFab(el('#calc-fab'), 'calc', calcOpen);   // 🧮 계산기 (2026-11-23)
+  if (el('#taxi-fab')) bindFab(el('#taxi-fab'), 'taxi', taxiOpen);   // 🚕 그랩·볼트 (2026-12-10)
   if (el('#kakao-fab')) bindFab(el('#kakao-fab'), 'kakao', kakaoMenu);   // 꾹 눌러 옮기기 (2026-11-21)
   if (el('#cam-fab')) {
     bindFab(el('#cam-fab'), 'cam', function (ev) { if (ev.target && ev.target.id === 'cam-in') return; if (qcamOk()) { ev.preventDefault(); qcamOpen(); } });   // ⚡ 빠른 촬영 (오사카 앱에서 옮김 2026-12-03). 안 되는 폰은 예전처럼 기본 카메라
@@ -3149,9 +3213,9 @@ function itemHtml(it, letter, stay) {
       (nameOf(it) ? '<div class="plc">📍 ' + esc(nameOf(it)) + '</div>' : '') +
       (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '') +   // 2순위 장소는 1순위 바로 아래 (2026-12-09 사용자)
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
-      (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +
       (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
       (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
+      (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +   // 메모를 🚩 출발 칸 위로 (2026-12-09 사용자)
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
     '<div class="side">' + (letter ? '<span class="letter">' + letter + '</span>' : '') +
@@ -3244,6 +3308,8 @@ function stayOf(its, i) {
   if (st < 10 || st > 720) return null;
   /* 🚩 출발 시각 — 차로 옮겨 갈 때만, 10분 단위로 당겨서 */
   var dep = mv ? fromMin(Math.floor((e2 - mv) / 10) * 10) : '';
+  var n2 = its[i + 2];
+  if (!dep && nx.type === 'move' && n2 && n2.type === 'flight' && n2.time) { dep = nd ? fromMin(nd.dep) : nx.time; to = nameOf(n2) || n2.title; }   // 다음이 '공항 이동 → 비행기'면 이동 카드에 🚩가 없으니 여기서 보여 줌 (2026-12-10 사용자: PKJ 마사지 21:00 출발)
   /* 호텔·위치가 있는 곳을 떠나는데 다음 곳 위치가 없어 차 시간을 모르면 다음 일정 시각으로 (위치 없는 '🌙 마무리'는 빼기) */
   if (!dep && !nd && (it.type === 'hotel' || hasLL(it)) && !hasLL(nx) && nx.type !== 'rest') return { txt: stayWord(it) + ' 약 ' + durText(Math.round(st / 5) * 5), dep: nx.time, to: to, note: '차 시간 모름' };
   return { txt: stayWord(it) + ' 약 ' + durText(Math.round(st / 5) * 5), dep: dep, to: to };
@@ -3261,6 +3327,49 @@ function isRecent(at) {
   var t = Date.parse(String(at).replace(' ', 'T') + ':00+07:00');
   return isFinite(t) && Date.now() - t < 864e5;
 }
+
+/* 🚕 그랩 · 볼트 (2026-12-10 사용자: 요금 비교 + 앱 바로 열기)
+   실제 요금은 앱만 알려 줘서, 거리로 어림. 파타야·방콕 여행 글 기준: 볼트가 그랩보다 10~20% 쌈. 4인 승용차 1대 기준 */
+function rideFare(km) {
+  var g = 50 + 14 * Math.min(km, 10) + 9 * Math.max(km - 10, 0);
+  g = Math.max(70, g);
+  var b = Math.max(60, g * 0.85);
+  var r10 = function (x) { return Math.round(x / 10) * 10; };
+  return { g: [r10(g * 0.9), r10(g * 1.2)], b: [r10(b * 0.9), r10(b * 1.2)] };
+}
+function rideName(b) { return String(b.place || b.display || b.title || '').replace(/\s*\([^)]*[가-힣][^)]*\)\s*/g, ' ').trim(); }
+function rideLinks(b) {
+  var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), q = encodeURIComponent;
+  var gq = 'screenType=BOOKING&dropOffLatitude=' + b.lat + '&dropOffLongitude=' + b.lng + '&dropOffAddress=' + q(rideName(b));
+  return ios ? {
+    grab: 'grab://open?' + gq,
+    bolt: 'bolt://'
+  } : {
+    grab: 'intent://open?' + gq + '#Intent;scheme=grab;package=com.grabtaxi.passenger;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=com.grabtaxi.passenger') + ';end',
+    bolt: 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=ee.mtakso.client;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=ee.mtakso.client') + ';end'
+  };
+}
+function charterOn(its, i) {   // 앞쪽에 '왕복·대기' 차량이 있고 아직 숙소에 안 돌아왔으면 그 차로 다님
+  for (var k = i - 1; k >= 0; k--) {
+    if (its[k].type === 'hotel') return false;
+    if (its[k].type === 'move') return /왕복|대기|기다림/.test((its[k].title || '') + ' ' + (its[k].memo || ''));
+  }
+  return false;
+}
+function rideHtml(b, km) {
+  var f = rideFare(km), L = rideLinks(b), w = function (x) { return '฿' + x[0].toLocaleString() + '~' + x[1].toLocaleString(); };
+  return '<span class="ride">' +
+    '<a class="grab" href="' + esc(L.grab) + '" data-ride="' + esc(rideName(b)) + '"><i>Grab</i>' + w(f.g) + '</a>' +
+    '<a class="bolt" href="' + esc(L.bolt) + '" data-ride="' + esc(rideName(b)) + '"><i>Bolt</i>' + w(f.b) + '</a>' +
+    '<small>어림 · 실제 요금은 앱에서</small></span>';
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[data-ride]');
+  if (!a) return;
+  var name = a.getAttribute('data-ride');   // 볼트는 목적지를 못 넘겨서 이름을 복사해 둠 → 앱 검색 칸에 붙여넣기
+  try { if (name && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name); } catch (x) {}
+  toast('목적지 이름을 복사했어요: ' + name + (a.classList.contains('bolt') ? ' · 볼트 검색 칸에 붙여 넣으세요' : ''), null, 4000);
+});
 
 /* 이동 거리 · 시간 */
 function segHtml(its, i) {
@@ -3292,11 +3401,13 @@ function segHtml(its, i) {
     txt = '🚗 거리 계산 중…';
     fetchRoute(a, b);
   }
+  var showRide = r && r.km && !wk && !byCar && a.type !== 'move' && prev.type !== 'move' && b.type !== 'move' && b.type !== 'flight' && !charterOn(its, i);   // 차를 따로 맞춘 구간(🚐 이동 일정·왕복 밴)은 빼고
   return '<li class="seg' + (late ? ' late' : '') + '"><span>' + txt + '</span>' +
     (wk ? '<a class="live" target="_blank" href="' + esc(gmapDir(a, b).replace('travelmode=driving', 'travelmode=walking')) + '">🚶 걸어가는 길 보기</a>' : '<a class="live" target="_blank" href="' + esc(gmapDir(a, b)) + '">🚦 실시간 확인하기</a>') +
     (late ? '<span>⚠️ 이동 ' + durText(r.min) + ' 필요, 여유 ' + durText(Math.max(0, slack)) + '</span>' +
       (S.me.isAdmin && !b.fixed ? ' <button class="btn sm" data-shift="' + esc(b.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏩ 뒤 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 미루기</button>' : '') +
       (S.me.isAdmin && !prev.fixed && prev.time ? ' <button class="btn sm" data-pull="' + esc(prev.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏪ 앞 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 당기기</button>' : '') : '') +
+    (showRide ? rideHtml(b, r.km) : '') +
     '</li>';
 }
 var routeBusy = {};
@@ -7065,6 +7176,9 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       '<div class="fab-set"><span class="muted">　여는 앱</span><div class="seg-tabs">' + [['google', '구글'], ['papago', '파파고']].map(function (x) {
         return '<button class="' + (trApp() === x[0] ? 'on' : '') + '" data-trapp="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
+      '<div class="fab-set"><span>🚕 그랩·볼트</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
+        return '<button class="' + (LS.get('trip_taxi', fabDef()) === x[0] ? 'on' : '') + '" data-taxif="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div></div>' +
       '<div class="fab-set"><span>🧮 계산기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
         return '<button class="' + (LS.get('trip_calc', fabDef()) === x[0] ? 'on' : '') + '" data-calcf="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
@@ -7309,6 +7423,7 @@ function bindMain() {
   els('[data-fabmode]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_fab_mode', b.dataset.fabmode); render(); }; });
   els('[data-trf]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_tr', b.dataset.trf); render(); }; });
   els('[data-calcf]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_calc', b.dataset.calcf); render(); }; });
+  els('[data-taxif]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_taxi', b.dataset.taxif); render(); }; });
   els('[data-trapp]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_tr_app', b.dataset.trapp); render(); }; });
   els('[data-tropen]', m).forEach(function (b) { b.onclick = function () { openTranslator(b.dataset.tropen); }; });
   els('[data-theme]', m).forEach(function (b) {
