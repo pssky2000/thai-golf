@@ -270,7 +270,9 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .pl-blk{display:flex;gap:6px;margin:8px 0 0;align-items:flex-start}.pl-blk .pin{flex:none}
 .it .memo.alt{font-size:calc(14px*var(--fs))}.it .memo.alt .ghostpin{visibility:hidden}
 .it .memo{font-size:calc(13px*var(--fs));color:var(--sub)}
-.memo-p{white-space:pre-line}
+.memo-p{white-space:pre-line;line-height:1.55}
+.memo-hi{display:inline-block;margin:6px 0 2px;padding:5px 12px;border-radius:8px;background:#f4f6f8;color:#111;border:2px solid #3a4a5c;font-weight:800;font-size:1em}   /* 번호판처럼 흰 바탕·검은 글자 — 🚩 출발(주황)과 구분 (2026-12-09 사용자) */
+.memo-hd{display:inline-block;margin-top:6px;color:var(--ink);font-weight:800}
 .memo-a{color:var(--pri);text-decoration:underline;word-break:break-all}
 .memo-tel{white-space:nowrap;word-break:normal}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
@@ -280,6 +282,7 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .it .dep{display:inline-flex;align-items:baseline;gap:6px;margin-top:5px;padding:4px 10px;background:var(--warn-soft);color:var(--warn);font-size:calc(14px*var(--fs));max-width:100%;flex-wrap:wrap;row-gap:0;border-radius:14px}
 .it .dep b{font-size:calc(17px*var(--fs));font-weight:800}
 .it .dep span{color:var(--sub)}
+.it .dep + .memo{margin-top:7px}   /* 🚩 출발 칸과 아래 메모 사이 여백 (2026-12-09 사용자) */
 .it .side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .it .letter{width:24px;height:24px;border-radius:50%;background:#d93025;color:#fff;font-size:calc(13px*var(--fs));font-weight:800;display:flex;align-items:center;justify-content:center}
 .it .handle{font-size:calc(22px*var(--fs));padding:4px 6px;color:var(--sub);touch-action:none;cursor:grab;user-select:none}
@@ -412,7 +415,7 @@ html.qcam-on body{overflow:hidden}
 .w-ok .btn{padding-left:0;padding-right:0}
 .card .w-ok .btn.on{background:#8a4b2a;color:#fff;border-color:#8a4b2a}
 .share-row{margin-top:10px}.sheet .share-row{margin-top:16px}   /* 창 안: 카톡 단추 위·아래 간격 같게 16 (2026-11-21) */
-.fx-line{margin-top:6px;white-space:nowrap}.fx-line b{font-size:calc(15px*var(--fs))}.fx-line .small{font-size:calc(12px*var(--fs))}
+.fx-line{margin-top:6px}.fx-line > span{white-space:nowrap}   /* 글씨 아주 크게에서 넘쳐서 조각 단위로 줄바꿈 (2026-12-09 점검) */.fx-line b{font-size:calc(15px*var(--fs))}.fx-line .small{font-size:calc(12px*var(--fs))}
 .btn.wide{display:flex;width:100%;justify-content:center;text-decoration:none}
 .rt svg{width:100%;height:auto;display:block;margin:4px 0 6px}
 .rt-sea{fill:var(--flight);opacity:.16}
@@ -607,6 +610,7 @@ html.qcam-on body{overflow:hidden}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:var(--nav-bg);border-top:3px solid var(--nav-line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.18)}
 .bnav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub)}
 .bnav button .i{font-size:calc(22px*var(--fs));line-height:1}
+.bnav .ic-tel{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.12em}
 .mic-fab{position:fixed;right:14px;bottom:90px;z-index:41;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:#37474f;color:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}   /* 앱 초록과 겹치지 않게 진한 남회색 */
 .mic-fab svg{display:block;pointer-events:none}
 .cam-fab{background:#37474f}
@@ -1071,7 +1075,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.09-182';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.09-192';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2052,7 +2056,7 @@ function render() {
     { k: 'score', i: SCORE_SVG, t: '스코어' },   // 종이와 펜 — 펜이 크게 (2026-12-04 사용자: ⛳는 골프장에, 스코어는 종이에 펜, 펜이 더 부각되게 → 이모지 대신 그림)
     canMoney() ? { k: 'money', i: '💰', t: '경비' } : null,
     myPlacesSee() ? { k: 'whisky', i: (myPlacesTitle().match(/^\S+(?=\s)/) || ['🗺️'])[0], t: myPlacesTitle().replace(/^\S+\s+/, '').slice(0, 4) } : null,   // 🗺️ 내 장소 (기본 꺼짐)
-    { k: 'call', i: '📞', t: '연락처' },   // 📞 연락처 (2026-12-06 사용자: 오사카 앱처럼 아래 메뉴에)
+    { k: 'call', i: '<svg class="ic-tel" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ef4f6c" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>', t: '연락처' },   // 연락처 (2026-12-06 사용자: 오사카 앱처럼 아래 메뉴에) · 📞 그림 글자는 삼성 폰에서 회색 → 빨간 수화기 그림(SVG)으로 어느 폰이든 같은 색 (2026-12-09 사용자: 수화기가 알아보기 쉬움)
     { k: 'info', i: 'ℹ️', t: '정보' }
   ];
   SECS = SECS.filter(Boolean);
@@ -2466,10 +2470,11 @@ function flightCard(f) {
     '<div class="times"><div><div class="t">' + esc(f.dep) + '</div><div class="ap">' + esc(f.from) + ' ' + esc(f.from_code) + '</div>' + kr(f.dep, f.from_code) + '</div>' +
     '<div class="arrow">✈</div>' +
     '<div style="text-align:right"><div class="t">' + esc(f.arr) + '</div><div class="ap">' + esc(f.to) + ' ' + esc(f.to_code) + (f.arr_date && f.arr_date !== f.date ? ' (+1일)' : '') + '</div>' + kr(f.arr, f.to_code) + '</div></div>' +
-    /* 모이는 곳(04:00 1·2순위 주차장)은 항공 카드에서 뺌 — 청주 출발 일정 카드에 있음 (2026-12-09 사용자) */
+    /* 가는 날 모이는 곳(04:00 1·2순위 주차장)은 항공 카드에서 뺌 — 청주 출발 일정 카드에 있음 (2026-12-09 사용자). 오는 날 '21:10 수완나품 공항 도착'은 그대로 */
+    (f.meet && back ? '<div class="meta fnote">' + meetHtml(f) + '</div>' : '') +
     // 메모는 " · " 마다 줄을 나누고 앞에 그림 표시
     (f.note ? '<div class="meta fnote">' + String(f.note).split(/\s*·\s*/).filter(Boolean).map(function (t) {
-      var ic = /비행/.test(t) ? '⏱️' : /위탁/.test(t) ? '🧳' : /기내/.test(t) ? '🎒' : /도착/.test(t) ? '🌅' : '•';
+      var ic = /비행/.test(t) ? '⏱️' : /위탁/.test(t) ? '🧳' : /기내/.test(t) ? '🎒' : /차량|차 찾기|주차/.test(t) ? '🚗' : /도착/.test(t) ? '🌅' : '•';   // 🚗 차 찾기·차량 번호 (2026-12-09)
       return '<div>' + ic + ' ' + esc(t) + '</div>';
     }).join('') + '</div>' : '') +
   '</div>';
@@ -2848,9 +2853,20 @@ document.addEventListener('click', function (e) {
   askCarrier(function (c2) { location.href = krDial(n, c2); });
 }, true);
 // 자세히 보기 메모: 링크는 지우지 않고 누를 수 있게 (2026-12-05 사용자: 주차 예약 링크)
+/* 메모 줄 꾸밈 (2026-12-09 사용자: 차량 번호는 잘 보이게, 나머지는 정리해서)
+   '★ …' 줄 = 눈에 띄는 칸(★는 안 보임) · '[제목]' 줄 = 굵은 소제목 */
 function memoLinkHtml(t) {
+  var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim();
+  return s.split('\n').map(function (ln) {
+    var hi = /^\s*★\s*(.*)$/.exec(ln), hd = /^\s*\[([^\]]+)\]\s*$/.exec(ln);
+    if (hi) return '<span class="memo-hi">' + memoLine(hi[1]) + '</span>';
+    if (hd) return '<b class="memo-hd">' + esc(hd[1]) + '</b>';
+    return memoLine(ln);
+  }).join('\n');
+}
+function memoLine(s) {
   // ☎ 뒤 번호는 누르면 전화 (2026-12-06 사용자)
-  var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim(), out = '', last = 0, re = /https?:\/\/[^\s]+|☎\s*(\+?\d[\d -]{5,}\d)/g, m;
+  var out = '', last = 0, re = /https?:\/\/[^\s]+|☎\s*(\+?\d[\d -]{5,}\d)/g, m;
   while ((m = re.exec(s))) {
     if (m[1]) {
       out += esc(s.slice(last, m.index)) + '<a class="memo-a memo-tel" href="' + telHref(m[1]) + '">📞 ' + esc(m[1]) + '</a>';
@@ -3126,7 +3142,7 @@ function itemHtml(it, letter, stay) {
   var changed = it.updated_at && isRecent(it.updated_at) && it.updated_by !== S.me.name && LS.get('trip_seenchg', {})[it.id] !== it.updated_at;
   var cmts = S.D.comments.filter(function (c) { return c.item_id === it.id; }).length;
   return '<li class="it ty-' + esc(it.type) + (it.fixed ? ' fixed' : '') + (changed ? ' changed' : '') + '" data-id="' + esc(it.id) + '">' +
-    '<div class="tm">' + esc(stay && stay.was ? stay.dep : (it.time || '--:--')) + (stay && stay.was ? '<div class="tm-was">일정표<br><s>' + esc(stay.was) + '</s></div>' : '') + (it.fixed ? '<div class="lock">🔒 고정</div>' : '') + '</div>' +
+    '<div class="tm">' + esc(stay && stay.was ? stay.dep : (it.time || '--:--')) + /* '일정표 ~~시각~~' 줄은 뺌 (2026-12-09 사용자) */ (it.fixed ? '<div class="lock">🔒 고정</div>' : '') + '</div>' +
     '<div class="bar"></div>' +
     '<div class="body" data-open="' + esc(it.id) + '">' +
       '<div class="ttl">' + icon(it.type) + ' ' + esc(it.title) + '</div>' +
@@ -3135,6 +3151,7 @@ function itemHtml(it, letter, stay) {
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +
       (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
+      (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
     '<div class="side">' + (letter ? '<span class="letter">' + letter + '</span>' : '') +
@@ -3209,11 +3226,12 @@ function stayWord(it) {
   if (t === 'hotel' || t === 'rest') return '쉬는 시간';
   return hasLL(it) ? '구경' : '머무는 시간';   // 기타: 장소가 있으면 구경
 }
+function samePlace(a, b) { return hasLL(a) && hasLL(b) && Math.abs(a.lat - b.lat) < 0.0015 && Math.abs(a.lng - b.lng) < 0.0015; }   // 약 150m 안이면 같은 곳
 function stayOf(its, i) {
   var it = its[i], s = toMin(it.time); if (s === null || it.type === 'flight') return null;
   var nx = its[i + 1]; if (nx && !nx.time) nx = null;
   var to = nx ? (nameOf(nx) || nx.title) : '';
-  if (it.end_time) { var e = toMin(it.end_time); if (e !== null) { if (e <= s) e += 1440; return { fix: true, txt: stayWord(it) + ' ' + durText(e - s) + ' · ' + it.end_time + '까지', dep: nx && it.type !== 'move' && !moveDep(its, i + 1) ? it.end_time : '', to: to }; } }   // 다음이 이동이면 🚩는 이동 카드에 한 번만
+  if (it.end_time) { var e = toMin(it.end_time); if (e !== null) { if (e <= s) e += 1440; return { fix: true, txt: stayWord(it) + ' ' + durText(e - s) + ' · ' + it.end_time + '까지', dep: nx && it.type !== 'move' && !moveDep(its, i + 1) && !samePlace(it, nx) ? it.end_time : '', to: to }; } }   // 다음이 이동이면 🚩는 이동 카드에 한 번만 · 같은 곳(클럽하우스 점심 → 티오프)이면 🚩 없음 (2026-12-09 사용자)
   if (!nx || (it.type === 'move' && nx.type === 'flight')) return null;   // 공항 이동 → 비행기: 비행기 카드가 따로 알려 줌
   var md0 = moveDep(its, i);
   if (it.type === 'move') {
@@ -5276,7 +5294,12 @@ function walletLine() {
   var w = cashByHolder();
   if (!w.list.length) return S.D.settings.common_cash_note ? '<div class="wsub">' + esc(S.D.settings.common_cash_note) + '</div>' : '';
   return '<div class="wsub">👛 이 돈을 누가 갖고 있나요</div>' + w.list.map(function (h) {
-    return '<div class="wrow"><span>' + esc(h.name) + (h.start && h.start !== h.left ? ' <span class="small muted">처음 ' + baht(h.start) + '</span>' : '') + '</span><b>' + baht(h.left) + '</b></div>';
+    /* 이름 아래 작은 글씨 = 여행 중 바뀐 것만 (2026-12-09 사용자: 환전은 환전 기록에 있으니 맡은 돈에 합쳐서 보면 됨)
+       예) 맡은 돈 ฿40,000 − 씀 ฿3,000 · 받음 · 넘김 */
+    var ex = exchanges().filter(function (m) { return m.to === h.name; }).reduce(function (a, m) { return a + (Number(String(m.thb).replace(/,/g, '')) || 0); }, 0);
+    var base = h.start + ex, mv = h.moved - ex;
+    var how = (mv || h.used) ? '맡은 돈 ' + baht(base) + (mv > 0 ? ' + 받음 ' + baht(mv) : '') + (mv < 0 ? ' − 넘김 ' + baht(-mv) : '') + (h.used ? ' − 씀 ' + baht(h.used) : '') : '';
+    return '<div class="wrow"><span>' + esc(h.name) + (how ? '<br><span class="small muted">' + how + '</span>' : '') + '</span><b>' + baht(h.left) + '</b></div>';
   }).join('') +
     (w.none ? '<div class="wrow"><span class="small warn-t">지갑을 안 고른 지출 (눌러서 "누구 지갑"을 골라 주세요)</span><b class="warn-t">−' + baht(w.none) + '</b></div>' : '') +
     movesHtml();
