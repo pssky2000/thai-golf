@@ -362,7 +362,7 @@ html.qcam-on body{overflow:hidden}
 .seg .ride a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;text-decoration:none;color:var(--ink);background:var(--card);font-weight:700}
 .seg .ride a i{font-style:normal;font-weight:900;font-size:.82em;border-radius:999px;padding:2px 7px;letter-spacing:-.02em}
 .seg .ride a.grab i{background:#00b14f;color:#fff}
-.seg .ride a.bolt i{background:#34d186;color:#0b1f14}
+.seg .ride a.bolt i{background:#16191d;color:#34d186;box-shadow:inset 0 0 0 1.5px #34d186}   /* 볼트는 검정 바탕 + 초록 글씨 — 그랩 초록과 구별 (2026-12-10 사용자: 색이 비슷해) */
 .seg .ride small{color:var(--muted);font-weight:400}
 .map-box{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card)}
 .map-box iframe{width:100%;height:260px;border:0;display:block;background:var(--line)}
@@ -628,7 +628,7 @@ html.qcam-on body{overflow:hidden}
 .taxi-fab{background:#00b14f}   /* 🚕 그랩 초록 (2026-12-10) */
 .tx-apps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
 .tx-apps a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;text-decoration:none;font-weight:900;font-size:calc(19px*var(--fs))}
-.tx-apps a.grab{background:#00b14f;color:#fff}.tx-apps a.bolt{background:#34d186;color:#0b1f14}
+.tx-apps a.grab{background:#00b14f;color:#fff}.tx-apps a.bolt{background:#16191d;color:#34d186;box-shadow:inset 0 0 0 2px #34d186}
 .tx-apps a small{font-weight:600;font-size:calc(12.5px*var(--fs));opacity:.9}
 .tx-days{display:flex;gap:6px;overflow-x:auto;margin:12px 0 6px;scrollbar-width:none}
 .tx-days button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-weight:700}
@@ -639,7 +639,7 @@ html.qcam-on body{overflow:hidden}
 .tx-list .ride{display:flex;flex-wrap:wrap;gap:6px}
 .tx-list .ride a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;text-decoration:none;color:var(--ink);background:var(--bg);font-weight:700}
 .tx-list .ride a i{font-style:normal;font-weight:900;font-size:.82em;border-radius:999px;padding:2px 7px}
-.tx-list .ride a.grab i{background:#00b14f;color:#fff}.tx-list .ride a.bolt i{background:#34d186;color:#0b1f14}
+.tx-list .ride a.grab i{background:#00b14f;color:#fff}.tx-list .ride a.bolt i{background:#16191d;color:#34d186;box-shadow:inset 0 0 0 1.5px #34d186}
 .grid2.aw-btns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2.aw-btns .btn{min-width:0;padding-left:4px;padding-right:4px;font-size:min(calc(14px*var(--fs)),4.4vw);letter-spacing:-.03em;white-space:nowrap}   /* 아주 크게 글씨에서 '롱기스트 적기'가 화면 밖으로 밀리던 것 (2026-11-23 점검) */   /* 🧮 계산기: 주황 (2026-11-23) */
 /* 🧮 계산기 창 */
 .calc-box{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:end;width:100%;text-align:right;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 12px 8px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer}
@@ -1096,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-198';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-199';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
