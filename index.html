@@ -1096,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-200';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-201';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2846,7 +2846,7 @@ function viewAll() {
   var html = (wTop ? wc : '') + (over ? photosCard() : '') + wakeCard() + (early ? pk : '') + flightsHtml() + (over ? '' : fxHtml());
   dates().forEach(function (d) {
     /* 비행기·호텔·골프에 관광·쇼핑·마사지 등도 (식사·이동·쉬는 시간은 뺌) — 오사카 앱에서 옮김 2026-12-03 */
-    var its = itemsOf(d).filter(function (i) { return i.fixed || ['meal', 'move', 'rest'].indexOf(i.type) < 0; });
+    var its = itemsOf(d).filter(function (i) { return i.fixed || ['move', 'rest'].indexOf(i.type) < 0; });   // 식사도 보임 (2026-12-10 사용자: 저녁 내용이 없음)
     html += '<div class="card daycard" data-go="' + d + '" style="cursor:pointer"><div class="row between"><b class="dhead">' + md(d) + ' (' + wd(d) + ') · ' + esc(dayLabel(d)) + '</b><span class="muted small">자세히 ›</span></div>' +
       its.map(function (i) { return '<div class="row small" style="margin-top:6px;align-items:flex-start"><b style="width:46px;flex:0 0 46px">' + esc(i.time) + '</b><span>' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? ' · ' + esc(nameOf(i)) : '') + '</span></div>'; }).join('') +
       '</div>';
