@@ -626,9 +626,15 @@ html.qcam-on body{overflow:hidden}
 .kakao-fab{background:#fee500}.kakao-fab svg{width:30px;height:28px}
 .calc-fab{background:#ef6c00}
 .taxi-fab{background:#00b14f}
-/* 📅 전체 일정표: 넓은 화면만 (2026-12-10) */
-.tgrid{display:none}
-@media(min-width:600px){.tgrid{display:block}}
+/* 📅 전체 일정표 (2026-12-10): 넓은 화면은 표, 좁은 화면은 상자(누르면 전체 화면 가로 보기) */
+.tg-wide{display:none}
+.tg-open{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;max-width:none;flex:1 1 100%;background:none;border:0;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tg-open small{display:block;color:var(--muted);font-size:.85em;margin-top:2px}
+.tg-open>span:first-child{flex:1 1 auto;min-width:0}.tg-open b{font-size:1.05em}
+@media(min-width:600px){.tg-wide{display:block}.tg-open{display:none}}
+.tg-full{position:fixed;inset:0;z-index:9000;background:var(--card);display:flex;flex-direction:column;padding:8px 10px env(safe-area-inset-bottom)}
+.tg-full .tg-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px}.tg-full .tg-bar .tg-hint{flex:1}
+.tg-full .tg-wrap{flex:1;overflow:auto;margin-top:0}
 .tg-wrap{overflow-x:auto;margin-top:8px}
 .tg{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:calc(12px*var(--fs))}
 .tg th,.tg td{border:1px solid var(--line);padding:4px 5px;vertical-align:top;text-align:left;cursor:pointer}
@@ -1109,7 +1115,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-202';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-203';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2851,9 +2857,9 @@ function fitOneLine(h) {
 /* 제목 안에 장소 이름이 이미 있으면 장소는 안 붙임 ('○○CC · ○○CC' → '○○CC') */
 function sameName(t, n) { var f = function (x) { return String(x || '').replace(/[\s·.()（）]/g, ''); }; return !!f(n) && f(t).indexOf(f(n)) >= 0; }
 function fitTitle() { fitOneLine(el('header.top .title')); }
-/* 📅 전체 일정표 (2026-12-10 사용자): 폴드를 펼친 넓은 화면(600px 이상)에서만, 엑셀처럼 가로 = 날짜, 세로 = 시간(일정이 있는 시각만 한 줄씩).
-   칸을 누르면 그날 일정으로. 좁은 폰 화면에서는 CSS로 숨김(.tgrid) */
-function gridHtml() {
+/* 📅 전체 일정표 (2026-12-10 사용자): 엑셀처럼 가로 = 날짜, 세로 = 시간(일정이 있는 시각만 한 줄씩). 칸을 누르면 그날 일정으로.
+   넓은 화면(폴드 펼침·가로, 600px 이상)은 요약에 표를 바로, 좁은 화면(폴드 접음)은 상자만 → 누르면 전체 화면 가로 보기(gridFull) */
+function gridTable() {
   var ds = dates(), hrs = {}, cell = {};
   ds.forEach(function (d) {
     itemsOf(d).forEach(function (i) {
@@ -2864,8 +2870,7 @@ function gridHtml() {
   var hs = Object.keys(hrs).sort(function (a, b) { return a === '--' ? 1 : b === '--' ? -1 : a < b ? -1 : 1; });
   if (!hs.length) return '';
   var nd = localNow().date;
-  return '<div class="card tgrid"><b>📅 전체 일정표</b><span class="small muted"> · 칸을 누르면 그날 일정으로</span>' +
-    '<div class="tg-wrap"><table class="tg"><thead><tr><th class="tg-h"></th>' +
+  return '<table class="tg"><thead><tr><th class="tg-h"></th>' +
     ds.map(function (d) { return '<th data-go="' + d + '"' + (d === nd ? ' class="today"' : '') + '>' + md(d) + ' (' + wd(d) + ')<small>' + esc(dayLabel(d)) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
     hs.map(function (h) {
       return '<tr><th class="tg-h">' + (h === '--' ? '—' : h + '시') + '</th>' + ds.map(function (d) {
@@ -2874,7 +2879,34 @@ function gridHtml() {
           return '<div class="tg-it t-' + esc(i.type) + '"><b>' + esc(i.time || '') + '</b> ' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? '<small>' + esc(nameOf(i)) + '</small>' : '') + '</div>';
         }).join('') + '</td>';
       }).join('') + '</tr>';
-    }).join('') + '</tbody></table></div></div>';
+    }).join('') + '</tbody></table>';
+}
+function gridHtml() {
+  var t = gridTable(); if (!t) return '';
+  return '<div class="card sched-grid"><div class="tg-wide"><b>📅 전체 일정표</b><span class="small muted"> · 칸을 누르면 그날 일정으로</span><div class="tg-wrap">' + t + '</div></div>' +
+    '<button class="tg-open" data-act="grid-full"><span>📅 <b>전체 일정표</b><small>날짜 × 시간 표로 한눈에 · 가로로 크게 보기</small></span><span class="muted">›</span></button></div>';
+}
+/* 좁은 화면: 전체 화면으로 띄우고 가로로 돌리기(안드로이드 크롬·홈 화면 앱). 안 돌아가면 폰을 가로로 돌리면 됨(manifest orientation any) */
+function gridFull() {
+  var ov = document.createElement('div'); ov.className = 'tg-full';
+  ov.innerHTML = '<div class="tg-bar"><b>📅 전체 일정표</b><span class="small muted tg-hint">폰을 가로로 돌리면 더 넓게 보여요</span><button class="btn sm" data-x>닫기 ✕</button></div><div class="tg-wrap">' + gridTable() + '</div>';
+  document.body.appendChild(ov);
+  var fs = false, done = false;
+  var close = function () {
+    if (done) return; done = true;
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    document.removeEventListener('fullscreenchange', onFs); ov.remove();
+  };
+  var onFs = function () { if (fs && !document.fullscreenElement) close(); };   // 뒤로 가기로 전체 화면이 풀리면 같이 닫기
+  document.addEventListener('fullscreenchange', onFs);
+  el('[data-x]', ov).onclick = close;
+  els('[data-go]', ov).forEach(function (c) { c.onclick = function () { var d = c.dataset.go; close(); go(d); }; });
+  var de = document.documentElement;
+  if (de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+    fs = true;
+    if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape').then(function () { var h = el('.tg-hint', ov); if (h) h.textContent = ''; });
+  }).catch(function () {});
 }
 function viewAll() {
   // 출발 전(출발일까지)은 준비물 카드를 맨 위에, 여행 중에는 맨 아래에 (도착일 지나면 숨김)
@@ -7519,6 +7551,7 @@ function bindMain() {
       var a = b.dataset.act;
       if (a === 'album' || a.indexOf('ar-') === 0) { archiveAct(a, b); return; }   // 여행 보관 · 종료
       if (a.indexOf('bl-') === 0) { baselineAct(a, b); return; }   // 🧪 시험 기본값
+      if (a === 'grid-full') { gridFull(); return; }   // 📅 전체 일정표 가로 보기 (2026-12-10)
       if (a === 'est-add') { estimateForm(); return; }   // ＋ 예상 적기 (2026-12-03)
       if (a === 'repay') { repayForm(b.dataset.src); return; }
       if (a === 'undo-repay') { undoRepay(); return; }
