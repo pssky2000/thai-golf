@@ -1096,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-196';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-197';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -6035,14 +6035,25 @@ function vInfo(v) {
   if (/e-?ticket|항공권|이티켓|전자\s*티켓/i.test(nm)) { kind = 'flight'; title = '항공권' + (owner ? ' · ' + owner : ''); }
   else if (/car[\s_]+.*airport/i.test(nm)) { kind = 'car'; title = '차량 (공항 픽업)'; }
   else if (/car[\s_]+.*golf/i.test(nm)) { kind = 'car'; title = '차량 (골프장 왕복)'; }
+  else if (/car[\s_]+.*rental/i.test(nm)) { kind = 'car'; title = '차량 (12시간 렌탈)'; }   // 12/19 골프 픽업 → 일일렌탈로 바뀜 (2026-12-10)
   else if (/golf|country\s*club/i.test(sp)) {
     kind = 'golf';
     var c = V_COURSE.filter(function (x) { return x[0].test(sp); })[0];
     title = c ? c[1] : sp.replace(/^voucher\s+.*?\d{4}-\d{1,2}-\d{1,2}(\([a-z]+\))?\s*/i, '').replace(/\s+\d{6,}$/, '');
   } else if (/^voucher\s/i.test(sp)) title = sp.replace(/^voucher\s+.*?\d{4}-\d{1,2}-\d{1,2}(\([a-z]+\))?\s*/i, '').replace(/\s+\d{6,}$/, '') || sp;
+  if (kind === 'car' && /수정|revis/i.test(nm)) title += ' · 수정본';
   return (V_INFO[ck] = { date: kind === 'flight' ? '' : date, kind: kind, title: title, owner: owner });
 }
 var V_KIND = { flight: ['✈️', 0], car: ['🚐', 1], golf: ['⛳', 2] };
+/* 같은 예약번호(9자리 이상) 바우처가 둘 이상이면 새것만 보임 (2026-12-10 사용자: 몽키트래블이 '…_수정.pdf'를 다시 보냄)
+   새것 = 이름에 '수정'이 있는 것 → 없으면 드라이브에서 나중에 바뀐 것. 옛 파일은 드라이브에 그대로 둠 */
+function liveVouchers() {
+  var vs = S.D.vouchers || [], best = {};
+  var no = function (v) { var m = /(\d{9,})/.exec(String(v.name || v.title || '')); return m ? m[1] : ''; };
+  var score = function (v) { return (/수정|revis/i.test(String(v.name || v.title || '')) ? '1' : '0') + String(v.updated || ''); };
+  vs.forEach(function (v) { var n = no(v); if (n && (!best[n] || score(v) > score(best[n]))) best[n] = v; });
+  return vs.filter(function (v) { var n = no(v); return !n || best[n] === v; });
+}
 function vSort(a, b) {
   var ia = vInfo(a), ib = vInfo(b), me = S.me && S.me.name;
   var ka = (V_KIND[ia.kind] || [0, 3])[1], kb = (V_KIND[ib.kind] || [0, 3])[1];
@@ -6053,7 +6064,7 @@ function flightDates() { return (S.D.flights || []).map(function (f) { return St
 // 그날 바우처: 날짜가 맞는 것 + 비행기 타는 날엔 항공권(회원은 자기 것만, 관리자는 전부)
 function vouchersOf(date) {
   var me = S.me && S.me.name, fl = flightDates().indexOf(date) >= 0;
-  return (S.D.vouchers || []).filter(function (v) {
+  return liveVouchers().filter(function (v) {
     var i = vInfo(v);
     if (i.kind === 'flight') return fl && (!i.owner || i.owner === me || S.me.isAdmin);
     return i.date === date;
@@ -6082,7 +6093,7 @@ function dayVouchers(date, only) {
 }
 /* 정보 › 바우처: 날짜별 전체 */
 function vouchersHtml() {
-  var vs = S.D.vouchers || [], days = {}, none = [], fl = [];
+  var vs = liveVouchers(), days = {}, none = [], fl = [];
   vs.forEach(function (v) { var i = vInfo(v); if (i.kind === 'flight') fl.push(v); else if (i.date) (days[i.date] = days[i.date] || []).push(v); else none.push(v); });
   fl.sort(vSort); none.sort(vSort);
   return '<div class="card"><div class="row between"><b>📄 바우처</b><span class="small muted">' + (vs.length ? vs.length + '개' : '') + '</span></div>' +
@@ -6107,7 +6118,7 @@ function loadVoucher(v) {
   });
 }
 function prefetchVouchers() {
-  var vs = (S.D.vouchers || []).slice(), done = 0, el1 = function () { return el('#v-pre'); };
+  var vs = liveVouchers().slice(), done = 0, el1 = function () { return el('#v-pre'); };
   if (!vs.length) return;
   var next = function () {
     var v = vs.shift(); if (!v) { var e = el1(); if (e) e.textContent = '✓ 모두 폰에 저장됨'; return; }
