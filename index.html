@@ -1115,7 +1115,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-203';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-204';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2862,9 +2862,11 @@ function fitTitle() { fitOneLine(el('header.top .title')); }
 function gridTable() {
   var ds = dates(), hrs = {}, cell = {};
   ds.forEach(function (d) {
-    itemsOf(d).forEach(function (i) {
-      var m = /^(\d{1,2}):/.exec(i.time || ''), h = m ? ('0' + m[1]).slice(-2) : '--';
-      hrs[h] = 1; var k = d + '|' + h; (cell[k] = cell[k] || []).push(i);
+    var its0 = itemsOf(d);
+    its0.forEach(function (i, ix) {
+      var st = stayOf(its0, ix), t = st && st.was ? st.dep : (i.time || '');   // 일정 탭과 같은 시각 (차 출발은 도착 시각에 맞춰 당긴 시각 — 2026-12-10 점검)
+      var m = /^(\d{1,2}):/.exec(t), h = m ? ('0' + m[1]).slice(-2) : '--';
+      hrs[h] = 1; var k = d + '|' + h; (cell[k] = cell[k] || []).push({ i: i, t: t });
     });
   });
   var hs = Object.keys(hrs).sort(function (a, b) { return a === '--' ? 1 : b === '--' ? -1 : a < b ? -1 : 1; });
@@ -2875,8 +2877,9 @@ function gridTable() {
     hs.map(function (h) {
       return '<tr><th class="tg-h">' + (h === '--' ? '—' : h + '시') + '</th>' + ds.map(function (d) {
         var its = cell[d + '|' + h] || [];
-        return '<td data-go="' + d + '"' + (d === nd ? ' class="today"' : '') + '>' + its.map(function (i) {
-          return '<div class="tg-it t-' + esc(i.type) + '"><b>' + esc(i.time || '') + '</b> ' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? '<small>' + esc(nameOf(i)) + '</small>' : '') + '</div>';
+        return '<td data-go="' + d + '"' + (d === nd ? ' class="today"' : '') + '>' + its.map(function (x) {
+          var i = x.i;
+          return '<div class="tg-it t-' + esc(i.type) + '"><b>' + esc(x.t) + '</b> ' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? '<small>' + esc(nameOf(i)) + '</small>' : '') + '</div>';
         }).join('') + '</td>';
       }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
@@ -3438,7 +3441,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[data-ride]');
   if (!a) return;
   var name = a.getAttribute('data-ride');   // 볼트는 목적지를 못 넘겨서 이름을 복사해 둠 → 앱 검색 칸에 붙여넣기
-  try { if (name && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name); } catch (x) {}
+  try { if (name && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(name).catch(function () {}); } catch (x) {}
   toast('목적지 이름을 복사했어요: ' + name + (a.classList.contains('bolt') ? ' · 볼트 검색 칸에 붙여 넣으세요' : ''), null, 4000);
 });
 
