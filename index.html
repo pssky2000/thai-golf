@@ -1096,7 +1096,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-197';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-198';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1481,7 +1481,8 @@ function taxiOpen() {
   if (!ds.length) ds = dates();
   var day = ds.indexOf(nd) >= 0 ? nd : (ds.indexOf(S.tab) >= 0 ? S.tab : ds[0]);
   var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent), q = encodeURIComponent;
-  var gOnly = ios ? 'grab://open' : 'intent://open#Intent;scheme=grab;package=com.grabtaxi.passenger;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=com.grabtaxi.passenger') + ';end';
+  /* 2026-12-10 사용자 폰 시험(linktest.html): 그랩은 'open?screenType=BOOKING' + 대체 주소 없음(G3)만 열림, 볼트는 scheme=bolt(B2)로 */
+  var gOnly = ios ? 'grab://open' : 'intent://open?screenType=BOOKING#Intent;scheme=grab;package=com.grabtaxi.passenger;end';
   var bOnly = rideLinks({ lat: 0, lng: 0 }).bolt;
   var sh = sheet('<h3>🚕 그랩 · 볼트</h3>' +
     '<div class="tx-apps"><a class="grab" href="' + esc(gOnly) + '">Grab<small>앱 열기</small></a><a class="bolt" href="' + esc(bOnly) + '">Bolt<small>앱 열기</small></a></div>' +
@@ -3345,8 +3346,8 @@ function rideLinks(b) {
     grab: 'grab://open?' + gq,
     bolt: 'bolt://'
   } : {
-    grab: 'intent://open?' + gq + '#Intent;scheme=grab;package=com.grabtaxi.passenger;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=com.grabtaxi.passenger') + ';end',
-    bolt: 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=ee.mtakso.client;S.browser_fallback_url=' + q('https://play.google.com/store/apps/details?id=ee.mtakso.client') + ';end'
+    grab: 'intent://open?' + gq + '#Intent;scheme=grab;package=com.grabtaxi.passenger;end',   // 대체 주소(플레이)를 붙이면 안 열림 (2026-12-10 폰 시험)
+    bolt: 'intent://#Intent;scheme=bolt;package=ee.mtakso.client;end'   // LAUNCHER 방식은 홈 화면 앱에서 플레이로 감 → scheme=bolt
   };
 }
 function charterOn(its, i) {   // 앞쪽에 '왕복·대기' 차량이 있고 아직 숙소에 안 돌아왔으면 그 차로 다님
