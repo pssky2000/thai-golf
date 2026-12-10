@@ -625,7 +625,20 @@ html.qcam-on body{overflow:hidden}
 .tr-fab{background:#1a73e8}   /* 🌐 번역: 구글 번역 파랑 (2026-11-21 사용자 고름) */
 .kakao-fab{background:#fee500}.kakao-fab svg{width:30px;height:28px}
 .calc-fab{background:#ef6c00}
-.taxi-fab{background:#00b14f}   /* 🚕 그랩 초록 (2026-12-10) */
+.taxi-fab{background:#00b14f}
+/* 📅 전체 일정표: 넓은 화면만 (2026-12-10) */
+.tgrid{display:none}
+@media(min-width:600px){.tgrid{display:block}}
+.tg-wrap{overflow-x:auto;margin-top:8px}
+.tg{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed;font-size:calc(12px*var(--fs))}
+.tg th,.tg td{border:1px solid var(--line);padding:4px 5px;vertical-align:top;text-align:left;cursor:pointer}
+.tg thead th{background:var(--bg);font-weight:800;position:sticky;top:0}
+.tg thead th small{display:block;font-weight:500;color:var(--muted)}
+.tg .tg-h{width:46px;white-space:nowrap;cursor:default;color:var(--muted);font-weight:700;background:var(--bg)}
+.tg .today{background:color-mix(in srgb,var(--pri) 12%,transparent)}
+.tg-it{line-height:1.3;margin:1px 0 4px}.tg-it:last-child{margin-bottom:0}
+.tg-it b{font-variant-numeric:tabular-nums}.tg-it small{display:block;color:var(--muted);padding-left:2px;overflow-wrap:anywhere}
+.tg-it.t-golf{color:var(--pri);font-weight:700}.tg-it.t-flight{font-weight:700}   /* 🚕 그랩 초록 (2026-12-10) */
 .tx-apps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
 .tx-apps a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:14px;text-decoration:none;font-weight:900;font-size:calc(19px*var(--fs))}
 .tx-apps a.grab{background:#00b14f;color:#fff}.tx-apps a.bolt{background:#16191d;color:#34d186;box-shadow:inset 0 0 0 2px #34d186}
@@ -1096,7 +1109,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-201';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.10-202';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2838,12 +2851,37 @@ function fitOneLine(h) {
 /* 제목 안에 장소 이름이 이미 있으면 장소는 안 붙임 ('○○CC · ○○CC' → '○○CC') */
 function sameName(t, n) { var f = function (x) { return String(x || '').replace(/[\s·.()（）]/g, ''); }; return !!f(n) && f(t).indexOf(f(n)) >= 0; }
 function fitTitle() { fitOneLine(el('header.top .title')); }
+/* 📅 전체 일정표 (2026-12-10 사용자): 폴드를 펼친 넓은 화면(600px 이상)에서만, 엑셀처럼 가로 = 날짜, 세로 = 시간(일정이 있는 시각만 한 줄씩).
+   칸을 누르면 그날 일정으로. 좁은 폰 화면에서는 CSS로 숨김(.tgrid) */
+function gridHtml() {
+  var ds = dates(), hrs = {}, cell = {};
+  ds.forEach(function (d) {
+    itemsOf(d).forEach(function (i) {
+      var m = /^(\d{1,2}):/.exec(i.time || ''), h = m ? ('0' + m[1]).slice(-2) : '--';
+      hrs[h] = 1; var k = d + '|' + h; (cell[k] = cell[k] || []).push(i);
+    });
+  });
+  var hs = Object.keys(hrs).sort(function (a, b) { return a === '--' ? 1 : b === '--' ? -1 : a < b ? -1 : 1; });
+  if (!hs.length) return '';
+  var nd = localNow().date;
+  return '<div class="card tgrid"><b>📅 전체 일정표</b><span class="small muted"> · 칸을 누르면 그날 일정으로</span>' +
+    '<div class="tg-wrap"><table class="tg"><thead><tr><th class="tg-h"></th>' +
+    ds.map(function (d) { return '<th data-go="' + d + '"' + (d === nd ? ' class="today"' : '') + '>' + md(d) + ' (' + wd(d) + ')<small>' + esc(dayLabel(d)) + '</small></th>'; }).join('') + '</tr></thead><tbody>' +
+    hs.map(function (h) {
+      return '<tr><th class="tg-h">' + (h === '--' ? '—' : h + '시') + '</th>' + ds.map(function (d) {
+        var its = cell[d + '|' + h] || [];
+        return '<td data-go="' + d + '"' + (d === nd ? ' class="today"' : '') + '>' + its.map(function (i) {
+          return '<div class="tg-it t-' + esc(i.type) + '"><b>' + esc(i.time || '') + '</b> ' + icon(i.type) + ' ' + esc(i.title) + (nameOf(i) && !sameName(i.title, nameOf(i)) ? '<small>' + esc(nameOf(i)) + '</small>' : '') + '</div>';
+        }).join('') + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody></table></div></div>';
+}
 function viewAll() {
   // 출발 전(출발일까지)은 준비물 카드를 맨 위에, 여행 중에는 맨 아래에 (도착일 지나면 숨김)
   var nd = localNow().date, pk = nd <= S.D.settings.end_date ? packCard() : '', early = nd <= S.D.settings.start_date;
   var wc = wrapCard(), wTop = wrapReady();   // 마지막 라운드 날부터는 맨 위, 그 전 관리자 미리 보기는 맨 아래
   var over = tripOver();   // 여행이 끝나면 환율 카드 빼고 사진 모아 보기를 마무리 바로 아래로 (오사카 앱에서 옮김 2026-12-03)
-  var html = (wTop ? wc : '') + (over ? photosCard() : '') + wakeCard() + (early ? pk : '') + flightsHtml() + (over ? '' : fxHtml());
+  var html = (wTop ? wc : '') + (over ? photosCard() : '') + wakeCard() + (early ? pk : '') + flightsHtml() + (over ? '' : fxHtml()) + gridHtml();
   dates().forEach(function (d) {
     /* 비행기·호텔·골프에 관광·쇼핑·마사지 등도 (식사·이동·쉬는 시간은 뺌) — 오사카 앱에서 옮김 2026-12-03 */
     var its = itemsOf(d).filter(function (i) { return i.fixed || ['move', 'rest'].indexOf(i.type) < 0; });   // 식사도 보임 (2026-12-10 사용자: 저녁 내용이 없음)
