@@ -296,6 +296,12 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .tygrid button .e{font-size:calc(24px*var(--fs));line-height:1.1}
 .tygrid button.on{border:2px solid var(--pri);background:var(--pri-soft);font-weight:700}
 .it .chg{font-size:calc(12px*var(--fs));color:var(--warn);font-weight:700}
+.fstep{margin-top:14px}.fstep:first-of-type{margin-top:6px}
+.fsh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(16px*var(--fs));margin-bottom:8px}
+.fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:var(--pri);color:#fff;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
+.fsh .small{font-weight:400}
+.fmore{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fmore summary{cursor:pointer;font-weight:700}
 .fbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin-top:14px;background:var(--bg)}
 .fbox .fbt{font-weight:800;margin-bottom:6px}
 .fbox.reco{border-color:var(--warn)}
@@ -1116,7 +1122,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.11-205';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.11-206';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3944,25 +3950,29 @@ function editItem(it, preset) {
   var ty0 = TYPES[it.type] ? it.type : (isNew ? '' : 'etc');   // 새 일정은 아무 종류도 안 고른 상태
   var html =
     '<h3>' + (isNew ? '＋ 일정 추가' : '✏️ 일정 수정') + '</h3>' +
-    '<div class="row"><div class="f1"><label class="lb">날짜</label><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
-    '<div class="f1"><label class="lb">시각 (눌러서 고르기)</label><input class="inp" id="e-time" readonly placeholder="🕐 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
-    '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost mt6" id="e-tclear">시각 비우기</button></div>' +
-    '<label class="lb">끝 시각 <span class="small muted">(꼭 필요할 때만 · 비워 두면 다음 일정까지로 자동 계산)</span></label><input class="inp" id="e-end" readonly placeholder="🕐 고르기 (안 적어도 돼요)" style="cursor:pointer" value="' + esc(it.end_time || '') + '">' +
-    '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost mt6" id="e-eclear">끝 시각 비우기</button></div>' +
-    '<label class="lb">종류' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</label><input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
-    '<label class="lb">할 일 <span class="small muted">(종류를 고르면 자동으로 채워져요. 고쳐 써도 돼요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁">' +
-    '<div class="fbox"><div class="fbt">📍 장소</div>' +
-    /* 장소 고르기는 [📍 장소 넣기]와 같은 지도 (오사카 앱에서 옮김 2026-12-03) */
-    '<button type="button" class="btn pri w100" id="e-pick">🗺️ 지도에서 장소 고르기</button><div id="e-pickbox"></div>' +
-    '<button type="button" class="btn" id="e-here" style="width:100%;margin-top:6px">📡 지금 있는 곳으로 찾기</button>' +
-    '<div id="e-res"></div>' +
-    '<label class="lb">원래 이름 (장소)</label><input class="inp" id="e-place" value="' + esc(it.place) + '">' +
-    '<label class="lb">표시 이름 (화면에 보일 짧은 이름, 비우면 원래 이름)</label><input class="inp" id="e-display" value="' + esc(it.display) + '" placeholder="예) 신오복">' +
-    '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '위치 ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lng).toFixed(5) : '위치 없음') + '</span>' +
-      (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
+    /* 2026-12-11 사용자: 쓰기가 어수선해서 헷갈림 → ① 무엇 ② 언제 ③ 어디 ④ 메모 순서, 잘 안 쓰는 끝 시각·고정·짧은 이름은 '더 보기'로 접음 (id는 그대로) */
+    '<div class="fstep"><div class="fsh"><i>1</i>무엇을 하나요?' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</div>' +
+      '<input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
+      '<label class="lb">제목 <span class="small muted">(종류를 고르면 저절로 채워져요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁"></div>' +
+    '<div class="fstep"><div class="fsh"><i>2</i>언제?</div>' +
+      '<div class="row"><div class="f1"><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
+      '<div class="f1"><input class="inp" id="e-time" readonly placeholder="🕐 시각 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
+      '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost mt6" id="e-tclear">시각 비우기</button></div></div>' +
+    '<div class="fstep"><div class="fsh"><i>3</i>어디서? <span class="small muted">(없으면 건너뛰어도 돼요)</span></div>' +
+      /* 장소 고르기는 [📍 장소 넣기]와 같은 지도 (오사카 앱에서 옮김 2026-12-03) */
+      '<div class="row" style="gap:6px"><button type="button" class="btn pri f1" id="e-pick">🗺️ 지도에서 고르기</button><button type="button" class="btn f1" id="e-here">📡 지금 여기</button></div><div id="e-pickbox"></div>' +
+      '<div id="e-res"></div>' +
+      '<label class="lb">장소 이름</label><input class="inp" id="e-place" value="' + esc(it.place) + '" placeholder="지도에서 고르면 저절로 채워져요">' +
+      '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '📍 위치 있음' : '위치 없음') + '</span>' +
+        (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
     '<div class="fbox reco" id="e-recobox" style="display:none"><div class="fbt">⭐ 근처 추천</div><div id="e-reco"></div></div>' +
-    '<label class="lb">메모</label><textarea class="inp" id="e-memo" rows="2">' + esc(it.memo) + '</textarea>' +
-    '<label class="row mt10"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '> <span>🔒</span><span>고정 일정<br><span class="small muted">예약된 시각, 자동으로 밀지 않음</span></span></label>' +
+    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="2" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea></div>' +
+    '<details class="fmore"' + (it.end_time || it.fixed || it.display ? ' open' : '') + '><summary>⚙️ 더 보기 <span class="small muted">끝 시각 · 고정 · 짧은 이름</span></summary>' +
+      '<label class="lb">끝 시각 <span class="small muted">(비워 두면 다음 일정까지로 계산)</span></label><input class="inp" id="e-end" readonly placeholder="🕐 고르기 (안 적어도 돼요)" style="cursor:pointer" value="' + esc(it.end_time || '') + '">' +
+      '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost mt6" id="e-eclear">끝 시각 비우기</button></div>' +
+      '<label class="lb">짧은 이름 <span class="small muted">(화면에 보일 이름 · 비우면 장소 이름)</span></label><input class="inp" id="e-display" value="' + esc(it.display) + '" placeholder="예) 신오복">' +
+      '<label class="row mt10"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '> <span>🔒</span><span>고정 일정<br><span class="small muted">예약된 시각 · 앱이 시각을 당기거나 밀지 않음</span></span></label>' +
+    '</details>' +
     '<p class="small err-msg" id="e-msg"></p>' +
     '<div class="row between mt6">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
     '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
@@ -3973,7 +3983,9 @@ function editItem(it, preset) {
   el('#e-time', sh).onclick = function () {
     var tp = el('#e-tp', sh), open = tp.style.display === 'none';
     tp.style.display = open ? '' : 'none';
-    if (open) timeGrid(el('#e-tpg', sh), el('#e-time', sh).value, function (v) { el('#e-time', sh).value = v; tp.style.display = 'none'; });
+    if (open) timeGrid(el('#e-tpg', sh), el('#e-time', sh).value, function (v) { el('#e-time', sh).value = v; tp.style.display = 'none';
+      var tt = el('#e-title', sh);   // 종류를 먼저 고르면 '식사' → 시각을 고르면 아침·점심·저녁으로 (2026-12-11)
+      if (el('#e-type', sh).value === 'meal' && /^(식사|아침|점심|저녁)?$/.test(tt.value.trim())) tt.value = defaultTitle('meal'); });
   };
   el('#e-tclear', sh).onclick = function () { el('#e-time', sh).value = ''; el('#e-tp', sh).style.display = 'none'; };
   el('#e-end', sh).onclick = function () {
@@ -3986,7 +3998,7 @@ function editItem(it, preset) {
   // 이름으로 찾기 → 고르면 위치와 이름을 채움
   var setLoc = function (r, name) {
     loc = { lat: r.lat, lng: r.lng, gurl: r.uri || '' };
-    el('#e-ll', sh).textContent = '위치 ' + Number(r.lat).toFixed(5) + ', ' + Number(r.lng).toFixed(5) + (r.address ? ' · ' + r.address : '');
+    el('#e-ll', sh).textContent = '📍 위치 넣음' + (r.address ? ' · ' + r.address : '');
     if (name) el('#e-place', sh).value = name;
   };
   el('#e-pick', sh).onclick = function () {
