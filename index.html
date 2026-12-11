@@ -297,10 +297,10 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .tygrid button.on{border:2px solid var(--pri);background:var(--pri-soft);font-weight:700}
 .it .chg{font-size:calc(12px*var(--fs));color:var(--warn);font-weight:700}
 .fstep{margin-top:14px}.fstep:first-of-type{margin-top:6px}
-.fsh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(16px*var(--fs));margin-bottom:8px}
-.fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
+.fsh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(16px*var(--fs));margin:0 -4px 8px;padding:6px 8px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
+.fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:var(--warn);color:var(--warn-ink);font-weight:800;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
 .fsh .small{font-weight:400}
-/* 번호 동그라미는 글자색(밝은 흰/검정)으로 꽉 채움 — 회색 테두리는 안 띔(2026-12-11 사용자), 초록은 누르는 단추에만 (2026-12-11 사용자: 동그라미·단추 색이 같아 헷갈림) */
+/* 단계 제목 = 주황 띠 + 주황 동그라미 (2026-12-11 사용자: 색을 넣어 구분), 초록은 누르는 단추에만 (2026-12-11 사용자: 동그라미·단추 색이 같아 헷갈림) */
 .fixrow{align-items:flex-start;gap:6px}
 .fmore{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fmore summary{cursor:pointer;font-weight:700}
@@ -1124,7 +1124,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.11-209';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.11-210';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
