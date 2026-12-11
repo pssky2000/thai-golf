@@ -298,9 +298,9 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .it .chg{font-size:calc(12px*var(--fs));color:var(--warn);font-weight:700}
 .fstep{margin-top:14px}.fstep:first-of-type{margin-top:6px}
 .fsh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(16px*var(--fs));margin-bottom:8px}
-.fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:var(--pri);color:#fff;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
+.fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:transparent;color:var(--sub);box-shadow:inset 0 0 0 1.5px var(--sub);font-weight:700;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
 .fsh .small{font-weight:400}
-.fbox.reco #e-rb{background:var(--warn);color:var(--warn-ink);border-color:var(--warn)}   /* 추천 찾기 = 주황 (번호 동그라미 초록과 구별, 2026-12-11 사용자) */
+/* 번호 동그라미는 회색 테두리 — 초록은 누르는 단추에만 (2026-12-11 사용자: 동그라미·단추 색이 같아 헷갈림) */
 .fixrow{align-items:flex-start;gap:6px}
 .fmore{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .fmore summary{cursor:pointer;font-weight:700}
@@ -1124,7 +1124,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.11-207';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.11-208';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3806,7 +3806,7 @@ function placeFast(g, id) {
 function placePicker(box, it, opt) {
   var c = placeCenter(it), q0 = opt.q || it.place || '';
   box.innerHTML =
-    '<div class="row"><input class="inp" id="pl-q" placeholder="장소 이름 (비워도 돼요)" value="' + esc(q0) + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
+    '<div class="row"><input class="inp" id="pl-q" placeholder="' + esc(opt.qPh || '장소 이름 (비워도 돼요)') + '" value="' + esc(q0) + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
     '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
     '<div class="small muted mt6">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (c.title ? ' (' + esc(nameOf(c) || c.title) + ' 근처)' : '') + '</div>' +
     '<div id="pl-res"></div>' +
@@ -3953,7 +3953,7 @@ function editItem(it, preset) {
   var html =
     '<h3>' + (isNew ? '＋ 일정 추가' : '✏️ 일정 수정') + '</h3>' +
     /* 2026-12-11 사용자: 쓰기가 어수선해서 헷갈림 → ① 무엇 ② 언제 ③ 어디 ④ 메모 순서, 끝 시각·고정은 ② 언제 밑, 짧은 이름은 ③ 어디서 밑 (2026-12-11 사용자: 더 보기 대신 해당 항목 밑에) */
-    '<div class="fstep"><div class="fsh"><i>1</i>무엇을 하나요?' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</div>' +
+    '<div class="fstep"><div class="fsh"><i>1</i>무엇을 하나요?' + (ty0 ? '' : ' <span class="small muted ask">(골라 주세요)</span>') + '</div>' +
       '<input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
       '<label class="lb">제목 <span class="small muted">(종류를 고르면 저절로 채워져요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁"></div>' +
     '<div class="fstep"><div class="fsh"><i>2</i>언제?</div>' +
@@ -3972,7 +3972,7 @@ function editItem(it, preset) {
       '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '📍 위치 있음' : '위치 없음') + '</span>' +
         (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
     '<div class="fbox reco" id="e-recobox" style="display:none"><div class="fbt">⭐ 근처 추천</div><div id="e-reco"></div></div>' +
-    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="2" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea></div>' +
+    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="' + Math.min(8, Math.max(2, String(it.memo || '').split('\n').length + 1)) + '" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea></div>' +
     '<p class="small err-msg" id="e-msg"></p>' +
     '<div class="row between mt6">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
     '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
@@ -4002,9 +4002,12 @@ function editItem(it, preset) {
     if (name) el('#e-place', sh).value = name;
   };
   el('#e-pick', sh).onclick = function () {
-    this.style.display = 'none';
+    /* 숨기지 않고 '지도 접기'로 바꿈 — 숨기면 [지금 여기]가 한 줄을 다 차지함 (2026-12-11 점검) */
+    var pb = el('#e-pickbox', sh);
+    if (pb.innerHTML) { pb.innerHTML = ''; this.textContent = '🗺️ 지도에서 고르기'; this.classList.add('pri'); return; }
+    this.textContent = '🗺️ 지도 접기'; this.classList.remove('pri');
     var cur = { id: it.id, date: el('#e-date', sh).value || it.date, place: el('#e-place', sh).value.trim() };
-    placePicker(el('#e-pickbox', sh), cur, { pickLabel: '✓ 이 곳으로 고르기', onPick: function (p, btn) {
+    placePicker(el('#e-pickbox', sh), cur, { qPh: '🔍 찾을 곳 이름 (비워도 돼요)', pickLabel: '✓ 이 곳으로 고르기', onPick: function (p, btn) {
       setLoc(p, p.name); el('#e-display', sh).value = ''; drawReco();
       btn.disabled = true; btn.textContent = '✓ 골랐어요'; el('#pl-msg', sh).textContent = '맨 아래 [저장]을 누르면 들어가요.';
     } });
@@ -4147,6 +4150,7 @@ function editItem(it, preset) {
   els('[data-ty]', sh).forEach(function (b) { b.onclick = function () {
     el('#e-type', sh).value = b.dataset.ty;
     els('[data-ty]', sh).forEach(function (o) { o.classList.toggle('on', o === b); });
+    var ask = el('.fsh .ask', sh); if (ask) ask.remove();   // 고르면 '(골라 주세요)' 지움
     // 할 일이 비었거나 자동으로 넣은 말이면 새 종류에 맞게 바꿈 (직접 쓴 말은 그대로)
     var t = el('#e-title', sh), cur = t.value.trim();
     if (!cur || AUTO_TITLES.indexOf(cur) >= 0) t.value = defaultTitle(b.dataset.ty);
