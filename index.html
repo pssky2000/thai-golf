@@ -694,7 +694,8 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .fab-rail.loop{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
 .exl{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
 .exl summary{cursor:pointer;font-size:calc(14px*var(--fs));padding:4px 0}
-.exl-g{display:grid;grid-template-columns:2.5em 3.1em 1fr 1.4fr 3em;gap:6px;font-size:min(calc(13px*var(--fs)),4.15vw);padding:6px 0;align-items:baseline;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.exl-g{display:grid;grid-template-columns:3em 3.1em 1fr 1.4fr 3em;gap:6px;font-size:min(calc(13px*var(--fs)),4.15vw);padding:6px 0;align-items:baseline;border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.exl-g>span:first-child{white-space:nowrap}   /* 11/20처럼 두 자리 달이 줄바꿈 됨 (2026-12-11 사용자) */
 .exl-g>span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 .exl-g>span:nth-child(4){padding-left:10px}   /* 원화가 7자리면 바트와 붙어 보여서 띄움 (2026-11-23 사용자) */
 .exl-h{color:var(--sub);border-bottom:1px solid var(--line);padding-top:2px}
@@ -1115,7 +1116,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.10-204';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.11-205';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2554,8 +2555,7 @@ function flightCard(f) {
     '<div class="times"><div><div class="t">' + esc(f.dep) + '</div><div class="ap">' + esc(f.from) + ' ' + esc(f.from_code) + '</div>' + kr(f.dep, f.from_code) + '</div>' +
     '<div class="arrow">✈</div>' +
     '<div style="text-align:right"><div class="t">' + esc(f.arr) + '</div><div class="ap">' + esc(f.to) + ' ' + esc(f.to_code) + (f.arr_date && f.arr_date !== f.date ? ' (+1일)' : '') + '</div>' + kr(f.arr, f.to_code) + '</div></div>' +
-    /* 가는 날 모이는 곳(04:00 1·2순위 주차장)은 항공 카드에서 뺌 — 청주 출발 일정 카드에 있음 (2026-12-09 사용자). 오는 날 '21:10 수완나품 공항 도착'은 그대로 */
-    (f.meet && back ? '<div class="meta fnote">' + meetHtml(f) + '</div>' : '') +
+    /* 가는 날 모이는 곳(04:00 1·2순위 주차장)은 항공 카드에서 뺌 — 청주 출발 일정 카드에 있음 (2026-12-09 사용자). 오는 날 '21:10 수완나품 공항 도착'도 뺌 (2026-12-11 사용자: 일정 카드에 공항 이동이 있음) */
     // 메모는 " · " 마다 줄을 나누고 앞에 그림 표시
     (f.note ? '<div class="meta fnote">' + String(f.note).split(/\s*·\s*/).filter(Boolean).map(function (t) {
       var ic = /비행/.test(t) ? '⏱️' : /위탁/.test(t) ? '🧳' : /기내/.test(t) ? '🎒' : /차량|차 찾기|주차/.test(t) ? '🚗' : /도착/.test(t) ? '🌅' : '•';   // 🚗 차 찾기·차량 번호 (2026-12-09)
