@@ -279,6 +279,9 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .memo-tel{white-space:nowrap;word-break:normal}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
+.it .spent{display:table;font-size:calc(13px*var(--fs));margin-top:4px;padding:3px 10px;border-radius:10px;background:rgba(255,193,7,.14);color:var(--ink)}
+.it .spent b{color:#f9a825}
+.it .spent .muted{font-weight:400}
 .it .stay.fix{color:var(--ink,#222);font-weight:700}
 .it .tm-was{font-size:calc(12px*var(--fs));font-weight:400;color:var(--sub);line-height:1.25;margin-top:2px}
 .it .dep{display:inline-flex;align-items:baseline;gap:6px;margin-top:5px;padding:4px 10px;background:var(--warn-soft);color:var(--warn);font-size:calc(14px*var(--fs));max-width:100%;flex-wrap:wrap;row-gap:0;border-radius:14px}
@@ -525,6 +528,7 @@ html.qcam-on body{overflow:hidden}
 .pl-hit{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}
 .pl-hit .no{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#ea4335;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 .pl-hit .t{font-weight:700;overflow-wrap:anywhere}
+.pl-hit .ic2{flex:none;font-size:1.3em;line-height:1.2}
 .pl-hit .s{color:var(--sub);font-size:.85em;margin-top:2px;overflow-wrap:anywhere}
 .pl-alt{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
 .pl-alt>summary{padding:10px 0;font-weight:700;cursor:pointer}
@@ -613,7 +617,7 @@ html.qcam-on body{overflow:hidden}
 
 /* 모달 */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--card);width:100%;max-width:640px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;overflow-x:hidden;border-radius:20px 20px 0 0;padding:18px 16px 28px}
 @media(min-width:720px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
 .sheet h3{margin:0 0 6px}
 .cmt{border-top:1px solid var(--line);padding:8px 0;font-size:calc(14px*var(--fs))}
@@ -758,19 +762,35 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .tr-btns .btn{padding:10px 4px;font-weight:700;line-height:1.3}
 .tr-btns .tr-wide{grid-column:1/-1}
 /* ✍️ 바로 번역 (2026-12-12 사용자: 태국어만 보면 맞게 번역됐는지 모름 → 영어·다시 한국어도 같이) */
-.tq-mic{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:26px;cursor:pointer}
+/* 색 나누기 (2026-12-12 사용자: 방향·마이크·번역하기가 다 같은 초록이라 적는 칸이 묻힘)
+   방향 = 테두리만 초록(옅게) · 적는 칸 = 밝은 바탕 + 굵은 초록 테두리 · 🎤 = 주황 · 번역하기만 꽉 찬 초록 */
+.tq-dir .btn{font-weight:600}
+.tq-dir .btn.on{background:var(--pri-soft);color:var(--ink);border:2px solid var(--pri);font-weight:800}
+.tq-pol{display:flex;align-items:center;gap:6px;margin-top:8px}
+.tq-pol button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.9em;cursor:pointer}
+.tq-pol button.on{border-color:var(--pri);background:var(--pri-soft);font-weight:800}
+.tq-box{margin-top:12px;border:2.5px solid var(--pri);border-radius:16px;background:var(--bg);padding:10px 12px;box-shadow:0 0 0 4px var(--pri-soft)}
+.tq-box .tq-in{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15em;line-height:1.45;min-height:3em;resize:none;overflow:hidden;outline:none;padding:0}
+.tq-box .tq-in::placeholder{color:var(--sub)}
+.tq-bar{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.tq-mic{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#f57c00;color:#fff;font:inherit;font-weight:800;padding:8px 16px 8px 12px;cursor:pointer}
+.tq-mic b{font-size:1.4em;line-height:1}
 .tq-mic.on{background:#d32f2f;animation:vcpulse 1.2s ease-in-out infinite}
 .tq-mic.off{background:var(--line);color:var(--sub)}
-.tq-dir .btn.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
-.tq-in{min-height:3.2em;resize:none;overflow:hidden}
-.tq-res{margin-top:12px;border-radius:14px;border:1.5px solid var(--line);overflow:hidden}
-.tq-res>div{padding:10px 12px;border-top:1px solid var(--line)}
-.tq-res>div:first-child{border-top:0}
-.tq-res .lb{font-size:.8em;color:var(--sub);margin-bottom:2px}
-.tq-res .main{background:var(--pri-soft)}
-.tq-res .main .tx{font-size:1.6em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
-.tq-res .tx{overflow-wrap:anywhere}
-.tq-res .back .tx{font-weight:700}
+/* 결과 (2026-12-12 사용자: 내 말 + 태국어가 주인공, 영어·다시 한국어는 확인용이라 작게) */
+.tq-main{margin-top:12px;border:2.5px solid var(--pri);border-radius:16px;overflow:hidden}
+.tq-main>div{padding:10px 14px}
+.tq-main .lb{font-size:.8em;color:var(--sub);margin-bottom:2px}
+.tq-main .said{font-size:1.15em;font-weight:700;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.tq-main .big{background:var(--pri-soft)}
+.tq-main .big .tx{font-size:1.75em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.tq-main .rd{margin-top:4px;font-size:1.3em;font-weight:800;color:#ff9800;overflow-wrap:anywhere}
+.tq-main .rd small{font-size:.6em;font-weight:600;color:var(--sub)}
+.tq-chk{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.88em;color:var(--sub)}
+.tq-chk .hd{font-weight:700;margin-bottom:2px}
+.tq-chk .r{display:flex;gap:6px;margin-top:4px;overflow-wrap:anywhere}
+.tq-chk .r b{flex:none;font-weight:600}
+.tq-chk .r span{color:var(--ink)}
 .fab-set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .fab-set>span{white-space:nowrap;font-size:calc(14px*var(--fs))}
 .fab-set .seg-tabs{flex:0 0 64%;margin:0}
@@ -1152,7 +1172,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.12-215';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.12-224';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1636,7 +1656,12 @@ function calcOpen() {
   els('[data-close]', sh).forEach(function (x) { x.onclick = closeSheet; });
   show();
 }
-function trApp() { var v = LS.get('trip_tr_app', 'google'); return v === 'papago' || v === 'ask' || v === 'quick' ? v : 'google'; }
+/* 처음 값 = 매번 묻기 (2026-12-12 사용자: 누르면 아직도 구글만 뜸). 새 이름 trip_tr_app2 — 예전 값이 파파고·바로 번역이면 그대로, 구글이거나 없으면 매번 묻기 */
+function trApp() {
+  var v = LS.get('trip_tr_app2', '');
+  if (!v) { var o = LS.get('trip_tr_app', ''); v = o === 'papago' || o === 'quick' ? o : 'ask'; }
+  return v === 'papago' || v === 'quick' || v === 'google' ? v : 'ask';
+}
 /* '매번 묻기' (2026-12-12 사용자): 떠 있는 번역 단추를 누를 때마다 구글·파파고 고르기 */
 function trChoose() {
   var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">🌐 어느 번역앱?</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
@@ -1650,15 +1675,127 @@ function gtx(text, sl, tl) {
     .then(function (r) { if (!r.ok) throw 0; return r.json(); })
     .then(function (j) { var t = (j[0] || []).map(function (x) { return x[0] || ''; }).join(''); if (!t) throw 0; return t; });
 }
+/* 태국 글자 → 한글 소리 (대략) — 2026-12-12 사용자 요청. 규칙으로만 읽음(사전 없음): 음절을 앞에서부터 잘라 첫소리·모음·받침으로 바꿈 */
+var THKO = (function () {
+  var L = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', T = ['', 'ㄱ', '', '', 'ㄴ', '', '', 'ㄷ', 'ㄹ', '', '', '', '', '', '', '', 'ㅁ', 'ㅂ', '', 'ㅅ', '', 'ㅇ'];
+  var syl = function (l, v, t) { return String.fromCharCode(0xAC00 + (L.indexOf(l) * 21 + V.indexOf(v)) * 28 + (t ? T.indexOf(t) : 0)); };
+  // 첫소리 · 받침
+  var INI = {}, FIN = {};
+  var put = function (cs, ini, fin) { cs.split('').forEach(function (c) { INI[c] = ini; FIN[c] = fin; }); };
+  put('ก', 'ㄲ', 'ㄱ'); put('ขฃคฅฆ', 'ㅋ', 'ㄱ'); put('ง', 'ㅇ', 'ㅇ'); put('จ', 'ㅉ', 'ㅅ'); put('ฉชฌ', 'ㅊ', 'ㅅ');
+  put('ซศษส', 'ㅆ', 'ㅅ'); put('ญย', 'y', 'ㄴ'); put('ดฎ', 'ㄷ', 'ㅅ'); put('ตฏ', 'ㄸ', 'ㅅ'); put('ถฐฑฒทธ', 'ㅌ', 'ㅅ');
+  put('นณ', 'ㄴ', 'ㄴ'); put('บ', 'ㅂ', 'ㅂ'); put('ป', 'ㅃ', 'ㅂ'); put('ผพภฝฟ', 'ㅍ', 'ㅂ'); put('ม', 'ㅁ', 'ㅁ');
+  put('รลฬ', 'ㄹ', 'ㄴ'); put('ว', 'w', 'w'); put('หฮ', 'ㅎ', ''); put('อ', 'ㅇ', '');
+  FIN['ย'] = 'y';
+  var isC = function (c) { return c && INI[c] !== undefined; };
+  var LEAD = 'เแโใไ', UP = 'ัิีึืุู็', TONE = '่้๊๋', AFTER = 'าะำ';
+  var isMark = function (c) { return c && (UP.indexOf(c) >= 0 || TONE.indexOf(c) >= 0 || AFTER.indexOf(c) >= 0 || c === '์'); };
+  // 모음 → 한글 모음 조각 (y·w 붙은 것 따로)
+  var VV = { a: ['ㅏ'], i: ['ㅣ'], ue: ['ㅡ'], u: ['ㅜ'], e: ['ㅔ'], ae: ['ㅐ'], o: ['ㅗ'], O: ['ㅓ'], oe: ['ㅓ'], ia: ['ㅣ', 'ㅏ'], uea: ['ㅡ', 'ㅏ'], ua: ['ㅜ', 'ㅏ'], ai: ['ㅏ', 'ㅣ'], ao: ['ㅏ', 'ㅗ'], am: ['ㅏ'] };
+  var YV = { 'ㅏ': 'ㅑ', 'ㅔ': 'ㅖ', 'ㅗ': 'ㅛ', 'ㅜ': 'ㅠ', 'ㅓ': 'ㅕ', 'ㅐ': 'ㅒ' }, WV = { 'ㅏ': 'ㅘ', 'ㅔ': 'ㅞ', 'ㅐ': 'ㅙ', 'ㅣ': 'ㅟ', 'ㅓ': 'ㅝ' };
+  var NOFIN = { ai: 1, ao: 1, am: 1, ia0: 1 };
+  function one(s, i) {   // s[i]부터 한 음절 → { ko, next }
+    var lead = LEAD.indexOf(s[i]) >= 0 ? s[i++] : '';
+    if (!isC(s[i])) return null;
+    var c1 = s[i++], ini = INI[c1], glide = '', pre = '';
+    // 앞 ห·อ (소리 없음): หน หม หล หว หย หง หร หญ, อย
+    if ((c1 === 'ห' && 'นมลวยงรญ'.indexOf(s[i]) >= 0 && s[i]) || (c1 === 'อ' && s[i] === 'ย')) { c1 = s[i++]; ini = INI[c1]; }
+    // 겹자음: (กขคตปพผ) + ร/ล → '크'+'ㄹ…', (กขค) + ว → 콰
+    else if ('กขคตปพผบ'.indexOf(c1) >= 0 && (s[i] === 'ร' || s[i] === 'ล') && (isMark(s[i + 1]) || (lead && !isC(s[i + 1])) || (isC(s[i + 1]) && !isMark(s[i + 2]) && lead))) { pre = syl(ini, 'ㅡ'); i++; ini = 'ㄹ'; }
+    else if ('กขค'.indexOf(c1) >= 0 && s[i] === 'ว' && (s[i + 1] === 'า' || s[i + 1] === 'ั' || TONE.indexOf(s[i + 1]) >= 0 || lead)) { glide = 'w'; i++; }
+    if (ini === 'y') { ini = 'ㅇ'; glide = 'y'; } else if (ini === 'w') { ini = 'ㅇ'; glide = 'w'; }
+    while (TONE.indexOf(s[i]) >= 0) i++;
+    var v = '', c = s[i];
+    if (lead === 'เ') {
+      if (c === 'า') { i++; if (s[i] === 'ะ') { i++; v = 'O'; } else v = 'ao'; }
+      else if (c === 'ี' || c === 'ิ' && s[i + 1] === 'ย') { i++; while (TONE.indexOf(s[i]) >= 0) i++; if (s[i] === 'ย') { i++; v = 'ia'; } else v = 'oe'; }
+      else if (c === 'ื') { i++; while (TONE.indexOf(s[i]) >= 0) i++; if (s[i] === 'อ') i++; v = 'uea'; }
+      else if (c === 'ิ') { i++; v = 'oe'; }
+      else if (c === 'อ') { i++; v = 'oe'; }
+      else if (c === '็') { i++; v = 'e'; }
+      else if (c === 'ะ') { i++; v = 'e'; }
+      else v = 'e';
+    } else if (lead === 'แ') { v = 'ae'; if (s[i] === 'ะ' || s[i] === '็') i++; }
+    else if (lead === 'โ') { v = 'o'; if (s[i] === 'ะ') i++; }
+    else if (lead) v = 'ai';
+    else if (c === 'ั') { i++; while (TONE.indexOf(s[i]) >= 0) i++; if (s[i] === 'ว') { i++; v = 'ua'; } else v = 'a'; }
+    else if (c === 'ิ' || c === 'ี') { i++; v = 'i'; }
+    else if (c === 'ึ') { i++; v = 'ue'; }
+    else if (c === 'ื') { i++; while (TONE.indexOf(s[i]) >= 0) i++; if (s[i] === 'อ') i++; v = 'ue'; }
+    else if (c === 'ุ' || c === 'ู') { i++; v = 'u'; }
+    else if (c === '็') { i++; while (TONE.indexOf(s[i]) >= 0) i++; if (s[i] === 'อ') i++; v = 'O'; }
+    else if (c === 'ำ') { i++; v = 'am'; }
+    else if (c === 'า') { i++; v = 'a'; }
+    else if (c === 'ะ') { i++; v = 'a'; }
+    else if (c === 'อ' && !isMark(s[i + 1])) { i++; v = 'O'; }
+    else if (c === 'ว' && isC(s[i + 1]) && !isMark(s[i + 2])) { i++; v = 'ua'; }
+    else {   // 모음 표시 없음: 다음 자음이 받침이면 '오', 아니면 '아'
+      v = isC(s[i]) && !isMark(s[i + 1]) ? 'o' : 'a';
+    }
+    while (TONE.indexOf(s[i]) >= 0) i++;
+    if (v === 'a' && s[i] === 'ะ') i++;
+    // 받침: 다음 자음이 새 음절을 시작하지 않으면
+    var fin = '', tail = '';
+    var clus = function (j) { return ('กขคตปพผบ'.indexOf(s[j]) >= 0 && 'รล'.indexOf(s[j + 1]) >= 0 && s[j + 1] && isMark(s[j + 2])) || (s[j] === 'ห' && s[j + 1] && 'นมลวยงรญ'.indexOf(s[j + 1]) >= 0 && (isMark(s[j + 2]) || LEAD.indexOf(s[j - 1]) >= 0)); };   // 다음 음절 첫 겹자음이면 받침 아님 (ดี|ครับ)
+    if (!NOFIN[v] && isC(s[i]) && s[i + 1] !== '์' && !isMark(s[i + 1]) && !clus(i)) {
+      var f = s[i];
+      if (!(f === 'อ')) { i++; fin = FIN[f]; if (fin === 'y') { fin = ''; tail = v === 'a' || v === 'O' || v === 'o' || v === 'u' || v === 'ue' || v === 'ua' || v === 'oe' ? '이' : ''; } else if (fin === 'w') { fin = ''; tail = v === 'a' ? '오' : '우'; } }
+      if (s[i] && isC(s[i]) && s[i + 1] === '์') i += 2;   // 받침 뒤 묵음 글자
+    } else if (!NOFIN[v] && isC(s[i]) && s[i + 1] === '์' && isC(s[i + 2]) && !isMark(s[i + 3])) { i += 2; fin = FIN[s[i]] === 'y' || FIN[s[i]] === 'w' ? '' : FIN[s[i]]; i++; }   // กอล์ฟ: 묵음 뒤 글자가 받침
+    if (v === 'am') fin = 'ㅁ';
+    if (v === 'ai' && s[i] === 'ย' && !isMark(s[i + 1])) i++;   // ไทย의 ย
+    while (isC(s[i]) && s[i + 1] === '์') i += 2;
+    // 한글로
+    var parts = VV[v].slice();
+    if (glide === 'y') parts[0] = YV[parts[0]] || parts[0];
+    if (glide === 'w') { if (WV[parts[0]]) parts[0] = WV[parts[0]]; else parts.unshift('ㅜ'); }
+    var ko = pre;
+    parts.forEach(function (p, k) { ko += syl(k ? 'ㅇ' : ini, p, k === parts.length - 1 ? fin : ''); });
+    return { ko: ko + tail, next: i };
+  }
+  return function (s) {
+    s = String(s || '').replace(/[๐-๙]/g, function (d) { return String(d.charCodeAt(0) - 0x0E50); });
+    var out = '', i = 0, last = '';
+    while (i < s.length) {
+      var ch = s[i];
+      if (ch === 'ๆ') { out += last; i++; continue; }
+      if (ch === 'ฯ' || ch === '์' || TONE.indexOf(ch) >= 0) { i++; continue; }
+      if (isC(ch) || LEAD.indexOf(ch) >= 0) {
+        var r = null; try { r = one(s, i); } catch (e) {}
+        if (r && r.next > i) { out += r.ko; last = r.ko; i = r.next; continue; }
+        i++; continue;
+      }
+      if (/[฀-๿]/.test(ch)) { i++; continue; }
+      out += ch; i++;
+    }
+    return out;
+  };
+})();
+/* 읽는 법: 끝의 크랍/카는 띄어 씀 (싸왓디 크랍) */
+function thaiRead(th) {
+  var m = String(th || '').match(/^([\s\S]*?)(ครับ|ค่ะ|คะ)([\s?.!]*)$/);
+  return m ? (THKO(m[1]).trim() + ' ' + THKO(m[2]) + m[3]).trim() : THKO(th);
+}
+/* 태국어 말끝 공손말 (2026-12-12 사용자: '안녕하세요'가 '싸왓디'로만 나옴 — 보통 '싸왓디 크랍'): 구글은 크랍/카를 거의 안 붙임 → 끝에 붙임.
+   남자 ครับ(크랍) · 여자 ค่ะ(카), 여자 물음은 คะ. 구글이 붙인 말끝은 고른 쪽으로 바꿈. 끝 문장부호(?.!) 앞에 넣음 */
+function thaiPolite(th, ko, pol) {
+  var t = String(th || '').trim(); if (!t) return t;
+  var m = t.match(/^([\s\S]*?)([\s?.!。…]*)$/), core = m[1], tail = m[2];
+  core = core.replace(/\s*(ครับ|ค่ะ|คะ|ค่า)$/, '');   // 구글이 붙인 말끝은 떼고 고른 쪽으로 (구글이 남자 문장에 '카'를 붙이기도 함)
+  var q = /[?？]\s*$/.test(ko) || /[?？]/.test(tail) || /(ไหม|ไหน|อะไร|เท่าไร|เท่าไหร่|หรือเปล่า|ยังไง|อย่างไร|เมื่อไร|ใคร|ทำไม)$/.test(core);
+  return core + (pol === 'f' ? (q ? 'คะ' : 'ค่ะ') : 'ครับ') + tail.replace(/^\s+/, '');
+}
 function trSay(text, lang) {   // 🔊 소리 내어 읽기
   try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
 }
 /* ✍️ 바로 번역: 한국어 → 태국어(크게) + 영어 + 태국어를 다시 한국어로(맞게 번역됐는지 확인) · 거꾸로 태국어 → 한국어 + 영어 */
 function trQuick() {
-  var dir = LS.get('trip_tq_dir', 'ko') === 'th' ? 'th' : 'ko';
+  var dir = LS.get('trip_tq_dir', 'ko') === 'th' ? 'th' : 'ko', pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', seq = 0;
   var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">✍️ 바로 번역</h3><button class="btn close-btn sm" id="tq-x">✕ 닫기</button></div>' +
     '<div class="tr-btns mt10 tq-dir"><button class="btn" data-tqdir="ko">한국어 → 태국어</button><button class="btn" data-tqdir="th">태국어 → 한국어</button></div>' +
-    '<div class="row mt10" style="gap:8px;align-items:flex-start"><textarea class="inp f1 tq-in" id="tq-in" rows="2"></textarea><button type="button" class="tq-mic" id="tq-mic" aria-label="말로 하기">🎤</button></div>' +
+    '<div class="tq-pol" id="tq-pol"><span class="small muted">말끝</span><button data-tqpol="m">크랍 <small>(남자)</small></button><button data-tqpol="f">카 <small>(여자)</small></button></div>' +
+    '<div class="tq-box"><textarea class="tq-in" id="tq-in" rows="2"></textarea>' +
+      '<div class="tq-bar"><button type="button" class="tq-mic" id="tq-mic" aria-label="말로 하기"><b>🎤</b><span id="tq-micl">말로 하기</span></button><span class="small muted" id="tq-hint"></span></div></div>' +
     '<button class="btn pri w100 mt8" id="tq-go">번역하기</button>' +
     '<div id="tq-st" class="small muted mt6"></div><div id="tq-out"></div>');
   var inp = el('#tq-in', sh), st = el('#tq-st', sh), out = el('#tq-out', sh), mic = el('#tq-mic', sh), rec = null, listening = false;
@@ -1666,30 +1803,38 @@ function trQuick() {
   var setDir = function (d) {
     dir = d; LS.set('trip_tq_dir', d);
     els('[data-tqdir]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.tqdir === d); });
-    inp.placeholder = d === 'ko' ? '한국어로 적거나 🎤를 누르고 말하세요' : '태국 사람에게 🎤를 누르고 말해 달라고 하세요';
+    inp.placeholder = d === 'ko' ? '여기에 한국어로 적어 주세요' : '태국어를 적거나 말해 달라고 하세요';
+    el('#tq-hint', sh).textContent = d === 'ko' ? '누르고 한국어로 말하기' : '태국 사람이 누르고 말하기';
     out.innerHTML = ''; st.textContent = '';
+    el('#tq-pol', sh).style.display = d === 'ko' ? '' : 'none';
   };
-  var stop = function () { listening = false; mic.classList.remove('on'); try { if (rec) rec.stop(); } catch (e) {} };
-  var row = function (cls, lb, tx, say) {
-    return '<div class="' + cls + '"><div class="lb">' + lb + '</div><div class="tx">' + esc(tx) + '</div>' +
-      (say ? '<div class="row mt6" style="gap:6px"><button class="btn sm" data-tqsay="' + say + '">🔊 읽어 주기</button><button class="btn sm" data-tqcopy>📋 복사</button></div>' : '') + '</div>';
-  };
+  var stop = function () { listening = false; mic.classList.remove('on'); el('#tq-micl', sh).textContent = '말로 하기'; try { if (rec) rec.stop(); } catch (e) {} };
   var run = function () {
     var t = inp.value.trim(); if (!t) { inp.focus(); return; }
     stop(); st.textContent = '번역하는 중…'; out.innerHTML = '';
-    var sl = dir, tl = dir === 'ko' ? 'th' : 'ko';
+    var sl = dir, tl = dir === 'ko' ? 'th' : 'ko', my = ++seq;   // 늦게 온 앞 번역이 새 결과를 덮지 않게
     Promise.all([gtx(t, sl, tl), gtx(t, sl, 'en')]).then(function (a) {
-      var main = a[0], en = a[1];
-      var html = '<div class="tq-res">' + row('main', dir === 'ko' ? '🇹🇭 태국어 — 이 화면을 보여 주세요' : '🇰🇷 한국어', main, dir === 'ko' ? 'th-TH' : '') +
-        row('', '🇬🇧 영어', en, '') + (dir === 'ko' ? '<div class="back"><div class="lb">✅ 태국어를 다시 한국어로 (뜻이 맞는지 확인)</div><div class="tx">…</div></div>' : '') + '</div>' +
-        '<button class="btn w100 mt8" id="tq-app">🔵 구글 번역 앱에서 이어서 하기</button>';
+      if (my !== seq) return;
+      var main = dir === 'ko' ? thaiPolite(a[0], t, pol) : a[0], en = a[1];
+      var btns = '<div class="row mt8" style="gap:6px"><button class="btn sm" data-tqsay="th-TH">🔊 태국어로 읽어 주기</button><button class="btn sm" data-tqcopy>📋 복사</button></div>';
+      var rd = function (th) { return '<div class="rd">🗣️ ' + esc(thaiRead(th)) + ' <small>(대략)</small></div>'; };
+      var html = dir === 'ko'
+        ? '<div class="tq-main"><div class="said"><div class="lb">🇰🇷 내가 한 말</div>' + esc(t) + '</div>' +
+            '<div class="big"><div class="lb">🇹🇭 태국어' + (main !== a[0] ? ' · 끝에 ' + (pol === 'f' ? '카' : '크랍') + ' 붙임' : '') + '</div><div class="tx">' + esc(main) + '</div>' + rd(main) + btns + '</div></div>' +
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="r"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div><div class="r back"><b>🔁 다시 한국어</b><span class="tx">…</span></div></div>'
+        : '<div class="tq-main"><div class="said"><div class="lb">🇹🇭 들은 말</div>' + esc(t) + rd(t) + '</div>' +
+            '<div class="big"><div class="lb">🇰🇷 한국어</div><div class="tx">' + esc(main) + '</div></div></div>' +
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="r"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div></div>';
+      html += '<button class="btn sm w100 mt8" id="tq-app">🔵 구글 번역 앱에서 이어서 하기</button>';
       out.innerHTML = html; st.textContent = '';
-      var mainTx = main;
+      setTimeout(function () { var m = el('.tq-main', out); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);   // 결과가 바로 보이게
+      var mainTx = dir === 'ko' ? main : t;   // 읽어 주기·복사는 태국어
       els('[data-tqsay]', out).forEach(function (b) { b.onclick = function () { trSay(mainTx, b.dataset.tqsay); }; });
       els('[data-tqcopy]', out).forEach(function (b) { b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(mainTx) : Promise.reject()).then(function () { toast('복사했어요'); }, function () { prompt('길게 눌러 복사하세요', mainTx); }); }; });
       el('#tq-app', out).onclick = function () { openTranslator('google', t); };
-      if (dir === 'ko') gtx(main, 'th', 'ko').then(function (k) { var b = el('.back .tx', out); if (b) b.textContent = k; }, function () { var b = el('.back', out); if (b) b.remove(); });
+      if (dir === 'ko') gtx(main, 'th', 'ko').then(function (k) { if (my !== seq) return; var b = el('.back .tx', out); if (b) b.textContent = k; }, function () { var b = el('.back', out); if (b) b.remove(); });
     }).catch(function () {
+      if (my !== seq) return;
       st.innerHTML = '번역을 받지 못했어요. 인터넷을 확인하거나 아래 단추로 번역앱을 써 주세요.';
       out.innerHTML = '<button class="btn w100 mt8" id="tq-app">🔵 구글 번역 앱으로</button>';
       el('#tq-app', out).onclick = function () { openTranslator('google', t); };
@@ -1698,7 +1843,11 @@ function trQuick() {
   el('#tq-x', sh).onclick = function () { stop(); closeSheet(); };
   el('#tq-go', sh).onclick = run;
   inp.oninput = grow;
+  el('.tq-box', sh).onclick = function (e) { if (!e.target.closest('#tq-mic')) inp.focus(); };   // 칸 어디를 눌러도 적기
   inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(); } };
+  var setPol = function (v) { pol = v; LS.set('trip_tq_pol', v); els('[data-tqpol]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.tqpol === v); }); };
+  els('[data-tqpol]', sh).forEach(function (b) { b.onclick = function () { setPol(b.dataset.tqpol); if (out.innerHTML && inp.value.trim()) run(); }; });
+  setPol(pol);
   els('[data-tqdir]', sh).forEach(function (b) { b.onclick = function () { stop(); if (b.dataset.tqdir !== dir) { inp.value = ''; grow(); } setDir(b.dataset.tqdir); }; });
   if (!VSR) { mic.classList.add('off'); mic.onclick = function () { inp.focus(); st.textContent = '키보드의 🎤 마이크로 말해 주세요.'; }; }
   else mic.onclick = function () {
@@ -1707,8 +1856,8 @@ function trQuick() {
     var fin = '';
     rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; grow(); if (e.results[e.results.length - 1].isFinal) fin = t; };
     rec.onerror = function (e) { st.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 마이크를 [허용]으로 바꿔 주세요.' : '잘 못 들었어요. 🎤를 눌러 다시 말해 주세요.'; };
-    rec.onend = function () { listening = false; mic.classList.remove('on'); if (fin) run(); };
-    try { rec.start(); listening = true; mic.classList.add('on'); st.textContent = '듣는 중… 말씀하세요'; out.innerHTML = ''; } catch (e) { st.textContent = '🎤를 다시 눌러 주세요'; }
+    rec.onend = function () { listening = false; mic.classList.remove('on'); el('#tq-micl', sh).textContent = '말로 하기'; if (fin) run(); };
+    try { rec.start(); listening = true; mic.classList.add('on'); el('#tq-micl', sh).textContent = '듣는 중… (누르면 멈춤)'; st.textContent = ''; out.innerHTML = ''; } catch (e) { st.textContent = '🎤를 다시 눌러 주세요'; }
   };
   setDir(dir);
 }
@@ -2032,6 +2181,39 @@ function vNorm(t) {
        .replace(/(\d),(\d{3})/g, '$1$2');
   return t;
 }
+/* 🎤 잘못 알아들은 말 바로잡기 (2026-12-12 사용자: '일번홀'을 '일본홀', '정운기'를 '정훈기'로 알아들음)
+   ① 숫자 + 본·분·반·범·뻔·변 + 홀(홈·올·혼·홍) → '번 홀'  ② 회원 이름과 한 글자 조각(자음·모음 하나)만 다르면 그 이름으로 */
+function vJamo(c) { var k = c.charCodeAt(0) - 0xAC00; return k < 0 || k > 11171 ? null : [Math.floor(k / 588), Math.floor(k % 588 / 28), k % 28]; }
+function vSylDiff(a, b) {   // 두 글자(음절) 차이: 첫소리·모음·받침 중 다른 개수 (ㅇ·ㅎ 첫소리는 가깝게 봄)
+  var x = vJamo(a), y = vJamo(b); if (!x || !y) return a === b ? 0 : 9;
+  var d = 0; if (x[0] !== y[0]) d += ((x[0] === 11 && y[0] === 18) || (x[0] === 18 && y[0] === 11)) ? 0.5 : 1;
+  if (x[1] !== y[1]) d++; if (x[2] !== y[2]) d++; return d;
+}
+function vFix(raw) {
+  var t = String(raw || '');
+  var NUM = '(\\d{1,2}|[일이삼사오육칠팔구십]{1,3}|열\\s?(?:하나|한|둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟|아홉)|하나|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)';
+  t = t.replace(new RegExp(NUM + '\\s*(?:본|분|반|범|뻔|변|편|번)\\s*(?:홀|홈|올|혼|홍|할)', 'g'), function (m, n) { return n + '번 홀'; });
+  t = t.replace(new RegExp(NUM + '\\s*(?:본|분|범|뻔|변)(?=\\s*(?:에서|은|는)?\\s*(?:\\d|[일이삼사오육칠팔구]+\\s*타|파\\b|보기|버디|더블|트리플|이글))', 'g'), function (m, n) { return n + '번'; });
+  // 이름: 전체 이름(3글자)은 차이 1 이하, 부르는 이름(2글자, 뒤에 이·가·는·도·씨·형)은 차이 1 이하 — 스코어·지출 말일 때만 ('상인이 많아요'는 그대로)
+  if (!/홀|타|번|니어|롱기|바트|밧|원|버디|보기|파|더블|이글|전반|후반|쏨|냄/.test(t)) return t;
+  memberNames().forEach(function (full) {
+    var vs = [[full, 1.5]]; if (full.length === 3) vs.push([full.slice(1), 1]);
+    vs.forEach(function (v) {
+      var nm = v[0], k = nm.length;
+      for (var i = 0; i + k <= t.length; i++) {
+        var w = t.substr(i, k); if (w === nm || !/^[가-힣]+$/.test(w)) continue;
+        if (k === 2 && t.substr(i - 1, 3) === full) continue;
+        var d = 0; for (var j = 0; j < k; j++) d += vSylDiff(w[j], nm[j]);
+        var after = t.slice(i + k), before = t[i - 1] || ' ';
+        if (d > v[1] || d === 0) continue;
+        if (k === 2 && (!/^(이가|이|가|는|은|도|씨|형|님|\s|$)/.test(after) || /[가-힣]/.test(before))) continue;
+        if (k === 3 && /[가-힣]/.test(before)) continue;
+        t = t.slice(0, i) + nm + after; i += k - 1;
+      }
+    });
+  });
+  return t;
+}
 // 말 속의 회원 이름 (전체 이름 → 성 뺀 이름, '상민이' 같은 부름도)
 function vMember(t) {
   var names = memberNames(), hit = '';
@@ -2187,9 +2369,22 @@ function vShow(o, said, out, sh) {
   }
   card('🤔 알아듣지 못했어요.');
 }
+/* 음성 후보(최대 5개) 가운데 고르기: 앱이 바로 알아듣는 말(홀·타수·지출…) > 회원 이름이 그대로 들어간 말 > 첫 후보 */
+function vBestAlt(head, res) {
+  var best = head + res[0].transcript, bs = -1, names = memberNames();
+  for (var i = 0; i < res.length; i++) {
+    var t = head + res[i].transcript, f = vFix(t), sc = 0;
+    if (vLocal(f)) sc += 4;
+    if (f === t) sc += 1;   // 바로잡을 필요 없이 맞게 들은 것
+    names.forEach(function (n) { if (t.indexOf(n) >= 0 || t.indexOf(n.slice(1)) >= 0) sc += 2; });
+    if (sc > bs) { bs = sc; best = t; }
+  }
+  return best;
+}
 function vRun(said, out, sh) {
   said = String(said || '').trim(); if (!said) return;
-  el('#vc-said', sh).textContent = '“' + said + '”';
+  var heard = said; said = vFix(said);
+  el('#vc-said', sh).innerHTML = '“' + esc(said) + '”' + (said !== heard ? '<div class="small muted">들린 말 “' + esc(heard) + '” → 바로잡음</div>' : '');
   var o = vLocal(said);
   if (o) { vShow(o, said, out, sh); return; }
   out.innerHTML = '<div class="vc-card muted">🤖 뜻을 알아보는 중…</div>';
@@ -2218,12 +2413,15 @@ function voiceOpen() {
   }
   var start = function () {
     out.innerHTML = ''; el('#vc-said', sh).textContent = '';
-    rec = new VSR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 1;
+    rec = new VSR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.maxAlternatives = 5;   // 후보 여러 개 중 앱이 알아듣는 것을 고름
     var finalTxt = '', failed = false;
     rec.onresult = function (e) {
       var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
       el('#vc-said', sh).textContent = '“' + t + '”';
-      if (e.results[e.results.length - 1].isFinal) finalTxt = t;
+      if (e.results[e.results.length - 1].isFinal) {
+        var head = ''; for (var k = 0; k < e.results.length - 1; k++) head += e.results[k][0].transcript;
+        finalTxt = vBestAlt(head, e.results[e.results.length - 1]);
+      }
     };
     rec.onerror = function (e) {
       failed = true;
@@ -3301,7 +3499,11 @@ function wxDetail(key, date, sh) {
   var html = '<div class="row between" style="align-items:center"><h3 style="margin:0">' + pl.ico + ' ' + esc(pl.name) + ' · ' + md(date) + '(' + wd(date) + ')</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
     '<div class="wxd-nav"><button class="btn sm" data-wxgo="' + prev + '"' + (prev ? '' : ' disabled') + '>◀ ' + (prev ? md(prev) : '') + '</button><span class="small muted">옆으로 밀어도 돼요</span><button class="btn sm" data-wxgo="' + next + '"' + (next ? '' : ' disabled') + '>' + (next ? md(next) : '') + ' ▶</button></div>' +
     '<div id="wxd" class="mt8"><p class="muted small">시간별 날씨를 받는 중…</p></div>';
-  if (sh) { sh.innerHTML = html; sh.scrollTop = 0; els('[data-close]', sh).forEach(function (b) { b.onclick = closeSheet; }); }
+  if (sh) {
+    /* 밀어서 날을 바꾸면 '받는 중…' 동안 창이 짧아져 아래로 내려앉았다 다시 올라옴 → 앞 높이를 그대로 붙잡아 둠 (2026-12-12 사용자) */
+    sh.style.minHeight = Math.max(sh.offsetHeight, parseFloat(sh.style.minHeight) || 0) + 'px';
+    sh.innerHTML = html; sh.scrollTop = 0; els('[data-close]', sh).forEach(function (b) { b.onclick = closeSheet; });
+  }
   else {
     sh = sheet(html);
     var x0 = null, y0 = 0;
@@ -3342,15 +3544,21 @@ function wxDetail(key, date, sh) {
       '';
     wxModels(pl, date, mk, sh, gH);
   };
+  var pre = function () { [prev, next].forEach(function (d) { if (d) wxHGet(pl, d, key + d).catch(function () {}); }); };   // 앞뒤 날을 미리 받아 두어 밀면 바로 보임
   var c = wxHMem[mk];
-  if (c && Date.now() - c.at < 36e5) return draw(c.j);
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=' + pl.lat + '&longitude=' + pl.lng +
+  if (c && Date.now() - c.at < 36e5) { draw(c.j); pre(); return; }
+  wxHGet(pl, date, mk).then(function (j) { draw(j); pre(); })
+    .catch(function () { var box = el('#wxd', sh); if (box && sh._wxk === mk) box.innerHTML = '<p class="muted small">시간별 날씨를 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. (약 2주 전부터 보여요)</p>'; });
+}
+function wxHGet(pl, date, mk) {
+  var c = wxHMem[mk];
+  if (c && Date.now() - c.at < 36e5) return Promise.resolve(c.j);
+  return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + pl.lat + '&longitude=' + pl.lng +
     '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m' +
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset' +
     '&timezone=' + encodeURIComponent(pl.tz) + '&start_date=' + date + '&end_date=' + date)
     .then(function (r) { return r.json(); })
-    .then(function (j) { if (j.error) throw new Error(j.reason || '날씨 오류'); wxHMem[mk] = { at: Date.now(), j: j }; draw(j); })
-    .catch(function () { var box = el('#wxd', sh); if (box) box.innerHTML = '<p class="muted small">시간별 날씨를 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. (약 2주 전부터 보여요)</p>'; });
+    .then(function (j) { if (j.error) throw new Error(j.reason || '날씨 오류'); wxHMem[mk] = { at: Date.now(), j: j }; return j; });
 }
 /* 🔍 예보 3개 비교 (2026-12-05 사용자): 유럽 ECMWF · 미국 GFS · 독일 ICON을 3시간마다 나란히.
    세 예보가 비슷하면 믿을 만, 많이 다르면 날씨가 바뀔 수 있다는 뜻. ICON은 약 7일 앞까지만 있음 */
@@ -3437,6 +3645,23 @@ function viewDay(date) {
     photoCard(date, md(date) + '(' + wd(date) + ') 사진');
 }
 
+/* 💸 이 일정에서 쓴 돈 (2026-12-12 사용자: 아침을 먹었으면 얼마 썼는지 카드에 보이게).
+   일정에서 [＋ 지출] 로 적은 것(item_id) + 같은 날 일정 연결 없이 적은 것 중 이름이 이 장소와 같은 것. 경비를 볼 수 있는 사람에게만 */
+function itemExpenses(it) {
+  if (!canMoney()) return [];
+  var nm = nameOf(it) || '';
+  return (S.D.expenses || []).filter(function (e) {
+    if (e.item_id) return e.item_id === it.id;
+    return e.date === it.date && nm && e.title && (e.title === nm || e.title === it.title);
+  });
+}
+function itemSpent(it) {   // 한 건씩 따로 (2026-12-12 사용자: 합치지 말고 그대로)
+  return itemExpenses(it).map(function (e) {
+    var amt = expKrwIn(e) ? won(Number(e.krw) || 0) : baht(Number(e.thb) || 0) + ' <span class="muted">≈ ' + won(Number(e.krw) || (Number(e.thb) || 0) * settleRate()) + '</span>';
+    var who = e.payer && e.payer !== '공금' ? ' · ' + esc(e.payer) : '';
+    return '<div class="spent">💸 ' + esc(e.title || e.category || '지출') + ' <b>' + amt + '</b><span class="muted">' + who + '</span></div>';
+  }).join('');
+}
 function itemHtml(it, letter, stay) {
   // ✏️ 변경됨: 고친 뒤 24시간 안 + 내가 아직 안 열어 봄 + 내가 고친 게 아님 (2026-11-17, 열어 보면 사라짐 — 이 폰에 기억)
   var changed = it.updated_at && isRecent(it.updated_at) && it.updated_by !== S.me.name && LS.get('trip_seenchg', {})[it.id] !== it.updated_at;
@@ -3451,6 +3676,7 @@ function itemHtml(it, letter, stay) {
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
       (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
+      itemSpent(it) +   // 💸 이 일정에서 쓴 돈 (2026-12-12 사용자)
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +   // 메모를 🚩 출발 칸 위로 (2026-12-09 사용자)
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
@@ -4172,8 +4398,9 @@ function editItem(it, preset) {
   // 찾은 목록·추천 목록 보여 주기 → 줄을 누르면 위치·이름을 넣고 지도로 확인
   var showRes = function (box, results, q, reco) {
     var r = { results: results };
-    box.innerHTML = r.results.map(function (x, i) { return '<button class="vrow" data-er="' + i + '" style="grid-template-columns:auto 1fr"><span class="ic">' + (reco ? icon(reco) : '📍') + '</span><span><div class="t">' + esc(x.name) + '</div><div class="s">' +
-        (x.rating ? '<b class="warn-t">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + ') · ' + x.km + 'km<br>' : '') + esc(x.address) + '</div></span></button>'; }).join('');
+    /* 줄 모양 = 장소 찾기 결과(.pl-hit)와 같게 — 예전 .vrow(바우처 표)는 주소가 한 줄로 늘어나 창이 옆으로 밀렸음 (2026-12-12 사용자) */
+    box.innerHTML = r.results.map(function (x, i) { return '<button class="pl-hit" data-er="' + i + '"><span class="ic2">' + (reco ? icon(reco) : '📍') + '</span><span class="f1 mw0"><div class="t">' + esc(x.name) + '</div><div class="s">' +
+        (x.rating ? '<b class="warn-t">★ ' + x.rating.toFixed(1) + '</b> (' + x.count.toLocaleString() + ') · ' + x.km + 'km<br>' : '') + (x.dist ? esc(x.dist) + ' · ' : '') + esc(x.address) + '</div></span></button>'; }).join('');
     {
       box.insertAdjacentHTML('beforeend', '<div id="e-map"></div>');
       els('[data-er]', box).forEach(function (b) { b.onclick = function () {
@@ -4318,13 +4545,16 @@ function editItem(it, preset) {
   // 현위치: 폰 위치 → '지금 있는 곳' + 바로 옆 가게들(가까운 순) → 고르면 넣음
   el('#e-here', sh).onclick = function () {
     var box = el('#e-res', sh);
+    if (el('#e-pickbox', sh).innerHTML) el('#e-pick', sh).click();   // 지도가 펼쳐져 있으면 접음 — 목록이 지도 아래 멀리 생겨 안 보였음 (2026-12-12 사용자)
+    setTimeout(function () { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
     if (!navigator.geolocation) { box.innerHTML = '<p class="small bad-t">이 폰에서는 위치를 쓸 수 없어요.</p>'; return; }
     box.innerHTML = '<p class="small muted">지금 위치를 찾는 중… (위치 허용을 물으면 [허용]을 눌러 주세요)</p>';
     navigator.geolocation.getCurrentPosition(function (pos) {
       call('placesHere', { lat: pos.coords.latitude, lng: pos.coords.longitude }).then(function (r) {
-        r.results.forEach(function (x) { if (!x.here && x.km !== undefined) x.address = Math.round(x.km * 1000) + 'm · ' + x.address; });
+        r.results.forEach(function (x) { if (!x.here && x.km !== undefined) x.dist = Math.round(x.km * 1000) + 'm'; });   // 거리는 따로 (주소에 붙이면 '위치 넣음' 줄에도 들어감)
         showRes(box, r.results, '');
         box.insertAdjacentHTML('afterbegin', '<p class="small muted" style="margin:6px 0 2px">맨 위는 지금 서 있는 곳, 아래는 바로 옆 가게예요. 맞는 줄을 누르세요.</p>');
+        box.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }).catch(function (e) { box.innerHTML = '<p class="small bad-t">' + esc(e.message) + '</p>'; });
     }, function (err) {
       box.innerHTML = '<p class="small bad-t">' + (err.code === 1 ? '위치 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 위치를 [허용]으로 바꿔 주세요.' : '위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.') + '</p>';
@@ -7682,7 +7912,7 @@ function bindMain() {
   els('[data-trf]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_tr', b.dataset.trf); render(); }; });
   els('[data-calcf]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_calc', b.dataset.calcf); render(); }; });
   els('[data-taxif]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_taxi', b.dataset.taxif); render(); }; });
-  els('[data-trapp]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_tr_app', b.dataset.trapp); render(); }; });
+  els('[data-trapp]', m).forEach(function (b) { b.onclick = function () { LS.set('trip_tr_app2', b.dataset.trapp); render(); }; });
   els('[data-tropen]', m).forEach(function (b) { b.onclick = function () { openTranslator(b.dataset.tropen); }; });
   els('[data-theme]', m).forEach(function (b) {
     b.onclick = function () {
