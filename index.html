@@ -279,6 +279,44 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .memo-tel{white-space:nowrap;word-break:normal}   /* 자세히 보기: 메모 줄바꿈 그대로 · 목록엔 첫 줄만 (2026-12-05) */
 /* ⏱ 머무는 시간 · 🚩 출발 시각 (오사카 앱에서 옮김 2026-12-03) */
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
+.mrec{margin:12px 0;padding:12px;border-radius:14px;border:2px solid var(--pri);background:var(--pri-soft)}
+.mrec .hd{font-weight:800;font-size:1.08em;margin-bottom:4px}
+.mrec .hd small{font-weight:500;color:var(--sub);font-size:.75em;margin-left:4px}
+.mrec .mr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.mrec .no{width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:.8em;display:flex;align-items:center;justify-content:center}
+.mrec .nm{display:flex;flex-direction:column;min-width:0}
+.mrec .nm .pr{font-size:.82em;color:#f9a825;font-weight:700}
+.mrec .nm .th{font-size:.9em;color:var(--ink);opacity:.85}
+.mrec .nm small{font-size:calc(12px*var(--fs));color:var(--sub)}
+.mrec .st{display:flex;align-items:center;gap:6px}
+.mrec .st button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--pri);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.mrec .st button[disabled]{opacity:.3}
+.mrec .st b{min-width:14px;text-align:center}
+.mrec .tips{margin-top:6px;font-size:calc(13px*var(--fs));color:var(--sub)}
+.it .mrec-hint{color:var(--pri);font-weight:700}
+.mo-th{margin:12px 0 6px;font-size:1.25em;font-weight:800;overflow-wrap:anywhere;word-break:break-all}
+.mo-r>div:first-child{min-width:0;flex:1}
+.mo-r .t{word-break:break-all}
+.mo-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;border-radius:12px;background:var(--pri-soft);border:1.5px solid var(--pri)}
+.mo-r .t{font-size:1.6em;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.mo-r .k{font-size:calc(13px*var(--fs));color:var(--sub)}
+.mo-r .n{font-size:2em;font-weight:900;color:#f9a825;white-space:nowrap}
+.mo-r .n small{font-size:.45em;margin-left:2px}
+.mo-r.cor{background:rgba(255,183,77,.12);border-color:#ffb74d}
+.mo-ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:calc(14px*var(--fs))}
+.qx{margin:16px 0 0}   /* 카톡·메모 단추와 같은 폭·높이(56px) (2026-12-13 사용자) */
+#copen{min-height:56px}
+.qx-l{font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub);margin:0 0 6px 4px}
+.qx-f{display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:14px;background:var(--bg);border:2px solid var(--line);transition:border-color .15s}
+.qx-f:focus-within{border-color:var(--pri)}
+.qx-f input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(22px*var(--fs));font-weight:800;padding:0}
+.qx-f input::placeholder{color:var(--sub);opacity:.5}
+.qx-cur{display:flex;flex:none;background:rgba(127,127,127,.18);border-radius:10px;padding:3px}
+.qx-cur button{border:0;background:transparent;color:var(--sub);font:inherit;font-weight:800;font-size:calc(15px*var(--fs));padding:6px 12px;border-radius:8px;cursor:pointer}
+.qx-cur button.on{background:var(--pri);color:#fff}
+.qx-go{display:flex;justify-content:flex-end;align-items:center;width:100%;height:56px;box-sizing:border-box;margin-top:10px;padding:0 18px;border:0;border-radius:12px;background:var(--pri-soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.qx-go b{font-size:1.1em;font-weight:800}
+.qx-go small{font-size:calc(13px*var(--fs));color:var(--sub);font-weight:500}
 .ex-rc{margin:10px 0 0;padding:12px 12px 10px;border-radius:6px;background:rgba(255,213,79,.07);border:1px solid rgba(255,213,79,.35);border-top:4px solid #f9a825}
 .ex-rc .hd{font-weight:800;padding-bottom:6px;border-bottom:1.5px dashed rgba(255,213,79,.45)}
 .ex-rc .hd span{font-weight:500;color:var(--sub);font-size:.85em;margin-left:4px}
@@ -1193,7 +1231,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.12-234';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-243';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3707,6 +3745,7 @@ function itemHtml(it, letter, stay) {
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
       (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
+      (MENU_REC[it.id] ? '<div class="memo mrec-hint">🍴 뭘 시킬까? 추천 ' + MENU_REC[it.id].items.length + '가지</div>' : '') +   // 눌러서 일정 창에서 보기 (2026-12-13)
       itemSpent(it) +   // 💸 이 일정에서 쓴 돈 (2026-12-12 사용자)
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +   // 메모를 🚩 출발 칸 위로 (2026-12-09 사용자)
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
@@ -4072,6 +4111,95 @@ function placeSub(it) {
   return '<br><span class="small muted">원래 이름: ' + esc(pl) + '</span>';
 }
 /* ─── 일정 상세 · 댓글 · 수정 요청 ─── */
+/* ═════════ 🍴 뭘 시킬까? — 식당별 한국인 추천 메뉴 (2026-12-13 사용자: 가서 고민하지 않게 미리 알고 가기)
+   자료는 Claude가 한국 블로그·리뷰를 찾아 정리 → MENU_REC[일정 id]. 줄의 [+]로 개수 고르고 [🙋 주문 화면] → 태국어로 크게 보여 주기 */
+var MENU_REC = {
+  i12: { src: '트립스토어·티스토리 블로그, 태국 맛집 사이트 웡나이, 그랩', items: [   // 뿌뻰 해산물
+    { ko: '뿌팟퐁커리 (게살)', th: 'เนื้อปูผัดผงกะหรี่', price: '฿280', tip: '대표 메뉴 · 게살만이라 먹기 편함 · 조금 달다는 평' },
+    { ko: '카오팟뿌 (게살 볶음밥)', th: 'ข้าวผัดปู', tip: '맵지 않음 · 한국 블로그 "예술"' },
+    { ko: '새우 숯불구이', th: 'กุ้งแม่น้ำเผา', price: '무게로 값', tip: '살아 있는 큰 새우 · 주문 전에 무게·값 물어보기' },
+    { ko: '농어 피시소스 튀김', th: 'ปลากะพงทอดน้ำปลา', price: '฿460', tip: '맵지 않음 · 4명이 나눠 먹기 좋음' },
+    { ko: '똠얌꿍 (코코넛)', th: 'ต้มยำกุ้งมะพร้าวอ่อน', price: '฿280', tip: '매움 → "덜 맵게" 말하기' },
+    { ko: '텃만꿍 (새우 어묵튀김)', th: 'ทอดมันกุ้ง', tip: '바삭 · 맵지 않음 · 뜨거울 때' }
+  ], tips: ['밥은 따로 시켜요: ข้าวสวย (카우쑤어이)', '바닷가 자리는 17:30쯤 · 예약 없이 번호표', '살아 있는 해산물은 무게로 값 — 계산서 꼭 확인'] },
+  i15: { src: '웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 매 씨 르언
+    { ko: '닭국수', th: 'ก๋วยเตี๋ยวไก่', price: '약 ฿65', tip: '대표 메뉴 · 국물 깔끔하고 순함 · 양이 적어 1인 1그릇' },
+    { ko: '똠얌 닭국수', th: 'ก๋วยเตี๋ยวต้มยำไก่', tip: '맵고 새콤 · 한국 입맛에 맞을 듯' },
+    { ko: '카오카무 (족발덮밥)', th: 'ข้าวขาหมู', tip: '간장에 졸인 족발 · 맵지 않음' },
+    { ko: '돼지고기 사테', th: 'หมูสะเต๊ะ', tip: '땅콩소스 · 나눠 먹기' },
+    { ko: '카놈크록 (코코넛 디저트)', th: 'ขนมครก', tip: '디저트 평이 좋음 · 저녁엔 떨어질 수 있음' }
+  ], tips: ['원래 닭국수집이라 저녁으로는 가벼워요 — 국수 + 사테·족발 나눠 먹기', '영어가 잘 안 통해 메뉴판 사진을 가리키며 주문했다는 후기'] },
+  i21: { src: '태사랑·몽키트래블·트립스토어·영어 후기', items: [   // 쩨또 국수
+    { ko: '소고기 수육 국수', th: 'ก๋วยเตี๋ยวเนื้อตุ๋น', price: '약 ฿80~100', tip: '대표 메뉴 · 수육·생고기·도가니·완자가 함께' },
+    { ko: '곱빼기로', th: 'พิเศษ', tip: '보통은 "두 입"이라는 후기 — 곱빼기 추천' },
+    { ko: '가는 면 (센렉)', th: 'เส้นเล็ก', tip: '면을 안 말하면 노란 에그면이 나옴 · 아주 가는 면은 เส้นหมี่' },
+    { ko: '도가니·힘줄 추가', th: 'เอ็นแก้ว', tip: '오독오독 · 인기' },
+    { ko: '면 없는 국 + 밥', th: 'เกาเหลาเนื้อ ข้าวสวย', tip: '해장용으로 좋다는 평' }
+  ], tips: ['순서: 면 → 국물(น้ำ)·비빔(แห้ง) → 크기 · 벽 메뉴판 번호로 말해도 돼요', '고춧가루·초록 고추 식초가 아주 매워요 — 조금씩', '현금(작은 돈) 준비 · 에어컨 자리는 1인 ฿10'] },
+  i24: { src: '태국 맛집 사이트 웡나이·한국 커뮤니티 (메뉴 값은 거의 못 찾음)', items: [   // 인터 무카타
+    { ko: '무카타 큰 세트', th: 'หมูกระทะ ชุดใหญ่', price: '약 ฿299?', tip: '대표 · 삼겹살·양념돼지·채소·육수 · 4명은 큰 세트 2개부터' },
+    { ko: '찜쭘 (태국식 샤브샤브)', th: 'จิ้มจุ่ม', tip: '가게 이름 메뉴 · 인기 1순위' },
+    { ko: '생선 소금구이', th: 'ปลาทับทิมเผา', tip: '4명이 1마리 나눠 먹기' },
+    { ko: '오리 주둥이 튀김', th: 'ปากเป็ดทอด', tip: '맥주 안주' },
+    { ko: '천엽 추가', th: 'ผ้าขี้ริ้ว', tip: '인기 추가 메뉴' }
+  ], tips: ['뷔페가 아니라 세트·인분 주문 — 모자라면 고기 추가', '맥주는 얼음 따로: ขอน้ำแข็ง (커 남캥)', '무카타 소스: น้ำจิ้มสุกี้ · 해산물 소스: น้ำจิ้มซีฟู้ด'] },
+  i43: { src: '태국 맛집 사이트 웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 코란타
+    { ko: '생선 간장마늘찜', th: 'ปลาสำลีนึ่งซีอิ้วกระเทียมโทน', tip: '추천 1위 · 맵지 않음' },
+    { ko: '뿌팟퐁커리 (게 커리볶음)', th: 'ปูทะเลผัดผงกะหรี่', price: '무게로 값', tip: '게가 크고 살 꽉 참 · 찐 게보다 볶음' },
+    { ko: '농어 라임찜', th: 'ปลากระพงนึ่งมะนาว', tip: '새콤·매콤 · 아주 신선하다는 평' },
+    { ko: '연어 쏨땀', th: 'ส้มตำแซลมอน', tip: '추천 2위 · 매울 수 있음' },
+    { ko: '바이리앙 달걀볶음', th: 'ใบเหลียงผัดไข่', tip: '맵지 않은 채소 반찬' }
+  ], tips: ['4명이면: 생선찜 1 + 게 1 + 쏨땀 1 + 채소 1 + 밥', '비행기 타기 전 — 매운 건 1~2개만', '게·생선은 무게로 값 → 주문 전에 값 묻고 계산서 확인'] }
+};
+var MREC_CNT = {};
+function menuRecHtml(it) {
+  var r = MENU_REC[it.id]; if (!r) return '';
+  var cnt = MREC_CNT[it.id] || {};
+  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>한국인 추천 순</small></div>' +
+    r.items.map(function (m, i) {
+      var n = cnt[i] || 0;
+      return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
+        '<span class="th">' + esc(m.th) + '</span>' + (m.tip ? '<small>' + esc(m.tip) + '</small>' : '') + '</span>' +
+        '<span class="st"><button type="button" data-mrm="' + i + '"' + (n ? '' : ' disabled') + '>−</button><b>' + n + '</b><button type="button" data-mrp="' + i + '">＋</button></span></div>';
+    }).join('') +
+    (r.tips && r.tips.length ? '<div class="tips">' + r.tips.map(function (t) { return '<div>💡 ' + esc(t) + '</div>'; }).join('') + '</div>' : '') +
+    '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 주문 화면 — 태국어로 보여 주기</button>' +
+    (r.src ? '<div class="small muted mt6">출처: ' + esc(r.src) + ' (값·메뉴는 바뀔 수 있어요)</div>' : '') + '</div>';
+}
+function menuRecWire(it, sh) {
+  var r = MENU_REC[it.id]; if (!r) return;
+  var cnt = MREC_CNT[it.id] = MREC_CNT[it.id] || {};
+  var redraw = function () { var o = el('.mrec', sh); if (o) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } };
+  els('[data-mrp]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrp; cnt[i] = (cnt[i] || 0) + 1; redraw(); }; });
+  els('[data-mrm]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrm; cnt[i] = Math.max(0, (cnt[i] || 0) - 1); redraw(); }; });
+  var go = el('#mr-go', sh); if (go) go.onclick = function () { nextSheetRet = function () { openItem(it.id); }; menuOrder(it); };
+}
+function menuOrder(it) {
+  var r = MENU_REC[it.id], cnt = MREC_CNT[it.id] || {}, pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', end = pol === 'f' ? 'ค่ะ' : 'ครับ';
+  var picked = r.items.map(function (m, i) { return { m: m, n: cnt[i] || 0 }; }).filter(function (x) { return x.n; });
+  var noCor = LS.get('trip_nocor', '1') === '1';
+  var draw = function () {
+    var list = picked.length ? picked : r.items.map(function (m) { return { m: m, n: 0 }; });
+    var say = 'ขอสั่ง' + picked.map(function (x) { return x.m.th + ' ' + x.n + ' ที่'; }).join(' ') + (noCor ? ' ไม่ใส่ผักชี' : '') + end;
+    return '<div class="row between" style="align-items:center"><h3 style="margin:0">🙋 주문할게요</h3><button class="btn close-btn sm" id="mo-x">← 메뉴로</button></div>' +
+      '<div class="mo-th">' + (picked.length ? 'ขอสั่งอาหารตามนี้' + end : 'เมนูแนะนำ') + '</div>' +
+      list.map(function (x) {
+        return '<div class="mo-r"><div><div class="t">' + esc(x.m.th) + '</div><div class="k">' + esc(x.m.ko) + ' · 🗣️ ' + esc(THKO(x.m.th)) + '</div></div>' +
+          (x.n ? '<div class="n">' + x.n + '<small>ที่</small></div>' : '') + '</div>';
+      }).join('') +
+      (noCor ? '<div class="mo-r cor"><div><div class="t">ไม่ใส่ผักชี</div><div class="k">고수 빼 주세요 · 🗣️ 마이싸이팍치</div></div></div>' : '') +
+      '<label class="mo-ck"><input type="checkbox" id="mo-cor"' + (noCor ? ' checked' : '') + '> 고수 빼 달라고 하기</label>' +
+      (picked.length ? '<button type="button" class="btn w100 mt8" id="mo-say">🔊 태국어로 읽어 주기</button>' : '<div class="small muted mt8">메뉴 줄의 ＋로 개수를 고르면 여기 한꺼번에 나와요.</div>') +
+      '<div class="small muted mt8">ที่ = 접시(인분). 화면을 직원에게 보여 주세요.</div>';
+  };
+  var sh = sheet('<div id="mo-box">' + draw() + '</div>');
+  var wire = function () {
+    el('#mo-x', sh).onclick = function () { openItem(it.id); };
+    el('#mo-cor', sh).onchange = function () { noCor = this.checked; LS.set('trip_nocor', noCor ? '1' : '0'); el('#mo-box', sh).innerHTML = draw(); wire(); };
+    var s2 = el('#mo-say', sh); if (s2) s2.onclick = function () { trSay('ขอสั่ง' + picked.map(function (x) { return x.m.th + ' ' + x.n + ' ที่'; }).join(' ') + (noCor ? ' ไม่ใส่ผักชี' : '') + end, 'th-TH'); };
+  };
+  wire();
+}
 function openItem(id) {
   var it = S.D.items.filter(function (x) { return x.id === id; })[0];
   if (!it) return;
@@ -4113,8 +4241,8 @@ function openItem(id) {
       (function () { var th = 0, w = 0; exs.forEach(function (e) { th += Number(e.thb) || 0; w += Number(e.krw) || (Number(e.thb) || 0) * settleRate(); });
         return '<div class="tot"><span>합계</span><span class="am"><b>' + baht(th) + '</b><small>≈ ' + won(w) + '</small></span><span class="go"></span></div>'; })() +
       '<div class="small muted mt6">줄을 누르면 고치거나 지울 수 있어요.</div>' +
-      '<button type="button" class="btn ghost w100 mt8" id="iexp">＋ 지출 더 적기</button></div>'
-    : '<button type="button" class="btn w100 mt10" id="iexp">💰 지출 적기</button>';
+      '</div>' + '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>'
+    : '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>';   // 일정 창에서 금액 바로 → [확인] → 금액 채운 지출 창 (2026-12-13 사용자)
   var html =
     /* 머리: 날짜를 위로, 제목 아래 선으로 내용과 구분 (2026-11-21 사용자 요청) */
     // [✏️ 수정]은 날짜 줄 오른쪽 → 제목이 화면 폭을 다 씀 (2026-11-21 사용자: 제목 한 줄로). 그래도 길면 글씨를 줄여 한 줄에 (fitTitle)
@@ -4123,7 +4251,7 @@ function openItem(id) {
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
-    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + links + routeCard(it) +
+    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + menuRecHtml(it) + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
     (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
@@ -4137,6 +4265,7 @@ function openItem(id) {
     '<div style="text-align:right;margin-top:14px"><button class="btn close-btn" id="iclose">✕ 닫기</button></div>';
   var sh = sheet(html);
   el('#iclose', sh).onclick = closeSheet;
+  menuRecWire(it, sh);
   fitOneLine(el('.it-title', sh));
   // 1·2순위 지도 (2026-11-21): 지도 = 구글 지도(키는 서버가 줌), 위성 = 한국 안이면 Esri 위성(구글 위성이 한국에선 일반 지도처럼 나옴 — 사용자 폰 확인), 그 밖은 구글 위성
   // 키가 없거나 구글이 안 되면 오픈스트리트맵. [지도/위성]은 처음엔 위성, 고른 것은 이 폰에 기억(trip_isat)
@@ -4178,10 +4307,20 @@ function openItem(id) {
       }).catch(function (e) { toast(e.message); });
     };
   });
+  var qxCur = LS.get('trip_qx_cur', 'THB') === 'KRW' ? 'KRW' : 'THB';
+  var qxSet = function (c) { qxCur = c; LS.set('trip_qx_cur', c); els('[data-qxc]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.qxc === c); }); var a = el('#qx-amt', sh); if (a) a.placeholder = '0'; };
+  els('[data-qxc]', sh).forEach(function (b) { b.onclick = function () { qxSet(b.dataset.qxc); }; });
+  if (el('#qx-amt', sh)) { qxSet(qxCur); el('#qx-amt', sh).oninput = function () { commaLive(this, qxCur === 'THB'); }; el('#qx-amt', sh).onkeydown = function (e) { if (e.key === 'Enter') el('#iexp', sh).click(); }; }
   if (el('#iexp', sh)) el('#iexp', sh).onclick = function () {
     var cat = it.type === 'meal' ? '식사' : it.type === 'massage' ? '마사지' : it.type === 'golf' ? '골프' : it.type === 'shop' ? '쇼핑' : it.type === 'move' ? '교통' : '기타';
+    var amt = el('#qx-amt', sh) ? el('#qx-amt', sh).value.replace(/,/g, '').trim() : '', cur = qxCur;
     nextSheetRet = function () { openItem(id); };
     expenseForm(null, { date: it.date, item_id: it.id, category: cat, title: nameOf(it) || it.title });
+    if (amt && Number(amt) > 0) setTimeout(function () {   // 지출 창 금액 칸에 넣고 원래 입력처럼 계산(⇄ 환산·낸 사람 자동)이 돌게
+      var inp = document.querySelector(cur === 'KRW' ? '#x-krw' : '#x-thb'); if (!inp) return;
+      inp.value = amt; inp.dispatchEvent(new Event('input', { bubbles: true }));
+      var pay = document.querySelector('#x-payer'); if (pay) pay.scrollIntoView({ block: 'center' });
+    }, 30);
   };
   els('[data-iex]', sh).forEach(function (b) { b.onclick = function () { var e = (S.D.expenses || []).filter(function (x) { return x.id === b.dataset.iex; })[0]; if (e) { nextSheetRet = function () { openItem(id); }; expenseForm(e); } }; });
   if (el('#ireco', sh)) el('#ireco', sh).onclick = function () {
