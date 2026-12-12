@@ -786,7 +786,10 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .tq-main .big .tx{font-size:1.75em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
 .tq-main .rd{margin-top:4px;font-size:1.3em;font-weight:800;color:#ff9800;overflow-wrap:anywhere}
 .tq-main .rd small{font-size:.6em;font-weight:600;color:var(--sub)}
-.tq-chk{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:.88em;color:var(--sub)}
+.tq-chk{margin-top:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:1.02em;color:var(--sub)}
+.tq-chk .g{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;margin-top:6px;align-items:start}   /* 이름표 줄을 위아래로 맞춤 */
+.tq-chk .g b{font-weight:600;white-space:nowrap}
+.tq-chk .g span{color:var(--ink);overflow-wrap:anywhere}
 .tq-chk .hd{font-weight:700;margin-bottom:2px}
 .tq-chk .r{display:flex;gap:6px;margin-top:4px;overflow-wrap:anywhere}
 .tq-chk .r b{flex:none;font-weight:600}
@@ -1172,7 +1175,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.12-224';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.12-225';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1805,9 +1808,12 @@ function trQuick() {
     els('[data-tqdir]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.tqdir === d); });
     inp.placeholder = d === 'ko' ? '여기에 한국어로 적어 주세요' : '태국어를 적거나 말해 달라고 하세요';
     el('#tq-hint', sh).textContent = d === 'ko' ? '누르고 한국어로 말하기' : '태국 사람이 누르고 말하기';
-    out.innerHTML = ''; st.textContent = '';
+    out.innerHTML = ''; st.textContent = ''; showIn(true);
     el('#tq-pol', sh).style.display = d === 'ko' ? '' : 'none';
   };
+  /* 번역이 나오면 적는 칸은 접고 결과 '내가 한 말'에만 보이게 (2026-12-12 사용자: 같은 말이 두 번 보임) */
+  var showIn = function (on) { el('.tq-box', sh).style.display = on ? '' : 'none'; el('#tq-go', sh).style.display = on ? '' : 'none'; };
+  var again = function (lb) { return '<div class="row mt6" style="gap:6px"><button class="btn sm" data-tqedit>✏️ 고치기</button><button class="btn sm" data-tqnew>' + lb + '</button></div>'; };
   var stop = function () { listening = false; mic.classList.remove('on'); el('#tq-micl', sh).textContent = '말로 하기'; try { if (rec) rec.stop(); } catch (e) {} };
   var run = function () {
     var t = inp.value.trim(); if (!t) { inp.focus(); return; }
@@ -1819,20 +1825,22 @@ function trQuick() {
       var btns = '<div class="row mt8" style="gap:6px"><button class="btn sm" data-tqsay="th-TH">🔊 태국어로 읽어 주기</button><button class="btn sm" data-tqcopy>📋 복사</button></div>';
       var rd = function (th) { return '<div class="rd">🗣️ ' + esc(thaiRead(th)) + ' <small>(대략)</small></div>'; };
       var html = dir === 'ko'
-        ? '<div class="tq-main"><div class="said"><div class="lb">🇰🇷 내가 한 말</div>' + esc(t) + '</div>' +
+        ? '<div class="tq-main"><div class="said"><div class="lb">🇰🇷 내가 한 말</div>' + esc(t) + again('🎤 새로 말하기') + '</div>' +
             '<div class="big"><div class="lb">🇹🇭 태국어' + (main !== a[0] ? ' · 끝에 ' + (pol === 'f' ? '카' : '크랍') + ' 붙임' : '') + '</div><div class="tx">' + esc(main) + '</div>' + rd(main) + btns + '</div></div>' +
-          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="r"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div><div class="r back"><b>🔁 다시 한국어</b><span class="tx">…</span></div></div>'
-        : '<div class="tq-main"><div class="said"><div class="lb">🇹🇭 들은 말</div>' + esc(t) + rd(t) + '</div>' +
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span><b class="back">🔁 다시 한국어</b><span class="back tx">…</span></div></div>'
+        : '<div class="tq-main"><div class="said"><div class="lb">🇹🇭 들은 말</div>' + esc(t) + rd(t) + again('🎤 다시 듣기') + '</div>' +
             '<div class="big"><div class="lb">🇰🇷 한국어</div><div class="tx">' + esc(main) + '</div></div></div>' +
-          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="r"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div></div>';
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div></div>';
       html += '<button class="btn sm w100 mt8" id="tq-app">🔵 구글 번역 앱에서 이어서 하기</button>';
-      out.innerHTML = html; st.textContent = '';
+      out.innerHTML = html; st.textContent = ''; showIn(false);
+      el('[data-tqedit]', out).onclick = function () { showIn(true); out.innerHTML = ''; grow(); inp.focus(); inp.scrollIntoView({ block: 'center' }); };
+      el('[data-tqnew]', out).onclick = function () { showIn(true); out.innerHTML = ''; inp.value = ''; grow(); mic.click(); };
       setTimeout(function () { var m = el('.tq-main', out); if (m) m.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);   // 결과가 바로 보이게
       var mainTx = dir === 'ko' ? main : t;   // 읽어 주기·복사는 태국어
       els('[data-tqsay]', out).forEach(function (b) { b.onclick = function () { trSay(mainTx, b.dataset.tqsay); }; });
       els('[data-tqcopy]', out).forEach(function (b) { b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(mainTx) : Promise.reject()).then(function () { toast('복사했어요'); }, function () { prompt('길게 눌러 복사하세요', mainTx); }); }; });
       el('#tq-app', out).onclick = function () { openTranslator('google', t); };
-      if (dir === 'ko') gtx(main, 'th', 'ko').then(function (k) { if (my !== seq) return; var b = el('.back .tx', out); if (b) b.textContent = k; }, function () { var b = el('.back', out); if (b) b.remove(); });
+      if (dir === 'ko') gtx(main, 'th', 'ko').then(function (k) { if (my !== seq) return; var b = el('.back.tx', out); if (b) b.textContent = k; }, function () { els('.back', out).forEach(function (b) { b.remove(); }); });
     }).catch(function () {
       if (my !== seq) return;
       st.innerHTML = '번역을 받지 못했어요. 인터넷을 확인하거나 아래 단추로 번역앱을 써 주세요.';
