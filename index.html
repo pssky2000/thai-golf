@@ -764,11 +764,16 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 /* ✍️ 바로 번역 (2026-12-12 사용자: 태국어만 보면 맞게 번역됐는지 모름 → 영어·다시 한국어도 같이) */
 /* 색 나누기 (2026-12-12 사용자: 방향·마이크·번역하기가 다 같은 초록이라 적는 칸이 묻힘)
    방향 = 테두리만 초록(옅게) · 적는 칸 = 밝은 바탕 + 굵은 초록 테두리 · 🎤 = 주황 · 번역하기만 꽉 찬 초록 */
-.tq-dir .btn{font-weight:600}
-.tq-dir .btn.on{background:var(--pri-soft);color:var(--ink);border:2px solid var(--pri);font-weight:800}
-.tq-pol{display:flex;align-items:center;gap:6px;margin-top:8px}
-.tq-pol button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:.9em;cursor:pointer}
-.tq-pol button.on{border-color:var(--pri);background:var(--pri-soft);font-weight:800}
+.tq-set{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(127,127,127,.07)}   /* 방향·말끝을 같은 모양 두 줄로 (2026-12-12 사용자: 정리가 안 돼 보임) */
+.tq-set .lb{font-size:calc(13px*var(--fs));color:var(--sub);font-weight:700}
+.tq-dir{width:100%}
+.tq-dir button{font-size:calc(14px*var(--fs));padding:7px 2px;font-weight:600;min-width:0}
+.tq-dir button.on{font-weight:800}
+/* 방향: 붙은 알약 / 말끝: 떨어진 두 칸 — 둘 다 키 컬러(초록) (2026-12-12 사용자) */
+.tq-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tq-chips button{border:1.5px solid var(--line);background:transparent;color:var(--sub);border-radius:10px;padding:7px 2px;font:inherit;font-size:calc(14px*var(--fs));font-weight:600;cursor:pointer;white-space:nowrap}
+.tq-chips button.on{border:2px solid var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:800}
+#tq-pol button small{font-size:.8em;font-weight:500;opacity:.85}
 .tq-box{margin-top:12px;border:2.5px solid var(--pri);border-radius:16px;background:var(--bg);padding:10px 12px;box-shadow:0 0 0 4px var(--pri-soft)}
 .tq-box .tq-in{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15em;line-height:1.45;min-height:3em;resize:none;overflow:hidden;outline:none;padding:0}
 .tq-box .tq-in::placeholder{color:var(--sub)}
@@ -1175,7 +1180,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.12-225';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.12-232';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1795,8 +1800,8 @@ function trSay(text, lang) {   // 🔊 소리 내어 읽기
 function trQuick() {
   var dir = LS.get('trip_tq_dir', 'ko') === 'th' ? 'th' : 'ko', pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', seq = 0;
   var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">✍️ 바로 번역</h3><button class="btn close-btn sm" id="tq-x">✕ 닫기</button></div>' +
-    '<div class="tr-btns mt10 tq-dir"><button class="btn" data-tqdir="ko">한국어 → 태국어</button><button class="btn" data-tqdir="th">태국어 → 한국어</button></div>' +
-    '<div class="tq-pol" id="tq-pol"><span class="small muted">말끝</span><button data-tqpol="m">크랍 <small>(남자)</small></button><button data-tqpol="f">카 <small>(여자)</small></button></div>' +
+    '<div class="tq-set mt10"><span class="lb">방향</span><div class="mapsw tq-dir"><button type="button" data-tqdir="ko">한국어→태국어</button><button type="button" data-tqdir="th">태국어→한국어</button></div>' +
+      '<span class="lb tq-poll">말끝</span><div class="tq-chips" id="tq-pol"><button type="button" data-tqpol="m">👨 크랍 <small>남자</small></button><button type="button" data-tqpol="f">👩 카 <small>여자</small></button></div></div>' +
     '<div class="tq-box"><textarea class="tq-in" id="tq-in" rows="2"></textarea>' +
       '<div class="tq-bar"><button type="button" class="tq-mic" id="tq-mic" aria-label="말로 하기"><b>🎤</b><span id="tq-micl">말로 하기</span></button><span class="small muted" id="tq-hint"></span></div></div>' +
     '<button class="btn pri w100 mt8" id="tq-go">번역하기</button>' +
@@ -1809,7 +1814,7 @@ function trQuick() {
     inp.placeholder = d === 'ko' ? '여기에 한국어로 적어 주세요' : '태국어를 적거나 말해 달라고 하세요';
     el('#tq-hint', sh).textContent = d === 'ko' ? '누르고 한국어로 말하기' : '태국 사람이 누르고 말하기';
     out.innerHTML = ''; st.textContent = ''; showIn(true);
-    el('#tq-pol', sh).style.display = d === 'ko' ? '' : 'none';
+    el('#tq-pol', sh).style.display = el('.tq-poll', sh).style.display = d === 'ko' ? '' : 'none';
   };
   /* 번역이 나오면 적는 칸은 접고 결과 '내가 한 말'에만 보이게 (2026-12-12 사용자: 같은 말이 두 번 보임) */
   var showIn = function (on) { el('.tq-box', sh).style.display = on ? '' : 'none'; el('#tq-go', sh).style.display = on ? '' : 'none'; };
@@ -1827,7 +1832,7 @@ function trQuick() {
       var html = dir === 'ko'
         ? '<div class="tq-main"><div class="said"><div class="lb">🇰🇷 내가 한 말</div>' + esc(t) + again('🎤 새로 말하기') + '</div>' +
             '<div class="big"><div class="lb">🇹🇭 태국어' + (main !== a[0] ? ' · 끝에 ' + (pol === 'f' ? '카' : '크랍') + ' 붙임' : '') + '</div><div class="tx">' + esc(main) + '</div>' + rd(main) + btns + '</div></div>' +
-          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span><b class="back">🔁 다시 한국어</b><span class="back tx">…</span></div></div>'
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span><b class="back">✅ 검증</b><span class="back tx">…</span></div></div>'
         : '<div class="tq-main"><div class="said"><div class="lb">🇹🇭 들은 말</div>' + esc(t) + rd(t) + again('🎤 다시 듣기') + '</div>' +
             '<div class="big"><div class="lb">🇰🇷 한국어</div><div class="tx">' + esc(main) + '</div></div></div>' +
           '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div></div>';
@@ -2201,6 +2206,7 @@ function vFix(raw) {
   var t = String(raw || '');
   var NUM = '(\\d{1,2}|[일이삼사오육칠팔구십]{1,3}|열\\s?(?:하나|한|둘|두|셋|세|넷|네|다섯|여섯|일곱|여덟|아홉)|하나|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)';
   t = t.replace(new RegExp(NUM + '\\s*(?:본|분|반|범|뻔|변|편|번)\\s*(?:홀|홈|올|혼|홍|할)', 'g'), function (m, n) { return n + '번 홀'; });
+  t = t.replace(new RegExp(NUM + '\\s*(?:본|분|반|범|뻔|변|편|번)\\s*(?:을|를|울|롤|훌|흘|올|일|열)(?=\\s*(?:\\d|[일이삼사오육칠팔구]+\\s*타|[한두세네]\\s*타|다섯|여섯|일곱|여덟|아홉|파|보기|버디|더블|트리플|이글))', 'g'), function (m, n) { return n + '번 홀'; });   // '일본을 보기' (2026-12-12 사용자)
   t = t.replace(new RegExp(NUM + '\\s*(?:본|분|범|뻔|변)(?=\\s*(?:에서|은|는)?\\s*(?:\\d|[일이삼사오육칠팔구]+\\s*타|파\\b|보기|버디|더블|트리플|이글))', 'g'), function (m, n) { return n + '번'; });
   // 이름: 전체 이름(3글자)은 차이 1 이하, 부르는 이름(2글자, 뒤에 이·가·는·도·씨·형)은 차이 1 이하 — 스코어·지출 말일 때만 ('상인이 많아요'는 그대로)
   if (!/홀|타|번|니어|롱기|바트|밧|원|버디|보기|파|더블|이글|전반|후반|쏨|냄/.test(t)) return t;
@@ -2321,7 +2327,11 @@ function vSetHalf(rd, who, f, b) {
 function vShow(o, said, out, sh) {
   var me = S.me.name, card = function (h) { out.innerHTML = '<div class="vc-card">' + h + '</div>'; };
   var nameLine = function (who) { return who === me ? '내 스코어' : '<b class="warn-t">' + esc(who) + ' 님</b> 기록을 대신 적어요'; };
-  if (!o || o.intent === 'unknown') { card('🤔 알아듣지 못했어요. 아래 예시처럼 다시 말해 주세요.'); return; }
+  if (!o || o.intent === 'unknown') {   // 들린 말을 아래 칸에 넣어 두어 틀린 글자만 고쳐 [실행] (2026-12-12 사용자)
+    card('🤔 알아듣지 못했어요.<div class="small mt6">🎤를 눌러 다시 말하거나, <b>아래 칸에 들린 말을 넣어 두었으니 틀린 글자만 고쳐</b> [실행]을 눌러 주세요.<br>예: 표상민 1번 홀 보기</div>');
+    var tx = el('#vc-txt', sh); if (tx && said) { tx.value = said; setTimeout(function () { tx.scrollIntoView({ block: 'center' }); }, 50); }
+    return;
+  }
   if (o.intent === 'hole' || o.intent === 'half') {
     var rd = vRoundFor(); if (!rd) { card('라운드가 없어요.'); return; }
     var who = o.member || me, label = md(rd.date) + ' ' + esc(rd.course);
