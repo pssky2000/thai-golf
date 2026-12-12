@@ -453,6 +453,55 @@ html.qcam-on body{overflow:hidden}
 .call-big,.btn.call-kakao{box-sizing:border-box;height:58px!important;min-height:58px!important;padding-top:0!important;padding-bottom:0!important}
 .call-big{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;font-size:calc(19px*var(--fs));font-weight:800}
 .call-big .cg-no{font-weight:600;opacity:.9;font-size:.85em}
+.drv-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.drv-r{border-top:1px solid var(--line);padding:10px 0 2px;margin-top:8px}
+.drv-n{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+.drv-n b{font-size:calc(17px*var(--fs))}
+.drv-ed{border:0;background:transparent;font-size:18px;cursor:pointer;padding:2px 6px}
+.drv-tel{display:block;text-align:center;margin-top:8px;text-decoration:none}
+.drv-chat{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
+.drv-chat .btn{text-align:center;text-decoration:none;font-weight:700}
+.drv-line{background:#06c755 !important;color:#fff !important;border-color:#06c755 !important}
+.drv-kakao{background:#fee500 !important;color:#191919 !important;border-color:#fee500 !important}
+.drv-cbig{margin-top:10px;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:rgba(127,127,127,.15);display:flex;align-items:center;justify-content:center}
+.drv-cbig img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.drv-cadd{display:block;width:100%;margin-top:10px;padding:26px 10px;border:2px dashed var(--line);border-radius:14px;background:transparent;color:var(--sub);font:inherit;font-weight:700;cursor:pointer}
+.drv-plate{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:12px;background:#fff;color:#111;border:2px solid #111}
+.drv-plate span{font-size:calc(13px*var(--fs));font-weight:700;color:#555}
+.drv-plate b{font-size:calc(22px*var(--fs));letter-spacing:1px}
+.drv-msgb{margin-top:12px;font-weight:700}
+.dm-tab{width:100%}
+.dm-body{max-height:52vh;overflow:auto}
+.dm-it{display:block;width:100%;text-align:left;margin:0 0 6px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.dm-it b{font-size:calc(15px*var(--fs))}
+.dm-it.on{border-color:var(--pri);background:var(--pri-soft)}
+.dm-th{display:block;margin:6px 0 4px;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5}
+.dm-days{flex-wrap:wrap}
+.dm-days .chip{cursor:pointer;border:1.5px solid transparent}
+.dm-days .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dm-sch{background:rgba(127,127,127,.1);border-radius:12px;padding:10px 12px;margin:8px 0 6px}
+.dm-row{padding:5px 0;border-bottom:1px dashed var(--line)}
+.dm-row:last-child{border-bottom:0}
+.dm-row.tm{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:8px;align-items:start}
+.dm-row .t{font-weight:800;font-size:calc(15px*var(--fs));line-height:1.45;font-variant-numeric:tabular-nums}
+.dm-row .th{font-weight:700;font-size:calc(15px*var(--fs));line-height:1.45;word-break:break-word}
+.dm-row .ko{color:var(--sub);font-size:calc(13px*var(--fs));line-height:1.4}
+.dm-row .mp{color:var(--pri);font-size:calc(12px*var(--fs))}
+.dm-row.hd .th{color:var(--pri)}
+.dm-gap{height:6px}
+.dm-pre{white-space:pre-wrap;word-break:break-all;font:inherit;font-size:calc(14px*var(--fs));line-height:1.55;background:rgba(127,127,127,.1);border-radius:12px;padding:12px;margin:8px 0 6px}
+.dm-act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.dm-act .btn{font-weight:700;text-align:center}
+.dm-act.off{grid-template-columns:1fr 1fr 1fr}
+.dm-act.off>.small{grid-column:1/-1;text-align:center}
+.drv-car{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;border-radius:12px;background:rgba(127,127,127,.1)}
+.drv-car b{display:block;font-size:calc(20px*var(--fs));letter-spacing:.5px}
+.drv-cimg{width:96px;height:72px;border-radius:10px;overflow:hidden;flex:none;background:rgba(127,127,127,.15);display:flex;align-items:center;justify-content:center}
+.drv-cimg img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.drv-cimg.big{width:120px;height:90px}
+.drv-cimg:empty::after{content:'🚐';font-size:28px;opacity:.5}
+.drv-ph{display:flex;gap:10px;align-items:center}
+.drv-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .call-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .call-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;border-radius:12px;border:1.5px solid var(--pri);background:var(--pri-soft);color:var(--ink);text-decoration:none;padding:6px 4px;text-align:center}
 .call-p b{font-size:calc(18px*var(--fs))}
@@ -1238,7 +1287,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-247';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-254';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2955,6 +3004,7 @@ function renderMain() {
   else h = viewDay(S.tab);
   m.innerHTML = bahtSign(h);
   bindMain();
+  els('[data-carimg]', m).forEach(function (b) { showReceipt(b.dataset.carimg, b, 'thumb', '차량 사진'); });   // 🚐 기사님 차량 사진
 }
 /* 화면의 "5,000바트", "200~300바트" → "฿5,000", "฿200~300" (태국 돈 표기) */
 function bahtSign(h) { return h.replace(/(\d[\d,.]*(?:\s?~\s?\d[\d,.]*)?)\s?바트/g, '฿$1'); }
@@ -3721,7 +3771,7 @@ function viewDay(date) {
   return top +
     '<div class="day-grid"><div class="map-col">' + map + '</div>' +
     '<div class="list-col">' + adminTip + '<ul class="tl" id="tl">' + list + '</ul>' +
-      addBtn + (its.length ? shareRow('day:' + date, dayMd(date) + ' 일정') : '') + '</div></div>' +
+      addBtn + (its.length ? shareRow('day:' + date, dayMd(date) + ' 일정') + '<button type="button" class="btn w100 mt8 drv-dayb" data-drvmsg="day:' + date + '">🚐 기사님께 이날 일정 보내기 (태국어)</button>' : '') + '</div></div>' +
     photoCard(date, md(date) + '(' + wd(date) + ') 사진');
 }
 
@@ -7754,6 +7804,185 @@ function thaiHtml() {
     }).join('')) + '</div>' +
     '<div class="small muted mt6">말끝 \'크랍\'은 남자 말투예요. (여자는 \'카\')</div></div>';
 }
+/* 🚐 기사님 연락처 (2026-12-13 사용자: 태국에서 밴 기사님을 만나면 번호를 넣어 두고 바로 전화·라인)
+ *  누구나 넣기, 넣은 사람·관리자만 고치기/지우기. 서버 saveContact/deleteContact → 시트 '연락처' group '기사님' */
+function drvMine(c) { return S.me.isAdmin || c.by === S.me.name; }
+function lineHref(id) { return 'https://line.me/R/ti/p/~' + encodeURIComponent(String(id || '').replace(/^@/, '')); }
+function kakaoUrl(k) { return /^https?:\/\/(open|qr)\.kakao\.com\//i.test(String(k || '').trim()) ? String(k).trim() : ''; }
+function driverCard(list) {
+  return '<div class="card drv-card"><div class="drv-hd"><b>🚐 기사님</b><button type="button" class="btn sm pri" data-drv="new">＋ 번호 넣기</button></div>' +
+    (list.length ? list.map(function (c) {
+      var chat = (c.line ? '<a class="btn drv-line" target="_blank" rel="noopener" href="' + esc(lineHref(c.line)) + '">💬 라인</a>' : '') +
+        (c.kakao ? (kakaoUrl(c.kakao) ? '<a class="btn drv-kakao" target="_blank" rel="noopener" href="' + esc(kakaoUrl(c.kakao)) + '">💬 카톡</a>'
+          : '<button type="button" class="btn drv-kakao" data-drvkakao="' + esc(c.kakao) + '">💬 카톡</button>') : '');
+      return '<div class="drv-r"><div class="drv-n"><div><b>' + esc(c.name) + '</b>' + (c.note ? '<div class="small muted">' + esc(c.note) + '</div>' : '') + '</div>' +
+        (drvMine(c) && c.id ? '<button type="button" class="drv-ed" data-drv="' + esc(c.id) + '" aria-label="고치기">✏️</button>' : '') + '</div>' +
+        (c.phone ? '<a class="btn pri drv-tel" href="' + telHref(c.phone) + '">📞 ' + esc(c.phone) + '</a>' : '') +
+        (chat ? '<div class="drv-chat">' + chat + '</div>' : '') +
+        /* 차량 사진은 카드 아래에 크게 (2026-12-13 사용자: 잘 보이게) */
+        (c.car_photo ? '<div class="drv-cbig" data-carimg="' + esc(c.car_photo) + '"></div>' : drvMine(c) && c.id ? '<button type="button" class="drv-cadd" data-drv="' + esc(c.id) + '">📷 차량 사진 넣기</button>' : '') +
+        (c.car_no ? '<div class="drv-plate"><span>🚐 차량 번호</span><b>' + esc(c.car_no) + '</b></div>' : '') + '</div>';
+    }).join('') : '<p class="small muted" style="margin:8px 0 0">태국에서 밴 기사님을 만나면 번호와 차량 사진을 넣어 두세요. 우리 일행 모두에게 보여요.</p>' +
+      '<button type="button" class="drv-cadd" data-drv="new">📷 차량 사진 · 번호 넣기</button>') +
+    '<button type="button" class="btn w100 drv-msgb" data-drvmsg>💬 기사님께 보낼 말 · 일정 보내기</button></div>';
+}
+/* 💬 기사님께 보낼 말 (2026-12-13 사용자: 라인·카톡 메시지를 미리 만들어 두고 골라서 보내기 + 그날·전체 일정 보내기)
+ *  {E} = 말끝(크랍/카), {Q} = 묻는 말끝(크랍/카), {N} = 인원 */
+var DRV_MSG = [
+  ['🙏 첫 인사', 'สวัสดี{E} พวกเราเป็นคณะกอล์ฟจากเกาหลี {N} คน ยินดีที่ได้รู้จัก{E}', '안녕하세요. 한국 골프팀 {N}명이에요. 반가워요.'],
+  ['⏰ 내일 몇 시에 와요?', 'พรุ่งนี้จะมารับที่โรงแรมกี่โมง{Q}', '내일 몇 시에 숙소로 데리러 오세요?'],
+  ['🏨 로비에서 기다려요', 'ตอนนี้พวกเรารออยู่ที่ล็อบบี้โรงแรมแล้ว{E}', '지금 숙소 로비에서 기다리고 있어요.'],
+  ['📍 어디 계세요?', 'ตอนนี้อยู่ที่ไหน{Q}', '지금 어디 계세요?'],
+  ['⏳ 10분쯤 늦어요', 'ขอโทษ{E} พวกเราจะช้าประมาณ 10 นาที{E}', '죄송해요. 10분쯤 늦어요.'],
+  ['⛳ 골프 끝났어요', 'เล่นกอล์ฟเสร็จแล้ว{E} ช่วยมารับที่หน้าคลับเฮาส์ได้ไหม{Q}', '골프 끝났어요. 클럽하우스 앞으로 와 주실래요?'],
+  ['🍽️ 점심 먹고 출발해요', 'พวกเราจะทานข้าวกลางวันก่อน อีกประมาณ 1 ชั่วโมงจะออก{E}', '점심 먹고 1시간쯤 뒤에 출발해요.'],
+  ['⛳ 9홀 더 칠 수도 있어요', 'เราอาจจะเล่นเพิ่มอีก 9 หลุม อาจใช้เวลาเพิ่มประมาณ 2 ชั่วโมง{E} ต้องถามสนามกอล์ฟก่อน ถ้าตัดสินใจแล้วจะบอกอีกที{E} ค่ารอจะจ่ายเพิ่มให้{E}', '9홀 더 칠 수도 있어요. 2시간쯤 더 걸릴 수 있어요. 골프장에 먼저 물어보고 정해지면 다시 알려 드릴게요. 기다리는 비용은 더 드릴게요.'],
+  ['✅ 9홀 더 치기로 했어요', 'ตกลงเล่นเพิ่ม 9 หลุม{E} เสร็จประมาณบ่ายสามโมง{E}', '9홀 더 치기로 했어요. 오후 3시쯤 끝나요.'],
+  ['❌ 18홀만 쳐요', 'ไม่เล่นเพิ่ม{E} เสร็จตามเวลาเดิม{E}', '9홀 추가는 안 해요. 원래 시간에 끝나요.'],
+  ['💰 기다린 비용 얼마예요?', 'ค่ารอเท่าไหร่{Q}', '기다린 비용은 얼마예요?'],
+  ['🛒 마트 들렀다 가요', 'ก่อนกลับโรงแรม ช่วยแวะซูเปอร์มาร์เก็ตได้ไหม{Q}', '숙소 가기 전에 마트에 들러 주실 수 있어요?'],
+  ['🙏 고마워요 (팁)', 'ขอบคุณมาก{E} นี่ทิปเล็กๆ น้อยๆ{E}', '정말 고마워요. 작은 팁이에요.']
+];
+function drvFill(t, pol) { return t.replace(/\{E\}/g, pol === 'f' ? 'ค่ะ' : 'ครับ').replace(/\{Q\}/g, pol === 'f' ? 'คะ' : 'ครับ').replace(/\{N\}/g, String(S.D.members.length)); }
+var TH_WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'], TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var TH_TYPE = { move: 'รถมารับ', golf: 'ออกรอบกอล์ฟ', meal: 'ทานอาหาร', massage: 'นวด', shop: 'ช้อปปิ้ง', hotel: 'โรงแรม', flight: 'เที่ยวบิน' };
+var EN_PLACE = [[/수완나품/, 'Suvarnabhumi Airport (BKK)'], [/피닉스/, 'Phoenix Gold Golf & Country Club'], [/시암.*플랜테이션/, 'Siam Country Club Plantation'],
+  [/람차방/, 'Laem Chabang International Country Club'], [/방파콩/, 'Bangpakong Riverside Country Club'], [/뿌뻰/, 'Pupen Seafood']];
+function enName(p) {   // 기사님이 읽을 장소 이름: 괄호 안 영어·태국어 > 괄호 앞 영어 > 아는 곳(골프장·공항) > 없음(지도 링크로)
+  p = String(p || '').trim();
+  var m = p.match(/\(([^)]*[A-Za-z\u0E00-\u0E7F][^)]*)\)/); if (m) return m[1].trim();
+  var head = p.replace(/\s*\(.*$/, '').trim(); if (head && /^[\x00-\x7F]+$/.test(head)) return head;
+  for (var i = 0; i < EN_PLACE.length; i++) if (EN_PLACE[i][0].test(p)) return EN_PLACE[i][1];
+  return '';
+}
+function inThai(it) { var a = Number(it.lat), b = Number(it.lng); return !(it.lat && it.lng) || (a > 5 && a < 21 && b > 97 && b < 106); }   // 한국 쪽 일정(청주·인천)은 기사님께 안 보냄
+function itemMap(it) { return it.gurl || (it.lat && it.lng ? 'https://maps.google.com/?q=' + it.lat + ',' + it.lng : ''); }
+/* 기사님용 일정 (태국어) + 같은 줄의 한국어 뜻 (2026-12-13 사용자: 한글·태국어를 같이 보고 확인)
+ *  rows = [{ th, ko, map }] → 보내는 글은 th와 지도 링크만. 숙소 안 쉬기(rest)·한국 쪽 일정은 뺌 */
+function drvSchedRows(dates, pol) {
+  var E = pol === 'f' ? 'ค่ะ' : 'ครับ', n = S.D.members.length;
+  var rows = [{ th: '🚐 ตารางเดินทาง · คณะกอล์ฟเกาหลี ' + n + ' คน', ko: '🚐 이동 일정 · 한국 골프팀 ' + n + '명', head: 1 }];
+  dates.forEach(function (d) {
+    var o = dateObj(d), its = itemsOf(d).filter(function (it) { return it.time && it.type !== 'rest' && inThai(it); }), last = '';
+    /* 숙소에 돌아온 뒤(복귀·도착·체크인)의 일정은 걸어가는 곳이라 뺌 (2026-12-13 사용자: 기사님이 헷갈리지 않게). 차량(move) 일정은 남김 */
+    var back = -1; its.forEach(function (it, i) { if (it.type === 'hotel' && /복귀|도착|체크인/.test(it.title)) back = i; });
+    var cut = back >= 0 && its.slice(back + 1).some(function (it) { return it.type !== 'move'; });
+    if (back >= 0) its = its.filter(function (it, i) { return i <= back || it.type === 'move'; });
+    if (!its.length) return;
+    rows.push({ gap: 1 }, { th: '📅 ' + o.getUTCDate() + ' ' + TH_MON[o.getUTCMonth()] + ' (' + TH_WD[o.getUTCDay()] + ')', ko: '📅 ' + md(d) + '(' + wd(d) + ')', head: 1 });
+    its.forEach(function (it) {
+      var nm = enName(it.place), map = itemMap(it), key = map || nm;
+      var thb = (it.type === 'move' && !it.place ? 'ออกเดินทาง' : TH_TYPE[it.type] || 'แวะ') + (nm ? ' · ' + nm : ''), kob = it.title + (it.display || it.place ? ' · ' + (it.display || it.place) : '');
+      rows.push({ t: it.time, thb: thb, kob: kob, th: it.time + ' ' + thb, ko: it.time + ' ' + kob, map: map && key !== last ? map : '' });
+      last = key;
+    });
+    if (cut) rows.push({ th: '(หลังจากนี้ไม่ต้องใช้รถ' + E + ')', ko: '(이후는 차 필요 없어요)' });
+  });
+  rows.push({ gap: 1 }, { th: 'ขอบคุณ' + E + ' 🙏', ko: '고맙습니다 🙏' });
+  return rows;
+}
+function drvSched(dates, pol) {
+  var out = [];
+  drvSchedRows(dates, pol).forEach(function (r) { if (r.gap) out.push(''); else { out.push(r.th); if (r.map) out.push('   📍 ' + r.map); } });
+  return out.join('\n');
+}
+function drvMsgSheet(tab, pick) {
+  var pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', ds = dates(), today = localNow().date;
+  tab = tab || 'msg'; if (tab === 'day' && !pick) pick = ds.indexOf(today) >= 0 ? today : ds[0];
+  var txt = '', body = '';
+  if (tab === 'msg') {
+    pick = pick === undefined || pick === null ? -1 : Number(pick);
+    body = DRV_MSG.map(function (m, i) {
+      return '<button type="button" class="dm-it' + (i === pick ? ' on' : '') + '" data-dmi="' + i + '"><b>' + esc(m[0]) + '</b>' +
+        (i === pick ? '<span class="dm-th">' + esc(drvFill(m[1], pol)) + '</span><span class="small muted">' + esc(drvFill(m[2], pol)) + '</span>' : '') + '</button>';
+    }).join('');
+    if (pick >= 0) txt = drvFill(DRV_MSG[pick][1], pol);
+  } else {
+    body = '<div class="chips dm-days">' + ds.map(function (d) { return '<button type="button" class="chip' + (d === pick ? ' on' : '') + '" data-dmd="' + d + '">' + md(d) + ' ' + wd(d) + '</button>'; }).join('') +
+      '<button type="button" class="chip' + (pick === 'all' ? ' on' : '') + '" data-dmd="all">📅 전체</button></div>';
+    var rows = drvSchedRows(pick === 'all' ? ds : [pick], pol);
+    txt = drvSched(pick === 'all' ? ds : [pick], pol);
+    body += '<div class="dm-sch">' + rows.map(function (r) {
+      if (r.gap) return '<div class="dm-gap"></div>';
+      // 시간은 왼쪽 칸, 태국어·한국어·지도는 오른쪽 칸에 줄맞춤 (2026-12-13 사용자)
+      return '<div class="dm-row' + (r.head ? ' hd' : '') + (r.t ? ' tm' : '') + '">' + (r.t ? '<div class="t">' + esc(r.t) + '</div>' : '') +
+        '<div><div class="th">' + esc(r.t ? r.thb : r.th) + '</div><div class="ko">' + esc(r.t ? r.kob : r.ko) + '</div>' + (r.map ? '<div class="mp">📍 지도 링크</div>' : '') + '</div></div>';
+    }).join('') + '</div><div class="small muted">위 굵은 줄(태국어)과 📍 지도 링크만 보내요. 회색 한국어는 우리가 확인하는 뜻이에요.</div>';
+  }
+  var sh = sheet('<div class="row between"><h3 style="margin:0">💬 기사님께 보내기</h3><button class="btn sm" data-close>✕ 닫기</button></div>' +
+    '<div class="tq-set mt8"><span>말끝</span><div class="tq-chips"><button type="button" class="' + (pol === 'm' ? 'on' : '') + '" data-dmpol="m">👨 크랍</button><button type="button" class="' + (pol === 'f' ? 'on' : '') + '" data-dmpol="f">👩 카</button></div></div>' +
+    '<div class="mapsw dm-tab mt8"><button type="button" class="' + (tab === 'msg' ? 'on' : '') + '" data-dmtab="msg">자주 쓰는 말</button><button type="button" class="' + (tab === 'day' ? 'on' : '') + '" data-dmtab="day">📅 일정 보내기</button></div>' +
+    '<div class="dm-body mt8">' + body + '</div>' +
+    '<div class="dm-act' + (txt ? '' : ' off') + '">' + (txt ? '' : '<div class="small muted">보낼 말을 하나 고르세요</div>') +
+      '<button type="button" class="btn drv-line" data-dmsend="line"' + (txt ? '' : ' disabled') + '>💬 라인</button><button type="button" class="btn drv-kakao" data-dmsend="kakao"' + (txt ? '' : ' disabled') + '>💬 카톡</button><button type="button" class="btn" data-dmsend="copy"' + (txt ? '' : ' disabled') + '>📋 복사</button></div>');
+  els('[data-dmpol]', sh).forEach(function (b) { b.onclick = function () { LS.set('trip_tq_pol', b.dataset.dmpol); drvMsgSheet(tab, pick); }; });
+  els('[data-dmtab]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet(b.dataset.dmtab, null); }; });
+  els('[data-dmi]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet('msg', Number(b.dataset.dmi) === pick ? -1 : b.dataset.dmi); }; });
+  els('[data-dmd]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet('day', b.dataset.dmd); }; });
+  var on = el('.dm-it.on', sh); if (on) on.scrollIntoView({ block: 'nearest' });
+  els('[data-dmsend]', sh).forEach(function (b) {
+    b.onclick = function () {
+      if (!txt) return;
+      var k = b.dataset.dmsend, cp = navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject();
+      if (k === 'line') { window.open('https://line.me/R/share?text=' + encodeURIComponent(txt), '_blank'); return; }   // 라인: 보낼 대화방(기사님)을 고르면 글이 들어감
+      cp.then(function () {
+        if (k === 'kakao') { toast('복사했어요. 카톡에서 기사님 대화방에 붙여 넣으세요.'); setTimeout(openKakao, 900); } else toast('복사했어요.');
+      }, function () { toast('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.'); });
+    };
+  });
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-drvmsg]'); if (b) { e.preventDefault(); var v = (b.dataset.drvmsg || 'msg').split(':'); drvMsgSheet(v[0], v[1] || null); } });
+
+/* 카톡은 아이디로 바로 대화를 여는 주소가 없음 → 아이디를 복사하고 카톡을 엶 (친구 추가 › 카톡 ID에 붙여 넣기) */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-drvkakao]'); if (!b) return; e.preventDefault();
+  var id = b.dataset.drvkakao, go = function () { toast('카톡 ID「' + id + '」를 복사했어요. 카톡 › 친구 추가 › ID로 추가에 붙여 넣으세요.'); setTimeout(openKakao, 900); };
+  (navigator.clipboard ? navigator.clipboard.writeText(id) : Promise.reject()).then(go, go);
+});
+function driverForm(id) {
+  var c = id && id !== 'new' ? (S.D.contacts || []).filter(function (x) { return x.id === id; })[0] : null;
+  var sh = sheet('<h3>🚐 ' + (c ? '기사님 연락처 고치기' : '기사님 번호 넣기') + '</h3>' +
+    '<label class="lb">이름 (부를 이름도 돼요)</label><input class="inp" id="dv-name" maxlength="40" placeholder="예: 솜차이" value="' + esc(c ? c.name : '') + '">' +
+    '<label class="lb">전화번호</label><input class="inp" id="dv-phone" inputmode="tel" maxlength="30" placeholder="예: 081-234-5678" value="' + esc(c ? c.phone : '') + '">' +
+    '<div class="small muted mt4">태국 번호(08…·09…·06…)는 한국 폰에서 걸리게 +66으로 바꿔 저장해요.</div>' +
+    '<label class="lb">메모</label><input class="inp" id="dv-note" maxlength="60" placeholder="예: 밴 · 12/16~19 · 흰색 토요타" value="' + esc(c ? c.note : '') + '">' +
+    '<div class="drv-2"><div><label class="lb">라인 ID</label><input class="inp" id="dv-line" maxlength="40" autocapitalize="off" placeholder="있으면" value="' + esc(c ? c.line : '') + '"></div>' +
+    '<div><label class="lb">카톡 ID</label><input class="inp" id="dv-kakao" maxlength="100" autocapitalize="off" placeholder="있으면" value="' + esc(c ? c.kakao : '') + '"></div></div>' +
+    '<div class="small muted mt4">라인은 누르면 바로 열려요. 카톡은 ID를 복사해 카톡을 열어 줘요(오픈채팅 링크를 넣으면 바로 열려요).</div>' +
+    '<label class="lb">🚐 차량 번호</label><input class="inp" id="dv-carno" maxlength="30" placeholder="예: 1กข 1234 (번호판 그대로)" value="' + esc(c ? c.car_no : '') + '">' +
+    '<label class="lb">📷 차량 사진</label><div class="drv-ph"><div id="dv-cimg" class="drv-cimg big"></div><label class="btn">📷 찍기·고르기<input type="file" accept="image/*" id="dv-file" hidden></label></div><div class="small muted mt4" id="dv-cst">번호판이 보이게 찍으면 모두가 차를 쉽게 찾아요.</div>' +
+    '<div class="row mt12" style="justify-content:space-between">' + (c ? '<button class="btn bad" id="dv-del">지우기</button>' : '<span></span>') +
+    '<div class="row"><button class="btn" data-close>닫기</button><button class="btn pri" id="dv-save">저장</button></div></div>');
+  var carPhoto = c ? (c.car_photo || '') : '', photoBusy = false;
+  if (carPhoto) showReceipt(carPhoto, el('#dv-cimg', sh), 'thumb', '차량 사진');
+  el('#dv-file', sh).onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    photoBusy = true; el('#dv-cst', sh).textContent = '사진 줄이는 중…';
+    shrinkImage(f, 1600, 0.8).then(function (d) {
+      el('#dv-cimg', sh).innerHTML = '<img class="rimg" src="' + d + '">'; el('#dv-cst', sh).textContent = '사진 올리는 중…';
+      return call('uploadReceipt', { dataUrl: d, kind: 'car' });
+    }).then(function (r) { carPhoto = r.id; photoBusy = false; el('#dv-cst', sh).textContent = '✓ 사진 올림 · [저장]을 눌러 주세요'; })
+      .catch(function (e) { photoBusy = false; el('#dv-cst', sh).textContent = '사진 올리기 실패: ' + (e.message || e); });
+  };
+  el('#dv-save', sh).onclick = function () {
+    var b = this, v = function (k) { return el('#dv-' + k, sh).value.trim(); };
+    if (!v('name')) { toast('이름을 적어 주세요.'); return; }
+    if (!v('phone') && !v('line') && !v('kakao')) { toast('전화번호·라인·카톡 중 하나는 적어 주세요.'); return; }
+    if (photoBusy) { toast('차량 사진을 올리는 중이에요. 잠시만요.'); return; }
+    b.disabled = true;
+    call('saveContact', { id: c ? c.id : '', name: v('name'), phone: v('phone'), note: v('note'), line: v('line'), kakao: v('kakao'), car_no: v('carno'), car_photo: carPhoto }).then(function (r) {
+      S.D.contacts = r.contacts; saveCache(); closeSheet(); renderMain(); toast(c ? '고쳤어요.' : '넣었어요. 모두에게 보여요.');
+    }).catch(function (e) { b.disabled = false; toast(e.message || String(e)); });
+  };
+  if (c) el('#dv-del', sh).onclick = function () {
+    confirmBox('「' + c.name + '」 기사님 연락처를 지울까요?', '지우기').then(function (y) {
+      if (!y) return driverForm(id);
+      call('deleteContact', { id: c.id }).then(function (r) { S.D.contacts = r.contacts; saveCache(); renderMain(); toast('지웠어요.'); }).catch(function (e) { toast(e.message || String(e)); });
+    });
+  };
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-drv]'); if (b) { e.preventDefault(); driverForm(b.dataset.drv); } });
+
 function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (탭 줄 없이)
   var s = S.D.settings;
   var hotel = { lat: s.hotel_lat, lng: s.hotel_lng };
@@ -7806,10 +8035,12 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       rowsC.map(function (ns) { return '<div class="call-row">' + cbtn(ns[0]) + (ns[1] ? cbtn(ns[1]) : '<span></span>') + '</div>'; }).join('') +
       (S.me.isAdmin && none ? '<p class="small muted" style="margin:8px 0 0">🛠️ 번호가 없는 ' + none + '명은 구글 시트 「연락처」 탭에 group 「' + CALL_ME + '」, name = 회원 이름으로 phone 칸에 적으면 몇 분 안에 보여요.</p>' : '') + '</div>';
   }
+  var drvHtml = driverCard(groups['기사님'] || []);   // 🚐 기사님 (2026-12-13: 현지에서 앱으로 번호 넣기)
+  crewHtml = crewHtml + drvHtml;   // 2026-12-13 사용자: 우리 일행 아래로
   var hotelCall = s.hotel_phone ? '<div class="card"><b>📞 숙소</b><div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div>' + esc(s.hotel_name) + '</div>' +
     '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(s.hotel_memo || '') + '</div>' +
     '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(s.hotel_phone) + '">' + esc(s.hotel_phone) + '</a></div></div></div>' : '';   // 숙소 전화도 연락처에 (2026-12-06)
-  var callHtml = hotelCall + Object.keys(groups).filter(function (g) { return g !== '인솔' && g !== CALL_ME; }).map(function (g) {
+  var callHtml = hotelCall + Object.keys(groups).filter(function (g) { return g !== '인솔' && g !== CALL_ME && g !== '기사님'; }).map(function (g) {
       return '<div class="card"><b>📞 ' + esc(g) + '</b>' + groups[g].map(function (c) {
         // "공항 미팅 담당 (05~19시)" → 이름 한 줄 + 괄호 안 내용은 메모 줄로 (좁은 폰 화면에서 어색하게 줄바꿈되지 않게)
         var mm = String(c.name).match(/^(.*?)\s*\(([^)]*)\)\s*$/), nm = mm ? mm[1] : c.name;
@@ -7821,7 +8052,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       }).join('') + '</div>';
     }).join('');
   if (only) return crewHtml || '<div class="card small muted">우리 일행 연락처가 아직 없어요.</div>';   // 아래 메뉴 📞 = 인솔·우리 일행만
-  if (tab === 'call') return tabs + callHtml;
+  if (tab === 'call') return tabs + callHtml + drvHtml;
   var html = tabs +
     '<div class="card home-guide"><b>📱 홈 화면에 앱 아이콘 만들기</b>' +
       '<p class="small muted" style="margin:4px 0">한 번만 해 두면 카톡 링크를 찾지 않고 아이콘만 눌러 바로 열립니다.</p>' +
