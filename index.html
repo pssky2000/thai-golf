@@ -1287,7 +1287,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-254';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-255';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7944,7 +7944,7 @@ function driverForm(id) {
   var sh = sheet('<h3>🚐 ' + (c ? '기사님 연락처 고치기' : '기사님 번호 넣기') + '</h3>' +
     '<label class="lb">이름 (부를 이름도 돼요)</label><input class="inp" id="dv-name" maxlength="40" placeholder="예: 솜차이" value="' + esc(c ? c.name : '') + '">' +
     '<label class="lb">전화번호</label><input class="inp" id="dv-phone" inputmode="tel" maxlength="30" placeholder="예: 081-234-5678" value="' + esc(c ? c.phone : '') + '">' +
-    '<div class="small muted mt4">태국 번호(08…·09…·06…)는 한국 폰에서 걸리게 +66으로 바꿔 저장해요.</div>' +
+    '<div class="small muted mt4">받은 번호 그대로 적으세요. 로밍 폰에서도 잘 걸리게 앱이 앞의 0을 빼고 +66을 붙여 저장해요(081… → +66 81…).</div>' +
     '<label class="lb">메모</label><input class="inp" id="dv-note" maxlength="60" placeholder="예: 밴 · 12/16~19 · 흰색 토요타" value="' + esc(c ? c.note : '') + '">' +
     '<div class="drv-2"><div><label class="lb">라인 ID</label><input class="inp" id="dv-line" maxlength="40" autocapitalize="off" placeholder="있으면" value="' + esc(c ? c.line : '') + '"></div>' +
     '<div><label class="lb">카톡 ID</label><input class="inp" id="dv-kakao" maxlength="100" autocapitalize="off" placeholder="있으면" value="' + esc(c ? c.kakao : '') + '"></div></div>' +
