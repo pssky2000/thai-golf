@@ -205,6 +205,8 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .wx-sec.th .wx-sh{color:#ffa726}
 .wx-cold{color:#90caf9}   /* 한국 칸 안 안내는 한국 칸 색(파랑)으로 — 주황은 태국 칸 색이라 헷갈림 (2026-12-05 사용자) */
 .wx-go{color:var(--sub);font-size:calc(13px*var(--fs));white-space:nowrap;align-self:center}
+.wxd-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.wxd-nav .btn{flex:none;min-width:5.2em}
 .wxd-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:calc(14px*var(--fs));margin-bottom:10px}
 .wxd-tbl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .wxd-h,.wxd-r{display:grid;grid-template-columns:4.2em 1.8em 1fr 1fr 1fr 1.2fr;align-items:center;gap:4px;padding:6px 10px;font-size:calc(14px*var(--fs));text-align:center}
@@ -518,7 +520,18 @@ html.qcam-on body{overflow:hidden}
 .vrow>:last-child::after{bottom:-1.5px;border-bottom:0;border-radius:10px 10px 0 0}
 .vrow .ic{font-size:calc(24px*var(--fs))}
 .vrow .t .v-mine{display:inline-block;font-size:.72em;font-weight:700;color:var(--pri-ink);background:var(--pri);border-radius:6px;padding:1px 6px;vertical-align:middle}
-.vrow .t{font-weight:700;overflow-wrap:anywhere}   /* 띄어쓰기 없는 긴 파일 이름이 화면 밖으로 밀려 아래 메뉴가 안 보이던 것 (2026-11-23) */
+.vrow .t{font-weight:700;overflow-wrap:anywhere}
+/* 장소 찾기 결과 줄 · 구글지도 앱에서 가져오기 (2026-12-12 사용자: 결과 줄에 주소가 이름 옆으로 넘쳐 잘림, 링크 칸 뜻이 불분명) */
+.pl-hit{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:10px 12px;margin-top:8px;font:inherit;cursor:pointer}
+.pl-hit .no{flex:none;width:1.6em;height:1.6em;border-radius:50%;background:#ea4335;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pl-hit .t{font-weight:700;overflow-wrap:anywhere}
+.pl-hit .s{color:var(--sub);font-size:.85em;margin-top:2px;overflow-wrap:anywhere}
+.pl-alt{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.pl-alt>summary{padding:10px 0;font-weight:700;cursor:pointer}
+.pl-alt>summary .small{font-weight:400}
+.pl-steps{margin:0 0 10px;padding:0;list-style:none}
+.pl-steps>li{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.pl-steps .n{flex:none;width:1.5em;height:1.5em;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9em}   /* 띄어쓰기 없는 긴 파일 이름이 화면 밖으로 밀려 아래 메뉴가 안 보이던 것 (2026-11-23) */
 .vrow .s{font-size:calc(12px*var(--fs));color:var(--sub)}
 .vday{font-weight:800;color:var(--pri);margin:12px 0 2px;font-size:calc(14px*var(--fs))}
 .sheet.vview{background:#0b0d0c;color:#eee;padding:10px;max-width:900px;width:100%}
@@ -743,6 +756,21 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .est-thb{color:var(--warn);font-size:calc(12px*var(--fs));font-weight:400}
 .tr-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .tr-btns .btn{padding:10px 4px;font-weight:700;line-height:1.3}
+.tr-btns .tr-wide{grid-column:1/-1}
+/* ✍️ 바로 번역 (2026-12-12 사용자: 태국어만 보면 맞게 번역됐는지 모름 → 영어·다시 한국어도 같이) */
+.tq-mic{flex:none;width:56px;height:56px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:26px;cursor:pointer}
+.tq-mic.on{background:#d32f2f;animation:vcpulse 1.2s ease-in-out infinite}
+.tq-mic.off{background:var(--line);color:var(--sub)}
+.tq-dir .btn.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.tq-in{min-height:3.2em;resize:none;overflow:hidden}
+.tq-res{margin-top:12px;border-radius:14px;border:1.5px solid var(--line);overflow:hidden}
+.tq-res>div{padding:10px 12px;border-top:1px solid var(--line)}
+.tq-res>div:first-child{border-top:0}
+.tq-res .lb{font-size:.8em;color:var(--sub);margin-bottom:2px}
+.tq-res .main{background:var(--pri-soft)}
+.tq-res .main .tx{font-size:1.6em;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.tq-res .tx{overflow-wrap:anywhere}
+.tq-res .back .tx{font-weight:700}
 .fab-set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .fab-set>span{white-space:nowrap;font-size:calc(14px*var(--fs))}
 .fab-set .seg-tabs{flex:0 0 64%;margin:0}
@@ -1124,7 +1152,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.11-211';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.12-215';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1608,9 +1636,86 @@ function calcOpen() {
   els('[data-close]', sh).forEach(function (x) { x.onclick = closeSheet; });
   show();
 }
-function trApp() { return LS.get('trip_tr_app', 'google') === 'papago' ? 'papago' : 'google'; }
+function trApp() { var v = LS.get('trip_tr_app', 'google'); return v === 'papago' || v === 'ask' || v === 'quick' ? v : 'google'; }
+/* '매번 묻기' (2026-12-12 사용자): 떠 있는 번역 단추를 누를 때마다 구글·파파고 고르기 */
+function trChoose() {
+  var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">🌐 어느 번역앱?</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
+    '<div class="tr-btns mt10"><button class="btn pri tr-wide" data-trpick="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어 + 다시 한국어로 확인</div></button><button class="btn" data-trpick="papago">🟢 파파고<div class="small muted">말·사진 번역</div></button><button class="btn" data-trpick="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
+    '<p class="small muted" style="margin:8px 2px 0">늘 같은 앱으로 열려면: 정보 › 내 정보 › 여는 앱</p>');
+  els('[data-trpick]', sh).forEach(function (b) { b.onclick = function () { if (b.dataset.trpick === 'quick') { trQuick(); return; } closeSheet(); openTranslator(b.dataset.trpick); }; });
+}
+/* 구글 번역 (키 없이 쓰는 공개 주소 — 폰에서 바로 부름. 안 되면 번역앱으로 안내) */
+function gtx(text, sl, tl) {
+  return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text))
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) { var t = (j[0] || []).map(function (x) { return x[0] || ''; }).join(''); if (!t) throw 0; return t; });
+}
+function trSay(text, lang) {   // 🔊 소리 내어 읽기
+  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+}
+/* ✍️ 바로 번역: 한국어 → 태국어(크게) + 영어 + 태국어를 다시 한국어로(맞게 번역됐는지 확인) · 거꾸로 태국어 → 한국어 + 영어 */
+function trQuick() {
+  var dir = LS.get('trip_tq_dir', 'ko') === 'th' ? 'th' : 'ko';
+  var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">✍️ 바로 번역</h3><button class="btn close-btn sm" id="tq-x">✕ 닫기</button></div>' +
+    '<div class="tr-btns mt10 tq-dir"><button class="btn" data-tqdir="ko">한국어 → 태국어</button><button class="btn" data-tqdir="th">태국어 → 한국어</button></div>' +
+    '<div class="row mt10" style="gap:8px;align-items:flex-start"><textarea class="inp f1 tq-in" id="tq-in" rows="2"></textarea><button type="button" class="tq-mic" id="tq-mic" aria-label="말로 하기">🎤</button></div>' +
+    '<button class="btn pri w100 mt8" id="tq-go">번역하기</button>' +
+    '<div id="tq-st" class="small muted mt6"></div><div id="tq-out"></div>');
+  var inp = el('#tq-in', sh), st = el('#tq-st', sh), out = el('#tq-out', sh), mic = el('#tq-mic', sh), rec = null, listening = false;
+  var grow = function () { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; };
+  var setDir = function (d) {
+    dir = d; LS.set('trip_tq_dir', d);
+    els('[data-tqdir]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.tqdir === d); });
+    inp.placeholder = d === 'ko' ? '한국어로 적거나 🎤를 누르고 말하세요' : '태국 사람에게 🎤를 누르고 말해 달라고 하세요';
+    out.innerHTML = ''; st.textContent = '';
+  };
+  var stop = function () { listening = false; mic.classList.remove('on'); try { if (rec) rec.stop(); } catch (e) {} };
+  var row = function (cls, lb, tx, say) {
+    return '<div class="' + cls + '"><div class="lb">' + lb + '</div><div class="tx">' + esc(tx) + '</div>' +
+      (say ? '<div class="row mt6" style="gap:6px"><button class="btn sm" data-tqsay="' + say + '">🔊 읽어 주기</button><button class="btn sm" data-tqcopy>📋 복사</button></div>' : '') + '</div>';
+  };
+  var run = function () {
+    var t = inp.value.trim(); if (!t) { inp.focus(); return; }
+    stop(); st.textContent = '번역하는 중…'; out.innerHTML = '';
+    var sl = dir, tl = dir === 'ko' ? 'th' : 'ko';
+    Promise.all([gtx(t, sl, tl), gtx(t, sl, 'en')]).then(function (a) {
+      var main = a[0], en = a[1];
+      var html = '<div class="tq-res">' + row('main', dir === 'ko' ? '🇹🇭 태국어 — 이 화면을 보여 주세요' : '🇰🇷 한국어', main, dir === 'ko' ? 'th-TH' : '') +
+        row('', '🇬🇧 영어', en, '') + (dir === 'ko' ? '<div class="back"><div class="lb">✅ 태국어를 다시 한국어로 (뜻이 맞는지 확인)</div><div class="tx">…</div></div>' : '') + '</div>' +
+        '<button class="btn w100 mt8" id="tq-app">🔵 구글 번역 앱에서 이어서 하기</button>';
+      out.innerHTML = html; st.textContent = '';
+      var mainTx = main;
+      els('[data-tqsay]', out).forEach(function (b) { b.onclick = function () { trSay(mainTx, b.dataset.tqsay); }; });
+      els('[data-tqcopy]', out).forEach(function (b) { b.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(mainTx) : Promise.reject()).then(function () { toast('복사했어요'); }, function () { prompt('길게 눌러 복사하세요', mainTx); }); }; });
+      el('#tq-app', out).onclick = function () { openTranslator('google', t); };
+      if (dir === 'ko') gtx(main, 'th', 'ko').then(function (k) { var b = el('.back .tx', out); if (b) b.textContent = k; }, function () { var b = el('.back', out); if (b) b.remove(); });
+    }).catch(function () {
+      st.innerHTML = '번역을 받지 못했어요. 인터넷을 확인하거나 아래 단추로 번역앱을 써 주세요.';
+      out.innerHTML = '<button class="btn w100 mt8" id="tq-app">🔵 구글 번역 앱으로</button>';
+      el('#tq-app', out).onclick = function () { openTranslator('google', t); };
+    });
+  };
+  el('#tq-x', sh).onclick = function () { stop(); closeSheet(); };
+  el('#tq-go', sh).onclick = run;
+  inp.oninput = grow;
+  inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(); } };
+  els('[data-tqdir]', sh).forEach(function (b) { b.onclick = function () { stop(); if (b.dataset.tqdir !== dir) { inp.value = ''; grow(); } setDir(b.dataset.tqdir); }; });
+  if (!VSR) { mic.classList.add('off'); mic.onclick = function () { inp.focus(); st.textContent = '키보드의 🎤 마이크로 말해 주세요.'; }; }
+  else mic.onclick = function () {
+    if (listening) { stop(); return; }
+    rec = new VSR(); rec.lang = dir === 'ko' ? 'ko-KR' : 'th-TH'; rec.interimResults = true; rec.maxAlternatives = 1;
+    var fin = '';
+    rec.onresult = function (e) { var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; inp.value = t; grow(); if (e.results[e.results.length - 1].isFinal) fin = t; };
+    rec.onerror = function (e) { st.textContent = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 마이크를 [허용]으로 바꿔 주세요.' : '잘 못 들었어요. 🎤를 눌러 다시 말해 주세요.'; };
+    rec.onend = function () { listening = false; mic.classList.remove('on'); if (fin) run(); };
+    try { rec.start(); listening = true; mic.classList.add('on'); st.textContent = '듣는 중… 말씀하세요'; out.innerHTML = ''; } catch (e) { st.textContent = '🎤를 다시 눌러 주세요'; }
+  };
+  setDir(dir);
+}
 function openTranslator(app, text) {
   app = app || trApp(); text = text || '';
+  if (app === 'ask') { trChoose(); return; }
+  if (app === 'quick') { trQuick(); return; }
   var and = /Android/i.test(navigator.userAgent), q = encodeURIComponent(text), url;
   if (app === 'papago') {
     var web = 'https://papago.naver.com/?sk=ko&tk=th' + (text ? '&st=' + q : '');
@@ -2214,7 +2319,38 @@ function render() {
   updateSync();
 }
 
-function go(tab) {
+/* 날짜를 옆으로 밀어 넘길 때 보던 자리 그대로 (2026-12-12 사용자): 일정 목록 중간이면 비슷한 시각의 일정 카드,
+   목록 아래(추가·카톡·사진)면 화면 맨 아래에서 같은 거리, 목록 위(날씨·항공)면 맨 위 */
+function dayRefY() { var n = el('nav.tabs'); return n ? n.getBoundingClientRect().bottom + 8 : 80; }
+function dayAnchor() {
+  var tl = el('#tl'); if (!tl) return null;
+  var y = dayRefY(), r = tl.getBoundingClientRect();
+  if (r.bottom < y) return { bottom: document.documentElement.scrollHeight - window.scrollY };
+  if (r.top > y) return null;
+  var lis = els('#tl > li.it');
+  for (var i = 0; i < lis.length; i++) {
+    var b = lis[i].getBoundingClientRect(); if (b.bottom <= y) continue;
+    var it = S.D.items.filter(function (x) { return x.id === lis[i].dataset.id; })[0];
+    return { min: it ? toMin(it.time) : null, idx: i / Math.max(1, lis.length - 1), off: b.top - y };
+  }
+  return { bottom: document.documentElement.scrollHeight - window.scrollY };
+}
+function dayRestore(a) {
+  if (!a) { window.scrollTo({ top: 0 }); return; }
+  if (a.bottom != null) { window.scrollTo({ top: Math.max(0, document.documentElement.scrollHeight - a.bottom) }); return; }
+  var lis = els('#tl > li.it'); if (!lis.length) { window.scrollTo({ top: 0 }); return; }
+  var best = null, bd = 1e9;
+  if (a.min != null) lis.forEach(function (li) {
+    var it = S.D.items.filter(function (x) { return x.id === li.dataset.id; })[0], m = it ? toMin(it.time) : null;
+    if (m == null) return; var d = Math.abs(m - a.min) + (m > a.min ? 0.5 : 0);   // 같으면 이른 쪽
+    if (d < bd) { bd = d; best = li; }
+  });
+  if (!best) best = lis[Math.round(a.idx * (lis.length - 1))];
+  var b = best.getBoundingClientRect(), off = Math.max(a.off, 40 - b.height);
+  window.scrollTo({ top: Math.max(0, window.scrollY + b.top - dayRefY() - off) });
+}
+
+function go(tab, keep) {
   S.expSel = null;
   if (tab === 'money' && !canMoney()) tab = 'all';
   var wasDay = /^\d{4}-/.test(S.tab), isDay = /^\d{4}-/.test(tab);
@@ -2223,8 +2359,9 @@ function go(tab) {
   if (wasDay !== isDay || !isDay) { render(); window.scrollTo({ top: 0 }); return; }
   els('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
   var on = el('.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  var anc = keep ? dayAnchor() : null;
   renderMain();
-  window.scrollTo({ top: 0 });
+  dayRestore(anc);
 }
 
 /* ═════════ 🗺️ 내 장소 지도 (오사카 앱 '🥃 위스키 지도'에서 옮김 2026-12-03) ═════════
@@ -3157,11 +3294,28 @@ function wxPlace(key) {
   var p = WX_KR[Number(key.slice(1))] || WX_KR[0];
   return { ico: p[0], name: p[1], lat: p[2], lng: p[3], tz: 'Asia/Seoul', kr: true };
 }
-function wxDetail(key, date) {
+/* 옆으로 밀거나 ◀ ▶ 를 누르면 같은 곳의 앞뒤 날 날씨 (2026-12-12 사용자) — 창은 그대로 두고 안만 바꿈 */
+function wxDetail(key, date, sh) {
   var pl = wxPlace(key), mk = key + date;
-  var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">' + pl.ico + ' ' + esc(pl.name) + ' · ' + md(date) + '(' + wd(date) + ')</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div><div id="wxd" class="mt8"><p class="muted small">시간별 날씨를 받는 중…</p></div>');
+  var ds = dates(), di = ds.indexOf(date), prev = di > 0 ? ds[di - 1] : '', next = di >= 0 && di < ds.length - 1 ? ds[di + 1] : '';
+  var html = '<div class="row between" style="align-items:center"><h3 style="margin:0">' + pl.ico + ' ' + esc(pl.name) + ' · ' + md(date) + '(' + wd(date) + ')</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
+    '<div class="wxd-nav"><button class="btn sm" data-wxgo="' + prev + '"' + (prev ? '' : ' disabled') + '>◀ ' + (prev ? md(prev) : '') + '</button><span class="small muted">옆으로 밀어도 돼요</span><button class="btn sm" data-wxgo="' + next + '"' + (next ? '' : ' disabled') + '>' + (next ? md(next) : '') + ' ▶</button></div>' +
+    '<div id="wxd" class="mt8"><p class="muted small">시간별 날씨를 받는 중…</p></div>';
+  if (sh) { sh.innerHTML = html; sh.scrollTop = 0; els('[data-close]', sh).forEach(function (b) { b.onclick = closeSheet; }); }
+  else {
+    sh = sheet(html);
+    var x0 = null, y0 = 0;
+    sh.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    sh.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { var b = el('[data-wxgo]:' + (dx < 0 ? 'last-of-type' : 'first-of-type'), sh); if (b && b.dataset.wxgo) b.click(); }
+    }, { passive: true });
+  }
+  els('[data-wxgo]', sh).forEach(function (b) { b.onclick = function () { if (b.dataset.wxgo) wxDetail(key, b.dataset.wxgo, sh); }; });
+  sh._wxk = mk;   // 늦게 온 앞 날짜 날씨가 새 날짜 칸에 그려지지 않게
   var draw = function (j) {
-    var box = el('#wxd', sh); if (!box) return;
+    var box = el('#wxd', sh); if (!box || sh._wxk !== mk) return;
     var h = j.hourly || {}, d = j.daily || {}, rows = [];
     (h.time || []).forEach(function (t, i) { var hr = Number(t.slice(11, 13)); if (t.slice(0, 10) === date && hr >= 5 && hr <= 23) rows.push(i); });
     if (!rows.length) { box.innerHTML = '<p class="muted small">이 날짜의 시간별 예보가 아직 없어요. (약 2주 전부터 보여요)</p>'; return; }
@@ -3203,7 +3357,7 @@ function wxDetail(key, date) {
 var WX_MODELS = [['ecmwf_ifs025', '🇪🇺', '유럽'], ['gfs_seamless', '🇺🇸', '미국'], ['icon_seamless', '🇩🇪', '독일']];
 function wxModels(pl, date, mk, sh, gH) {
   var draw = function (j) {
-    var box = el('#wxm', sh); if (!box) return;
+    var box = el('#wxm', sh); if (!box || (sh._wxk && sh._wxk !== mk)) return;
     var h = j.hourly || {}, d = j.daily || {}, ms = WX_MODELS.filter(function (m) { return d['temperature_2m_max_' + m[0]] && d['temperature_2m_max_' + m[0]][0] !== null; });
     if (!ms.length) { box.innerHTML = ''; return; }
     var hrs = []; (h.time || []).forEach(function (t, i) { var hr = Number(t.slice(11, 13)); if (t.slice(0, 10) === date && hr >= 6 && hr <= 21 && (hr % 3 === 0 || hr === gH)) hrs.push(i); });
@@ -3810,11 +3964,13 @@ function placePicker(box, it, opt) {
     '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
     '<div class="small muted mt6">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (c.title ? ' (' + esc(nameOf(c) || c.title) + ' 근처)' : '') + '</div>' +
     '<div id="pl-res"></div>' +
-    '<details class="mt10"><summary class="small muted">구글지도 앱에서 찾아 링크 붙여넣기</summary>' +
-      '<a class="btn" id="pl-open" target="_blank" href="#" style="display:block;text-align:center;margin-top:6px;text-decoration:none">🗺️ 구글지도 앱 열기</a>' +
-      '<div class="small muted mt6">장소를 찾으면 <b>[공유] → [링크 복사]</b> 후 돌아와 아래에 붙여넣기</div>' +
-      '<input class="inp mt6" id="pl-link" placeholder="여기를 꾹 눌러 붙여넣기">' +
-      '<div class="row" style="gap:8px;margin-top:6px"><button class="btn f1" id="pl-paste">📋 붙여넣기</button><button class="btn f1" id="pl-go">가져오기</button></div></details>' +
+    '<details class="pl-alt"><summary>🔗 여기서 못 찾으면? <span class="small muted">구글지도 앱에서 찾아 가져오기</span></summary>' +
+      '<ol class="pl-steps">' +
+        '<li><span class="n">1</span><div class="f1"><a class="btn w100" id="pl-open" target="_blank" href="#" style="display:block;text-align:center;text-decoration:none">🗺️ 구글지도 앱 열기</a><div class="small muted mt2">앱에서 장소를 찾아요</div></div></li>' +
+        '<li><span class="n">2</span><div class="f1">장소 화면에서 <b>[공유] → [링크 복사]</b></div></li>' +
+        '<li><span class="n">3</span><div class="f1">이 화면으로 돌아와 <button class="btn pri w100 mt2" id="pl-paste">📋 복사한 링크 붙여넣기</button></div></li>' +
+      '</ol>' +
+      '<div class="row" style="gap:8px;margin-bottom:12px"><input class="inp f1" id="pl-link" placeholder="여기에 직접 붙여넣기"><button class="btn sm" id="pl-go" style="flex:none">가져오기</button></div></details>' +
     '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>';
   var msg = el('#pl-msg', box), res = el('#pl-res', box), map = null, label = opt.pickLabel || '✓ 이 곳으로 넣기';
   /* map = 구글 위성 또는 Esri 위성. map.pick(p) 고른 곳 핀 · map.pins(list, on) 번호 핀 · map.go(p) 옮기기 */
@@ -3878,7 +4034,7 @@ function placePicker(box, it, opt) {
   }); };
   (S.D.mapsKey ? useGoogle().catch(useLeaflet) : useLeaflet()).catch(function (e) {
     var mb = el('#pl-map', box);
-    if (mb) mb.innerHTML = '<p class="small" style="padding:12px;color:var(--bad)">' + esc(e.message) + ' 아래 「구글지도 앱에서 찾아 링크 붙여넣기」를 써 주세요.</p>';
+    if (mb) mb.innerHTML = '<p class="small" style="padding:12px;color:var(--bad)">' + esc(e.message) + ' 아래 「🔗 여기서 못 찾으면?」을 눌러 주세요.</p>';
   });
   // 이름으로 찾기 → 지도에 번호 핀, 목록이나 핀을 누르면 고름
   var find = function () {
@@ -3886,7 +4042,8 @@ function placePicker(box, it, opt) {
     msg.textContent = '찾는 중…'; res.innerHTML = '';
     call('searchPlace', { q: q }).then(function (r) {
       var list = r.results || []; msg.textContent = list.length ? '' : '찾지 못했어요. 이름을 조금 바꿔 보세요.';
-      res.innerHTML = list.map(function (x, i) { return '<button class="vrow" data-pr="' + i + '" style="grid-template-columns:auto 1fr;margin-top:6px"><span class="ic">' + (i + 1) + '</span><span><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.address || '') + '</div></span></button>'; }).join('');
+      res.innerHTML = (list.length ? '<div class="small muted mt8">찾은 곳 ' + list.length + '곳 — 맞는 곳을 누르세요</div>' : '') +
+        list.map(function (x, i) { return '<button class="pl-hit" data-pr="' + i + '"><span class="no">' + (i + 1) + '</span><span class="f1 mw0"><div class="t">' + esc(x.name) + '</div>' + (x.address ? '<div class="s">' + esc(x.address) + '</div>' : '') + '</span></button>'; }).join('');
       if (map) map.pins(list, function (x) { choose(x); });
       els('[data-pr]', res).forEach(function (b) { b.onclick = function () { var x = list[Number(b.dataset.pr)]; if (map) map.go(x); choose(x, !map); }; });
     }).catch(function (e) { msg.textContent = e.message; });
@@ -7171,7 +7328,7 @@ function thaiNums() {
 function thaiHtml() {
   var cat = S.thaiCat || '인사';
   return '<div class="card thai"><b>🗣️ 필수 태국어</b>' +
-    '<div class="tr-btns"><button class="btn" data-tropen="papago">🟢 파파고 열기<div class="small muted">말·사진 번역</div></button><button class="btn" data-tropen="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
+    '<div class="tr-btns"><button class="btn pri tr-wide" data-tropen="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어 + 다시 한국어로 확인</div></button><button class="btn" data-tropen="papago">🟢 파파고 열기<div class="small muted">말·사진 번역</div></button><button class="btn" data-tropen="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
     '<div class="small muted">문장을 누르면 크게 보여요. 상대에게 화면을 보여 주세요.</div>' +
     '<div class="thai-cats">' + THAI_ORDER.filter(function (c) { return THAI[c]; }).map(function (c) { return '<button data-tcat="' + c + '"' + (c === cat ? ' class="on"' : '') + '>' + c + '</button>'; }).join('') + '</div>' +
     '<div class="thai-body">' + (cat === '숫자' ? thaiNums() : THAI[cat].map(function (p, i) {
@@ -7274,7 +7431,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
       '<div class="fab-set"><span>🌐 번역</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
         return '<button class="' + (LS.get('trip_tr', fabDef()) === x[0] ? 'on' : '') + '" data-trf="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="fab-set"><span class="muted">　여는 앱</span><div class="seg-tabs">' + [['google', '구글'], ['papago', '파파고']].map(function (x) {
+      '<div class="fab-set"><span class="muted">　여는 앱</span><div class="seg-tabs" style="display:grid;grid-template-columns:1fr 1fr">' + [['quick', '바로 번역'], ['google', '구글'], ['papago', '파파고'], ['ask', '매번 묻기']].map(function (x) {
         return '<button class="' + (trApp() === x[0] ? 'on' : '') + '" data-trapp="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
       '<div class="fab-set"><span>🚕 그랩·볼트</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
@@ -7887,7 +8044,7 @@ document.addEventListener('touchend', function (e) {
   if (Math.abs(dx) > 70 && Math.abs(dy) < 50 && Date.now() - sw.t < 600) {
     var keys = els('[data-tab]').map(function (b) { return b.dataset.tab; });
     var i = keys.indexOf(S.tab) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < keys.length) go(keys[i]);
+    if (i >= 0 && i < keys.length) go(keys[i], true);   // 날짜끼리는 보던 자리 그대로
   }
   sw = null;
 }, { passive: true });
