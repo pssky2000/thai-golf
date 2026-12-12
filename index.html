@@ -304,6 +304,13 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .mo-r .n small{font-size:.45em;margin-left:2px}
 .mo-r.cor{background:rgba(255,183,77,.12);border-color:#ffb74d}
 .mo-ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:calc(14px*var(--fs))}
+.vc-ex{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.vc-ex summary{cursor:pointer;color:var(--sub);font-size:calc(14px*var(--fs));font-weight:700;list-style:none;padding:6px 0}
+.vc-ex summary::-webkit-details-marker{display:none}
+.vc-ex summary::after{content:' ›'}
+.vc-ex[open] summary::after{content:' ⌄'}
+.vc-g{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin-top:8px}
+.vc-g>span{font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub);white-space:nowrap;padding-top:6px}
 .qx{margin:16px 0 0}   /* 카톡·메모 단추와 같은 폭·높이(56px) (2026-12-13 사용자) */
 #copen{min-height:56px}
 .qx-l{font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub);margin:0 0 6px 4px}
@@ -1231,7 +1238,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-243';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-247';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1724,7 +1731,7 @@ function trApp() {
 /* '매번 묻기' (2026-12-12 사용자): 떠 있는 번역 단추를 누를 때마다 구글·파파고 고르기 */
 function trChoose() {
   var sh = sheet('<div class="row between" style="align-items:center"><h3 style="margin:0">🌐 어느 번역앱?</h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
-    '<div class="tr-btns mt10"><button class="btn pri tr-wide" data-trpick="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어 + 다시 한국어로 확인</div></button><button class="btn" data-trpick="papago">🟢 파파고<div class="small muted">말·사진 번역</div></button><button class="btn" data-trpick="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
+    '<div class="tr-btns mt10"><button class="btn pri tr-wide" data-trpick="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어·한국어로 뜻 확인</div></button><button class="btn" data-trpick="papago">🟢 파파고<div class="small muted">말·사진 번역</div></button><button class="btn" data-trpick="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
     '<p class="small muted" style="margin:8px 2px 0">늘 같은 앱으로 열려면: 정보 › 내 정보 › 여는 앱</p>');
   els('[data-trpick]', sh).forEach(function (b) { b.onclick = function () { if (b.dataset.trpick === 'quick') { trQuick(); return; } closeSheet(); openTranslator(b.dataset.trpick); }; });
 }
@@ -1883,10 +1890,10 @@ function trQuick() {
       var html = dir === 'ko'
         ? '<div class="tq-main"><div class="said"><div class="lb">🇰🇷 내가 한 말</div>' + esc(t) + again('🎤 새로 말하기') + '</div>' +
             '<div class="big"><div class="lb">🇹🇭 태국어' + (main !== a[0] ? ' · 끝에 ' + (pol === 'f' ? '카' : '크랍') + ' 붙임' : '') + '</div><div class="tx">' + esc(main) + '</div>' + rd(main) + btns + '</div></div>' +
-          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span><b class="back">✅ 검증</b><span class="back tx">…</span></div></div>'
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇺🇸 영어</b><span>' + esc(en) + '</span><b class="back">🇰🇷 한국어</b><span class="back tx">…</span></div></div>'
         : '<div class="tq-main"><div class="said"><div class="lb">🇹🇭 들은 말</div>' + esc(t) + rd(t) + again('🎤 다시 듣기') + '</div>' +
             '<div class="big"><div class="lb">🇰🇷 한국어</div><div class="tx">' + esc(main) + '</div></div></div>' +
-          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇬🇧 영어</b><span>' + esc(en) + '</span></div></div>';
+          '<div class="tq-chk"><div class="hd">🔎 뜻 확인 (참고)</div><div class="g"><b>🇺🇸 영어</b><span>' + esc(en) + '</span></div></div>';
       html += '<button class="btn sm w100 mt8" id="tq-app">🔵 구글 번역 앱에서 이어서 하기</button>';
       out.innerHTML = html; st.textContent = ''; showIn(false);
       el('[data-tqedit]', out).onclick = function () { showIn(true); out.innerHTML = ''; grow(); inp.focus(); inp.scrollIntoView({ block: 'center' }); };
@@ -2460,13 +2467,17 @@ function vRun(said, out, sh) {
   call('voiceParse', { text: said }).then(function (r) { vShow(r, said, out, sh); }).catch(function () { vShow(null, said, out, sh); });
 }
 function voiceOpen() {
-  var ex = ['3번 홀 5타', '7번 홀 보기', '상민이 5번 홀 6타', '전반 45 후반 48', '니어핀 기정이 3번 홀', '다음 일정', '오늘 날씨', '환율', '지금 순위', '내일 일정', '사진'];
-  if (canMoney()) ex.splice(4, 0, '저녁 3000바트 공금', '마사지 2000바트 상민이가 쏨');
+  // 예시는 접어 두고 종류별로 (2026-12-13 사용자: 늘 펼쳐 있을 필요 없음)
+  var grp = [['⛳ 스코어', ['3번 홀 5타', '상민이 7번 홀 보기', '전반 45 후반 48', '니어핀 기정이 3번 홀']]];
+  if (canMoney()) grp.push(['💰 지출', ['저녁 3000바트 공금', '마사지 2000바트 상민이가 쏨']]);
+  grp.push(['❓ 물어보기', ['다음 일정', '오늘 날씨', '지금 순위', '환율']]);
   var sh = sheet('<h3>🎤 말로 하기</h3>' +
     '<button type="button" class="vc-mic" id="vc-mic" aria-label="듣기">🎤</button>' +
     '<div class="vc-st" id="vc-st"></div><div class="vc-said" id="vc-said"></div><div id="vc-out"></div>' +
-    '<div class="small muted mt10">이렇게 말해 보세요 (눌러도 돼요)</div><div class="chips mt4">' + ex.map(function (x) { return '<button type="button" class="chip" data-vex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
     '<div class="row mt12"><input class="inp" id="vc-txt" placeholder="글로 적어도 돼요"><button class="btn pri fnone" id="vc-go">실행</button></div>' +
+    '<details class="vc-ex"><summary>💡 이렇게 말해 보세요</summary>' + grp.map(function (g) {
+      return '<div class="vc-g"><span>' + g[0] + '</span><div class="chips">' + g[1].map(function (x) { return '<button type="button" class="chip" data-vex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
+    }).join('') + '<div class="small muted mt6">눌러도 바로 저장되지 않아요 — 확인 카드가 떠요.</div></details>' +
     '<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="vc-x">닫기</button></div>');
   var out = el('#vc-out', sh), st = el('#vc-st', sh), mic = el('#vc-mic', sh), rec = null, listening = false;
   var stop = function () { listening = false; mic.classList.remove('on'); try { if (rec) rec.stop(); } catch (e) {} };
@@ -7735,7 +7746,7 @@ function thaiNums() {
 function thaiHtml() {
   var cat = S.thaiCat || '인사';
   return '<div class="card thai"><b>🗣️ 필수 태국어</b>' +
-    '<div class="tr-btns"><button class="btn pri tr-wide" data-tropen="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어 + 다시 한국어로 확인</div></button><button class="btn" data-tropen="papago">🟢 파파고 열기<div class="small muted">말·사진 번역</div></button><button class="btn" data-tropen="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
+    '<div class="tr-btns"><button class="btn pri tr-wide" data-tropen="quick">✍️ 여기서 바로 번역<div class="small">태국어 + 영어·한국어로 뜻 확인</div></button><button class="btn" data-tropen="papago">🟢 파파고 열기<div class="small muted">말·사진 번역</div></button><button class="btn" data-tropen="google">🔵 구글 번역<div class="small muted">한→태 바로</div></button></div>' +
     '<div class="small muted">문장을 누르면 크게 보여요. 상대에게 화면을 보여 주세요.</div>' +
     '<div class="thai-cats">' + THAI_ORDER.filter(function (c) { return THAI[c]; }).map(function (c) { return '<button data-tcat="' + c + '"' + (c === cat ? ' class="on"' : '') + '>' + c + '</button>'; }).join('') + '</div>' +
     '<div class="thai-body">' + (cat === '숫자' ? thaiNums() : THAI[cat].map(function (p, i) {
