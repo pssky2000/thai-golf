@@ -479,12 +479,14 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-it b{font-size:calc(15px*var(--fs))}
 .dm-it.on{border-color:var(--pri);background:var(--pri-soft)}
 .dm-edbtn{display:block;margin:0 0 8px auto;font-size:calc(13px*var(--fs))}
-.dm-ed{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 6px 6px 12px;border-radius:12px;border:1.5px solid var(--line)}
+.dm-ed{display:flex;align-items:center;gap:6px;margin:0 0 6px;padding:6px 6px 6px 12px;min-height:56px;box-sizing:border-box;border-radius:12px;border:1.5px solid var(--line)}
 .dm-ed.mv{border-color:var(--pri);background:var(--pri-soft)}
 .dm-ed b{flex:1;font-size:calc(15px*var(--fs));min-width:0}
 .dm-ed .by{font-weight:400;font-size:.8em;color:var(--muted)}
 .dm-ed button{flex:none;min-width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:calc(16px*var(--fs));cursor:pointer}
-.dm-ed button:disabled{opacity:.25}
+[data-dmi],[data-dmk]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dm-drag{border-color:var(--pri) !important;background:var(--pri-soft) !important;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:scale(1.02);position:relative;z-index:2}
+.dm-hint{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:0 0 8px}
 .dm-ed button.del{border-color:transparent}
 .dm-add{border-style:dashed !important;white-space:normal}
 .dm-th{display:block;margin:6px 0 4px;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5}
@@ -1300,7 +1302,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-259';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-260';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7843,9 +7845,9 @@ var DRV_MSG = [
   ['🏨 로비에서 기다려요', 'ตอนนี้พวกเรารออยู่ที่ล็อบบี้โรงแรมแล้ว{E}', '지금 숙소 로비에서 기다리고 있어요.'],
   ['📍 어디 계세요?', 'ตอนนี้อยู่ที่ไหน{Q}', '지금 어디 계세요?'],
   ['⏳ 10분쯤 늦어요', 'ขอโทษ{E} พวกเราจะช้าประมาณ 10 นาที{E}', '죄송해요. 10분쯤 늦어요.'],
-  ['⛳ 골프 끝났어요', 'เล่นกอล์ฟเสร็จแล้ว{E} ช่วยมารับที่หน้าคลับเฮาส์ได้ไหม{Q}', '골프 끝났어요. 클럽하우스 앞으로 와 주실래요?'],
+  ['⛳ 골프 끝났어요', 'เล่นกอล์ฟเสร็จแล้ว{E}', '골프 끝났어요.'],   // 2026-12-13 사용자: 클럽하우스 앞 부분 뺌
   ['🍜 숙소 가는 길에 점심 먹어요', 'ระหว่างทางกลับโรงแรม พวกเราอยากแวะทานข้าวกลางวันก่อน{E} เดี๋ยวจะบอกชื่อร้าน{E}', '숙소 가는 길에 점심을 먹고 가려고 해요. 식당 이름은 곧 알려 드릴게요.'],   // 2026-12-13 사용자: 숙소 오다가 쩨또 국수 등에 들를 수도
-  ['🍽️ 점심 먹고 출발해요', 'พวกเราจะทานข้าวกลางวันก่อน อีกประมาณ 1 ชั่วโมงจะออก{E}', '점심 먹고 1시간쯤 뒤에 출발해요.'],
+  ['🍽️ 점심 먹고 출발해요', 'พวกเราจะทานข้าวกลางวันก่อน แล้วค่อยออกเดินทาง{E}', '점심 먹고 출발해요.'],   // 시간은 안 넣음(사용자)
   ['⛳ 9홀 더 칠 수도 있어요', 'เราอาจจะเล่นเพิ่มอีก 9 หลุม อาจใช้เวลาเพิ่มประมาณ 2 ชั่วโมง{E} ต้องถามสนามกอล์ฟก่อน ถ้าตัดสินใจแล้วจะบอกอีกที{E} ค่ารอจะจ่ายเพิ่มให้{E}', '9홀 더 칠 수도 있어요. 2시간쯤 더 걸릴 수 있어요. 골프장에 먼저 물어보고 정해지면 다시 알려 드릴게요. 기다리는 비용은 더 드릴게요.'],
   ['✅ 9홀 더 치기로 했어요', 'ตกลงเล่นเพิ่ม 9 หลุม{E} เสร็จประมาณบ่ายสามโมง{E}', '9홀 더 치기로 했어요. 오후 3시쯤 끝나요.'],
   ['❌ 18홀만 쳐요', 'ไม่เล่นเพิ่ม{E} เสร็จตามเวลาเดิม{E}', '9홀 추가는 안 해요. 원래 시간에 끝나요.'],
@@ -7951,14 +7953,53 @@ function drvSched(dates, pol) {
   drvSchedRows(dates, pol).forEach(function (r) { if (r.gap) out.push(''); else { out.push(r.th); if (r.map) out.push('   📍 ' + r.map); } });
   return out.join('\n');
 }
-function drvMsgSheet(tab, pick) {
+/* 꾹 눌러(0.45초) 끌어 순서 바꾸기 (2026-12-13 사용자: 화살표는 어수선) — 손가락이 움직이면 그냥 스크롤, 끄는 중엔 스크롤 막음, 위·아래 끝에 가면 저절로 스크롤 */
+function dmDrag(box, sel, onDrop) {
+  if (!box) return;
+  var t = null, it = null, sx = 0, sy = 0, y = 0, on = false, roll = null, eat = false;
+  var key = function (e) { return e.dataset.dmi || e.dataset.dmk; };
+  var place = function () {
+    var r = box.getBoundingClientRect();
+    els(sel, box).forEach(function (o) {
+      if (o === it) return; var b = o.getBoundingClientRect(), mid = b.top + b.height / 2;
+      if (y < mid && it.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_PRECEDING) o.parentNode.insertBefore(it, o);
+      else if (y > mid && it.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING) o.parentNode.insertBefore(it, o.nextSibling);
+    });
+    clearInterval(roll); roll = null;
+    var d = y < r.top + 50 ? -10 : y > r.bottom - 50 ? 10 : 0;
+    if (d) roll = setInterval(function () { box.scrollTop += d; place(); }, 30);
+  };
+  var stop = function () {
+    clearTimeout(t); t = null; clearInterval(roll); roll = null;
+    if (!on) { it = null; return; }
+    on = false; it.classList.remove('dm-drag'); eat = true; setTimeout(function () { eat = false; }, 450);
+    var moved = key(it); it = null;
+    onDrop(els(sel, box).map(key), moved);
+  };
+  box.addEventListener('pointerdown', function (e) {
+    var o = e.target.closest(sel); if (!o || e.target.closest('[data-dmdel]') || (e.button && e.pointerType === 'mouse')) return;
+    it = o; sx = e.clientX; sy = y = e.clientY;
+    t = setTimeout(function () { on = true; it.classList.add('dm-drag'); try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 450);
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!it) return; y = e.clientY;
+    if (!on) { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) { clearTimeout(t); t = null; it = null; } return; }
+    e.preventDefault(); place();
+  });
+  box.addEventListener('touchmove', function (e) { if (on) e.preventDefault(); }, { passive: false });   // 끄는 중엔 목록이 스크롤되지 않게
+  box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
+  box.addEventListener('contextmenu', function (e) { if (e.target.closest(sel)) e.preventDefault(); });
+  box.addEventListener('click', function (e) { if (eat) { e.stopPropagation(); e.preventDefault(); } }, true);   // 놓을 때 눌림으로 안 치게
+}
+function drvMsgSheet(tab, pick, keep) {
+  var ob = keep && el('.dm-body', document), otop = ob ? ob.scrollTop : 0;
   var pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', ds = dates(), today = localNow().date;
   tab = tab || 'msg'; if (tab === 'day' && !pick) pick = ds.indexOf(today) >= 0 ? today : ds[0];
   var txt = '', body = '';
   var list = drvList();
   if (tab === 'msg') {
     pick = pick || '';
-    body = '<button type="button" class="btn sm dm-edbtn" data-dmtab="edit">✏️ 순서 바꾸기 · 말 넣기</button>' + list.map(function (m) {
+    body = '<div class="row between" style="align-items:center;gap:8px"><div class="dm-hint" style="margin:0">꾹 눌러 끌면 순서가 바뀌어요</div><button type="button" class="btn sm dm-edbtn" style="margin:0" data-dmtab="edit">✏️ 말 넣기 · 지우기</button></div><div class="mt8"></div>' + list.map(function (m) {
       var on = m.k === pick;
       return '<button type="button" class="dm-it' + (on ? ' on' : '') + '" data-dmi="' + esc(m.k) + '"><b>' + esc(m.t) + '</b>' +
         (on ? '<span class="dm-th">' + esc(drvMsgTh(m, pol)) + '</span><span class="small muted">' + esc(drvMsgKo(m, pol)) + '</span>' : '') + '</button>';
@@ -7966,11 +8007,10 @@ function drvMsgSheet(tab, pick) {
     list.forEach(function (m) { if (m.k === pick) txt = drvMsgTh(m, pol); });
   } else if (tab === 'edit') {
     var me = S.me || {}, n = list.length;
-    body = '<div class="small muted" style="margin:0 0 8px">▲▼로 순서를 바꿔요. 바꾼 순서는 모두에게 똑같이 보여요.</div>' + list.map(function (m, i) {
+    body = '<div class="dm-hint">꾹 눌러 끌면 순서가 바뀌어요. 바꾼 순서와 넣은 말은 모두에게 똑같이 보여요.</div>' + list.map(function (m, i) {
       var canDel = !m.base && (me.isAdmin || m.by === me.name);
       return '<div class="dm-ed' + (m.k === pick ? ' mv' : '') + '" data-dmk="' + esc(m.k) + '"><b>' + esc(m.t) + (m.by ? ' <span class="by">· ' + esc(m.by) + '</span>' : '') + '</b>' +
-        (canDel ? '<button type="button" class="del" data-dmdel="' + esc(m.k) + '" aria-label="지우기">🗑️</button>' : '') +
-        '<button type="button" data-dmmv="' + i + ':-1"' + (i ? '' : ' disabled') + ' aria-label="위로">▲</button><button type="button" data-dmmv="' + i + ':1"' + (i < n - 1 ? '' : ' disabled') + ' aria-label="아래로">▼</button></div>';
+        (canDel ? '<button type="button" class="del" data-dmdel="' + esc(m.k) + '" aria-label="지우기">🗑️</button>' : '') + '</div>';
     }).join('') + '<button type="button" class="btn w100 dm-add" data-dmadd>＋ 새 말 넣기</button><div class="small muted mt4">한국어로 적으면 태국어로 바꿔 줘요.</div>';
   } else {
     body = '<div class="chips dm-days">' + ds.map(function (d) { return '<button type="button" class="chip' + (d === pick ? ' on' : '') + '" data-dmd="' + d + '">' + md(d) + ' ' + wd(d) + '</button>'; }).join('') +
@@ -7994,16 +8034,7 @@ function drvMsgSheet(tab, pick) {
   els('[data-dmpol]', sh).forEach(function (b) { b.onclick = function () { LS.set('trip_tq_pol', b.dataset.dmpol); drvMsgSheet(tab, pick); }; });
   els('[data-dmtab]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet(b.dataset.dmtab, null); }; });
   els('[data-dmi]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet('msg', b.dataset.dmi === pick ? '' : b.dataset.dmi); }; });
-  els('[data-dmmv]', sh).forEach(function (b) {
-    b.onclick = function () {
-      var a = b.dataset.dmmv.split(':'), i = Number(a[0]), j = i + Number(a[1]), keys = list.map(function (m) { return m.k; });
-      if (j < 0 || j >= keys.length) return;
-      var k = keys[i]; keys[i] = keys[j]; keys[j] = k;
-      var body = el('.dm-body', sh), top = body ? body.scrollTop : 0;
-      drvSaveOrder(keys); drvMsgSheet('edit', k);
-      var nb = el('.dm-body', document); if (nb) nb.scrollTop = top;   // 보던 자리 그대로
-    };
-  });
+  if (tab !== 'day') dmDrag(el('.dm-body', sh), tab === 'msg' ? '[data-dmi]' : '[data-dmk]', function (keys, moved) { drvSaveOrder(keys); drvMsgSheet(tab, tab === 'msg' ? pick : moved, true); });
   els('[data-dmdel]', sh).forEach(function (b) {
     b.onclick = function () {
       var k = b.dataset.dmdel, m = list.filter(function (x) { return x.k === k; })[0]; if (!m) return;
@@ -8016,8 +8047,8 @@ function drvMsgSheet(tab, pick) {
   els('[data-dmadd]', sh).forEach(function (b) { b.onclick = drvAddSheet; });
   if (tab === 'edit' && pick === 'end') { var lb = el('.dm-body', sh); if (lb) setTimeout(function () { lb.scrollTop = lb.scrollHeight; }, 30); }
   els('[data-dmd]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet('day', b.dataset.dmd); }; });
-  var on = el('.dm-it.on', sh); if (on) on.scrollIntoView({ block: 'nearest' });
-  var mv = tab === 'edit' && pick !== 'end' && el('.dm-ed.mv', sh); if (mv) setTimeout(function () { mv.scrollIntoView({ block: 'nearest' }); }, 0);
+  var on = !keep && el('.dm-it.on', sh); if (on) on.scrollIntoView({ block: 'nearest' });
+  if (keep) { var nb = el('.dm-body', sh); if (nb) nb.scrollTop = otop; }   // 끌어 옮긴 뒤 보던 자리 그대로
   els('[data-dmsend]', sh).forEach(function (b) {
     b.onclick = function () {
       if (!txt) return;
