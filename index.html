@@ -490,8 +490,9 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-ed button.del{border-color:transparent}
 .dm-add{border-style:dashed !important;white-space:normal}
 .dm-th{display:block;margin:6px 0 4px;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5}
-.dm-it .dm-en{display:block;margin-top:3px}
-.dm-it .dm-th+.small{display:block;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--pri) 35%,transparent)}
+.dm-chk{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:4px;align-items:start;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--pri) 35%,transparent)}
+.dm-chk .f{font-style:normal;line-height:1.45}
+.dm-chk>span:not(.f){line-height:1.45;min-width:0}
 .dm-days{flex-wrap:wrap}
 .dm-days .chip{cursor:pointer;border:1.5px solid transparent}
 .dm-days .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -1304,7 +1305,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-263';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-264';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -8005,7 +8006,7 @@ function drvMsgSheet(tab, pick, keep) {
     body = '<div class="row between" style="align-items:center;gap:8px"><div class="dm-hint" style="margin:0">꾹 눌러 끌면 순서가 바뀌어요</div><button type="button" class="btn sm dm-edbtn" style="margin:0" data-dmtab="edit">✏️ 말 넣기 · 지우기</button></div><div class="mt8"></div>' + list.map(function (m) {
       var on = m.k === pick;
       return '<button type="button" class="dm-it' + (on ? ' on' : '') + '" data-dmi="' + esc(m.k) + '"><b>' + esc(m.t) + '</b>' +
-        (on ? '<span class="dm-th">' + esc(drvMsgTh(m, pol)) + '</span><span class="small muted">' + esc(drvMsgKo(m, pol)) + '</span><span class="small muted dm-en">🇺🇸 <i>영어로 확인 중…</i></span>' : '') + '</button>';
+        (on ? '<span class="dm-th">' + esc(drvMsgTh(m, pol)) + '</span><span class="dm-chk small muted"><span class="f">🇰🇷</span><span>' + esc(drvMsgKo(m, pol)) + '</span><span class="f dm-enf">🇺🇸</span><span class="dm-en"><i>영어로 확인 중…</i></span></span>' : '') + '</button>';
     }).join('');
     list.forEach(function (m) { if (m.k === pick) txt = drvMsgTh(m, pol); });
   } else if (tab === 'edit') {
@@ -8054,7 +8055,7 @@ function drvMsgSheet(tab, pick, keep) {
   /* 검증: 보내는 태국어를 영어로 다시 바꿔 뜻 확인 (2026-12-13 사용자) — 한 번 받은 건 기억 */
   var enBox = el('.dm-en', sh);
   if (enBox && txt) {
-    var enShow = function (v) { enBox.innerHTML = v ? '🇺🇸 ' + esc(v) : ''; enBox.style.display = v ? '' : 'none'; };
+    var enShow = function (v) { enBox.textContent = v; enBox.style.display = el('.dm-enf', sh).style.display = v ? '' : 'none'; };
     if (DM_EN[txt]) enShow(DM_EN[txt]);
     else gtx(txt, 'th', 'en').then(function (v) { DM_EN[txt] = v; if (enBox.isConnected) enShow(v); }, function () { if (enBox.isConnected) enShow(''); });
   }
