@@ -1308,7 +1308,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-267';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-268';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7938,6 +7938,9 @@ function drvSchedRows(dates, pol) {
   dates.forEach(function (d) {
     var o = dateObj(d), its = itemsOf(d).filter(function (it) { return it.time && it.type !== 'rest' && inThai(it); }), last = '';
     /* 숙소에 돌아온 뒤(복귀·도착·체크인)의 일정은 걸어가는 곳이라 뺌 (2026-12-13 사용자: 기사님이 헷갈리지 않게). 차량(move) 일정은 남김 */
+    /* 첫 차량(move) 전 일정(숙소 조식 등)도 뺌 — 비행기(도착 시각)는 남김 (2026-12-13 사용자) */
+    var first = -1; its.forEach(function (it, i) { if (first < 0 && it.type === 'move') first = i; });
+    if (first > 0) its = its.filter(function (it, i) { return i >= first || it.type === 'flight'; });
     var back = -1; its.forEach(function (it, i) { if (it.type === 'hotel' && /복귀|도착|체크인/.test(it.title)) back = i; });
     var cut = back >= 0 && its.slice(back + 1).some(function (it) { return it.type !== 'move'; });
     if (back >= 0) its = its.filter(function (it, i) { return i <= back || it.type === 'move'; });
