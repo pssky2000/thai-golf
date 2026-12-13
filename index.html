@@ -1306,7 +1306,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-265';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-266';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -8030,7 +8030,7 @@ function drvMsgSheet(tab, pick, keep) {
     }).join('') + '</div><div class="small muted">위 굵은 줄(태국어)과 📍 지도 링크만 보내요. 회색 한국어는 우리가 확인하는 뜻이에요.</div>';
   }
   var sh = sheet('<div class="row between"><h3 style="margin:0">💬 기사님께 보내기</h3><button class="btn sm" data-close>✕ 닫기</button></div>' +
-    '<div class="tq-set mt8"><span>말끝</span><div class="tq-chips"><button type="button" class="' + (pol === 'm' ? 'on' : '') + '" data-dmpol="m">👨 크랍 <small>남자</small></button><button type="button" class="' + (pol === 'f' ? 'on' : '') + '" data-dmpol="f">👩 카 <small>여자</small></button></div></div>' +
+    '<div class="tq-chips mt8"><button type="button" class="' + (pol === 'm' ? 'on' : '') + '" data-dmpol="m">👨 크랍 <small>남자</small></button><button type="button" class="' + (pol === 'f' ? 'on' : '') + '" data-dmpol="f">👩 카 <small>여자</small></button></div>' +   // 말끝 칸을 아래 탭과 같은 폭으로 → 가운데 선이 맞음 (2026-12-13 사용자)
     '<div class="mapsw dm-tab mt8"><button type="button" class="' + (tab !== 'day' ? 'on' : '') + '" data-dmtab="msg">자주 쓰는 말</button><button type="button" class="' + (tab === 'day' ? 'on' : '') + '" data-dmtab="day">📅 일정 보내기</button></div>' +
     '<div class="dm-body mt8">' + body + '</div>' +
     (tab === 'edit' ? '<div class="dm-act"><button type="button" class="btn pri" style="grid-column:1/-1" data-dmtab="msg">✓ 다 했어요</button></div>' :
