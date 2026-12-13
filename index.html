@@ -508,6 +508,11 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-row .mp{color:var(--pri);font-size:calc(12px*var(--fs))}
 .dm-row.hd .th{color:var(--pri)}
 .dm-gap{height:6px}
+.dm-row.dy{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px -12px 6px;padding:9px 12px;background:var(--pri);color:#fff;border-bottom:0}
+.dm-row.dy:first-child,.dm-gap+.dm-row.dy{margin-top:10px}
+.dm-row.dy b{font-size:calc(17px*var(--fs));font-weight:800}
+.dm-row.dy span{font-size:calc(13px*var(--fs));opacity:.85}
+.dm-row:has(+.dm-gap+.dm-row.dy),.dm-row:has(+.dm-row.dy){border-bottom:0}
 .dm-pre{white-space:pre-wrap;word-break:break-all;font:inherit;font-size:calc(14px*var(--fs));line-height:1.55;background:rgba(127,127,127,.1);border-radius:12px;padding:12px;margin:8px 0 6px}
 .dm-act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .dm-act .btn{font-weight:700;text-align:center}
@@ -1308,7 +1313,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-268';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-269';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7945,7 +7950,7 @@ function drvSchedRows(dates, pol) {
     var cut = back >= 0 && its.slice(back + 1).some(function (it) { return it.type !== 'move'; });
     if (back >= 0) its = its.filter(function (it, i) { return i <= back || it.type === 'move'; });
     if (!its.length) return;
-    rows.push({ gap: 1 }, { th: '📅 ' + o.getUTCDate() + ' ' + TH_MON[o.getUTCMonth()] + ' (' + TH_WD[o.getUTCDay()] + ')', ko: '📅 ' + md(d) + '(' + wd(d) + ')', head: 1 });
+    rows.push({ gap: 1 }, { th: '📅 ' + o.getUTCDate() + ' ' + TH_MON[o.getUTCMonth()] + ' (' + TH_WD[o.getUTCDay()] + ')', ko: '📅 ' + md(d) + '(' + wd(d) + ')', head: 1, day: 1 });
     its.forEach(function (it) {
       var nm = enName(it.place), map = itemMap(it), key = map || nm;
       var thb = (it.type === 'move' && !it.place ? 'ออกเดินทาง' : TH_TYPE[it.type] || 'แวะ') + (nm ? ' · ' + nm : ''), kob = it.title + (it.display || it.place ? ' · ' + (it.display || it.place) : '');
@@ -7959,7 +7964,7 @@ function drvSchedRows(dates, pol) {
 }
 function drvSched(dates, pol) {
   var out = [];
-  drvSchedRows(dates, pol).forEach(function (r) { if (r.gap) out.push(''); else { out.push(r.th); if (r.map) out.push('   📍 ' + r.map); } });
+  drvSchedRows(dates, pol).forEach(function (r) { if (r.gap) out.push(''); else { if (r.day) out.push('━━━━━━━━━━━━'); out.push(r.th); if (r.map) out.push('   📍 ' + r.map); } });   // 날짜 앞 굵은 선 — 기사님 글에서도 날짜가 구분되게
   return out.join('\n');
 }
 /* 꾹 눌러(0.45초) 끌어 순서 바꾸기 (2026-12-13 사용자: 화살표는 어수선) — 손가락이 움직이면 그냥 스크롤, 끄는 중엔 스크롤 막음, 위·아래 끝에 가면 저절로 스크롤 */
@@ -8029,6 +8034,7 @@ function drvMsgSheet(tab, pick, keep) {
     txt = drvSched(pick === 'all' ? ds : [pick], pol);
     body += '<div class="dm-sch">' + rows.map(function (r) {
       if (r.gap) return '<div class="dm-gap"></div>';
+      if (r.day) return '<div class="dm-row dy"><b>' + esc(r.ko) + '</b><span>' + esc(r.th.replace(/^📅\s*/, '')) + '</span></div>';   // 날짜 띠 (2026-12-13 사용자: 날짜 구분이 잘 안 됨)
       // 시간은 왼쪽 칸, 태국어·한국어·지도는 오른쪽 칸에 줄맞춤 (2026-12-13 사용자)
       return '<div class="dm-row' + (r.head ? ' hd' : '') + (r.t ? ' tm' : '') + '">' + (r.t ? '<div class="t">' + esc(r.t) + '</div>' : '') +
         '<div><div class="th">' + esc(r.t ? r.thb : r.th) + '</div><div class="ko">' + esc(r.t ? r.kob : r.ko) + '</div>' + (r.map ? '<div class="mp">📍 지도 링크</div>' : '') + '</div></div>';
