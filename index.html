@@ -898,6 +898,7 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .tq-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tq-chips button{border:1.5px solid var(--line);background:transparent;color:var(--sub);border-radius:10px;padding:7px 2px;font:inherit;font-size:calc(14px*var(--fs));font-weight:600;cursor:pointer;white-space:nowrap}
 .tq-chips button.on{border:2px solid var(--pri);background:var(--pri-soft);color:var(--ink);font-weight:800}
+.tq-chips button small{font-weight:400;color:var(--muted);margin-left:2px}
 #tq-pol button small{font-size:.8em;font-weight:500;opacity:.85}
 .tq-box{margin-top:12px;border:2.5px solid var(--pri);border-radius:16px;background:var(--bg);padding:10px 12px;box-shadow:0 0 0 4px var(--pri-soft)}
 .tq-box .tq-in{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.15em;line-height:1.45;min-height:3em;resize:none;overflow:hidden;outline:none;padding:0}
@@ -1305,7 +1306,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-264';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-265';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
