@@ -504,6 +504,7 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .drv-cimg.big{width:120px;height:90px}
 .drv-cimg:empty::after{content:'🚐';font-size:28px;opacity:.5}
 .drv-ph{display:flex;gap:10px;align-items:center}
+.drv-phb{display:flex;flex-direction:column;gap:8px;flex:1}.drv-phb .btn{width:100%;justify-content:center;text-align:center}
 .drv-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .call-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .call-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:62px;border-radius:12px;border:1.5px solid var(--pri);background:var(--pri-soft);color:var(--ink);text-decoration:none;padding:6px 4px;text-align:center}
@@ -1290,7 +1291,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-257';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-258';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -6701,21 +6702,17 @@ function expLongPress(row, fire) {
 
 /* 사진 줄이기 (긴 쪽 maxPx, JPEG) */
 function shrinkImage(file, maxPx, q) {
+  /* 큰 폰 사진을 글자(base64)로 바꾸지 않고 바로 읽음(ObjectURL) → 찍은 뒤 빨리 보임 (2026-12-13) */
   return new Promise(function (res, rej) {
-    var fr = new FileReader();
-    fr.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var s = Math.min(1, maxPx / Math.max(img.width, img.height));
-        var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
-        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-        res(cv.toDataURL('image/jpeg', q));
-      };
-      img.onerror = function () { rej(new Error('사진을 읽지 못했습니다.')); };
-      img.src = fr.result;
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var s = Math.min(1, maxPx / Math.max(img.width, img.height));
+      var cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', q));
     };
-    fr.onerror = function () { rej(new Error('사진을 읽지 못했습니다.')); };
-    fr.readAsDataURL(file);
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('사진을 읽지 못했습니다.')); };
+    img.src = url;
   });
 }
 var receiptCache = {};
@@ -7954,18 +7951,19 @@ function driverForm(id, file) {
     '<div><label class="lb">카톡 ID</label><input class="inp" id="dv-kakao" maxlength="100" autocapitalize="off" placeholder="있으면" value="' + esc(c ? c.kakao : '') + '"></div></div>' +
     '<div class="small muted mt4">라인은 누르면 바로 열려요. 카톡은 ID를 복사해 카톡을 열어 줘요(오픈채팅 링크를 넣으면 바로 열려요).</div>' +
     '<label class="lb">🚐 차량 번호</label><input class="inp" id="dv-carno" maxlength="30" placeholder="예: 1กข 1234 (번호판 그대로)" value="' + esc(c ? c.car_no : '') + '">' +
-    '<label class="lb">📷 차량 사진</label><div class="drv-ph"><div id="dv-cimg" class="drv-cimg big"></div><label class="btn">📷 찍기·고르기<input type="file" accept="image/*" id="dv-file" hidden></label></div><div class="small muted mt4" id="dv-cst">번호판이 보이게 찍으면 모두가 차를 쉽게 찾아요.</div>' +
+    '<label class="lb">📷 차량 사진</label><div class="drv-ph"><div id="dv-cimg" class="drv-cimg big"></div><div class="drv-phb"><label class="btn">📷 찍기<input type="file" accept="image/*" capture="environment" class="dv-file" hidden></label><label class="btn">🖼️ 고르기<input type="file" accept="image/*" class="dv-file" hidden></label></div></div><div class="small muted mt4" id="dv-cst">번호판이 보이게 찍으면 모두가 차를 쉽게 찾아요.</div>' +
     '<div class="row mt12" style="justify-content:space-between">' + (c ? '<button class="btn bad" id="dv-del">지우기</button>' : '<span></span>') +
     '<div class="row"><button class="btn" data-close>닫기</button><button class="btn pri" id="dv-save">저장</button></div></div>');
   var carPhoto = c ? (c.car_photo || '') : '', photoBusy = false;
   if (carPhoto) showReceipt(carPhoto, el('#dv-cimg', sh), 'thumb', '차량 사진');
   /* 사진 → 올리기 + 번호판 읽기(Gemini, 서버 recognize kind 'plate') → 차량 번호·메모(색·차종)가 비어 있으면 채움 (2026-12-13 사용자) */
   function usePhoto(f) {
-    photoBusy = true; el('#dv-cst', sh).textContent = '사진 줄이는 중…';
-    shrinkImage(f, 1600, 0.8).then(function (d) {
-      el('#dv-cimg', sh).innerHTML = '<img class="rimg" src="' + d + '">'; el('#dv-cst', sh).textContent = '사진 올리고 번호판 읽는 중…';
+    photoBusy = true; el('#dv-cst', sh).textContent = '사진 올리고 번호판 읽는 중… (10초쯤)';
+    var pv = URL.createObjectURL(f);   // 찍은 사진을 바로 보여 줌(줄이기·올리기는 뒤에서)
+    el('#dv-cimg', sh).innerHTML = '<img class="rimg" src="' + pv + '">';
+    shrinkImage(f, 1280, 0.8).then(function (d) {   // 한 번만 줄여 올리기·번호판 읽기에 같이 씀
       var up = call('uploadReceipt', { dataUrl: d, kind: 'car' });
-      var rd = shrinkImage(f, 1280, 0.8).then(function (sm) { return call('recognize', { kind: 'plate', dataUrl: sm }); }).then(function (x) { return x.result || {}; }, function () { return {}; });
+      var rd = call('recognize', { kind: 'plate', dataUrl: d }).then(function (x) { return x.result || {}; }, function () { return {}; });
       return Promise.all([up, rd]);
     }).then(function (a) {
       carPhoto = a[0].id; photoBusy = false;
@@ -7981,7 +7979,7 @@ function driverForm(id, file) {
       el('#dv-cst', sh).textContent = msg + ' · [저장]을 눌러 주세요';
     }).catch(function (e) { photoBusy = false; el('#dv-cst', sh).textContent = '사진 올리기 실패: ' + (e.message || e); });
   }
-  el('#dv-file', sh).onchange = function () { var f = this.files && this.files[0]; if (f) usePhoto(f); };
+  [].forEach.call(sh.querySelectorAll('.dv-file'), function (inp) { inp.onchange = function () { var f = this.files && this.files[0]; if (f) usePhoto(f); this.value = ''; }; });
   if (file) { usePhoto(file); setTimeout(function () { el('#dv-carno', sh).scrollIntoView({ block: 'start' }); }, 50); }   // 찍고 들어오면 사진·번호 칸이 보이게
   el('#dv-save', sh).onclick = function () {
     var b = this, v = function (k) { return el('#dv-' + k, sh).value.trim(); };
