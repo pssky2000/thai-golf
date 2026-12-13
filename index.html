@@ -495,10 +495,15 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-chk{display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:4px;align-items:start;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--pri) 35%,transparent)}
 .dm-chk .f{font-style:normal;line-height:1.45}
 .dm-chk>span:not(.f){line-height:1.45;min-width:0}
-.dm-days{flex-wrap:wrap}
-.dm-days .chip{cursor:pointer;border:1.5px solid transparent}
-.dm-days .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-.dm-sch{background:rgba(127,127,127,.1);border-radius:12px;padding:10px 12px;margin:8px 0 6px}
+.dm-ftab{display:flex;gap:3px;margin-top:4px;align-items:flex-end}   /* 날짜 = 폴더 탭 (2026-12-13 사용자) */
+.dm-ftab button{flex:1 1 0;min-width:0;border:0;border-top:3px solid transparent;border-radius:10px 10px 0 0;background:rgba(127,127,127,.05);color:var(--muted);font:inherit;font-size:calc(13px*var(--fs));font-weight:600;padding:7px 0 6px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.dm-ftab button b{display:block;font-size:calc(15px*var(--fs));font-weight:700;color:inherit}
+.dm-ftab button:not(.on){opacity:.75}
+.dm-ftab button.on{background:rgba(127,127,127,.14);color:var(--pri);border-top-color:var(--pri);padding-top:9px}
+.dm-sch{background:rgba(127,127,127,.14);border-radius:12px;padding:10px 12px;margin:8px 0 6px}
+.dm-ftab+.dm-sch{margin-top:0;border-radius:0 0 12px 12px}
+.dm-ftab:has(button:first-child.on)+.dm-sch{border-top-left-radius:0}
+.dm-ftab:has(button:last-child.on)+.dm-sch{border-top-right-radius:0}
 .dm-row{padding:5px 0;border-bottom:1px dashed var(--line)}
 .dm-row:last-child{border-bottom:0}
 .dm-row.tm{display:grid;grid-template-columns:3.3em minmax(0,1fr);gap:8px;align-items:start}
@@ -1313,7 +1318,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-269';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-270';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -8008,7 +8013,9 @@ function dmDrag(box, sel, onDrop) {
 }
 function drvMsgSheet(tab, pick, keep) {
   var ob = keep && el('.dm-body', document), otop = ob ? ob.scrollTop : 0;
-  var pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', ds = dates(), today = localNow().date;
+  var pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', today = localNow().date;
+  /* 차(move)를 타는 날만 — 귀국일(12/20)처럼 기사님이 필요 없는 날은 뺌 (2026-12-13 사용자) */
+  var ds = dates().filter(function (d) { return itemsOf(d).some(function (it) { return it.type === 'move' && it.time && inThai(it); }); });
   tab = tab || 'msg'; if (tab === 'day' && !pick) pick = ds.indexOf(today) >= 0 ? today : ds[0];
   var txt = '', body = '';
   var list = drvList();
@@ -8028,12 +8035,13 @@ function drvMsgSheet(tab, pick, keep) {
         (canDel ? '<button type="button" class="del" data-dmdel="' + esc(m.k) + '" aria-label="지우기">🗑️</button>' : '') + '</div>';
     }).join('') + '<button type="button" class="btn w100 dm-add" data-dmadd>＋ 새 말 넣기</button><div class="small muted mt4">한국어로 적으면 태국어로 바꿔 줘요.</div>';
   } else {
-    body = '<div class="chips dm-days">' + ds.map(function (d) { return '<button type="button" class="chip' + (d === pick ? ' on' : '') + '" data-dmd="' + d + '">' + md(d) + ' ' + wd(d) + '</button>'; }).join('') +
-      '<button type="button" class="chip' + (pick === 'all' ? ' on' : '') + '" data-dmd="all">📅 전체</button></div>';
+    body = '<div class="dm-ftab">' + ds.map(function (d) { return '<button type="button" class="' + (d === pick ? 'on' : '') + '" data-dmd="' + d + '"><b>' + md(d) + '</b>' + wd(d) + '</button>'; }).join('') +
+      '<button type="button" class="' + (pick === 'all' ? 'on' : '') + '" data-dmd="all"><b>전체</b>📅</button></div>';
     var rows = drvSchedRows(pick === 'all' ? ds : [pick], pol);
     txt = drvSched(pick === 'all' ? ds : [pick], pol);
     body += '<div class="dm-sch">' + rows.map(function (r) {
       if (r.gap) return '<div class="dm-gap"></div>';
+      if (r.day && pick !== 'all') return '';   // 하루만 볼 땐 탭에 날짜가 있으니 띠 생략
       if (r.day) return '<div class="dm-row dy"><b>' + esc(r.ko) + '</b><span>' + esc(r.th.replace(/^📅\s*/, '')) + '</span></div>';   // 날짜 띠 (2026-12-13 사용자: 날짜 구분이 잘 안 됨)
       // 시간은 왼쪽 칸, 태국어·한국어·지도는 오른쪽 칸에 줄맞춤 (2026-12-13 사용자)
       return '<div class="dm-row' + (r.head ? ' hd' : '') + (r.t ? ' tm' : '') + '">' + (r.t ? '<div class="t">' + esc(r.t) + '</div>' : '') +
