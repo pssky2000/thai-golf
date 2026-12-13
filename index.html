@@ -490,6 +490,8 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-ed button.del{border-color:transparent}
 .dm-add{border-style:dashed !important;white-space:normal}
 .dm-th{display:block;margin:6px 0 4px;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.5}
+.dm-it .dm-en{display:block;margin-top:3px}
+.dm-it .dm-th+.small{display:block;margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--pri) 35%,transparent)}
 .dm-days{flex-wrap:wrap}
 .dm-days .chip{cursor:pointer;border:1.5px solid transparent}
 .dm-days .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
@@ -1302,7 +1304,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-261';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.13-263';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7954,6 +7956,7 @@ function drvSched(dates, pol) {
   return out.join('\n');
 }
 /* 꾹 눌러(0.45초) 끌어 순서 바꾸기 (2026-12-13 사용자: 화살표는 어수선) — 손가락이 움직이면 그냥 스크롤, 끄는 중엔 스크롤 막음, 위·아래 끝에 가면 저절로 스크롤 */
+var DM_EN = {};
 function dmDrag(box, sel, onDrop) {
   if (!box) return;
   var t = null, it = null, sx = 0, sy = 0, y = 0, on = false, roll = null, eat = false;
@@ -8002,7 +8005,7 @@ function drvMsgSheet(tab, pick, keep) {
     body = '<div class="row between" style="align-items:center;gap:8px"><div class="dm-hint" style="margin:0">꾹 눌러 끌면 순서가 바뀌어요</div><button type="button" class="btn sm dm-edbtn" style="margin:0" data-dmtab="edit">✏️ 말 넣기 · 지우기</button></div><div class="mt8"></div>' + list.map(function (m) {
       var on = m.k === pick;
       return '<button type="button" class="dm-it' + (on ? ' on' : '') + '" data-dmi="' + esc(m.k) + '"><b>' + esc(m.t) + '</b>' +
-        (on ? '<span class="dm-th">' + esc(drvMsgTh(m, pol)) + '</span><span class="small muted">' + esc(drvMsgKo(m, pol)) + '</span>' : '') + '</button>';
+        (on ? '<span class="dm-th">' + esc(drvMsgTh(m, pol)) + '</span><span class="small muted">' + esc(drvMsgKo(m, pol)) + '</span><span class="small muted dm-en">🇺🇸 <i>영어로 확인 중…</i></span>' : '') + '</button>';
     }).join('');
     list.forEach(function (m) { if (m.k === pick) txt = drvMsgTh(m, pol); });
   } else if (tab === 'edit') {
@@ -8048,6 +8051,13 @@ function drvMsgSheet(tab, pick, keep) {
   if (tab === 'edit' && pick === 'end') { var lb = el('.dm-body', sh); if (lb) setTimeout(function () { lb.scrollTop = lb.scrollHeight; }, 30); }
   els('[data-dmd]', sh).forEach(function (b) { b.onclick = function () { drvMsgSheet('day', b.dataset.dmd); }; });
   var on = !keep && el('.dm-it.on', sh); if (on) on.scrollIntoView({ block: 'nearest' });
+  /* 검증: 보내는 태국어를 영어로 다시 바꿔 뜻 확인 (2026-12-13 사용자) — 한 번 받은 건 기억 */
+  var enBox = el('.dm-en', sh);
+  if (enBox && txt) {
+    var enShow = function (v) { enBox.innerHTML = v ? '🇺🇸 ' + esc(v) : ''; enBox.style.display = v ? '' : 'none'; };
+    if (DM_EN[txt]) enShow(DM_EN[txt]);
+    else gtx(txt, 'th', 'en').then(function (v) { DM_EN[txt] = v; if (enBox.isConnected) enShow(v); }, function () { if (enBox.isConnected) enShow(''); });
+  }
   if (keep) { var nb = el('.dm-body', sh); if (nb) nb.scrollTop = otop; }   // 끌어 옮긴 뒤 보던 자리 그대로
   els('[data-dmsend]', sh).forEach(function (b) {
     b.onclick = function () {
