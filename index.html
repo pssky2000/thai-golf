@@ -487,7 +487,8 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-ed .by{font-weight:400;font-size:.8em;color:var(--muted)}
 .dm-ed button{flex:none;min-width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:calc(16px*var(--fs));cursor:pointer}
 [data-dmi],[data-dmk]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dm-drag{border-color:var(--pri) !important;background:var(--pri-soft) !important;box-shadow:0 6px 18px rgba(0,0,0,.45);transform:scale(1.02);position:relative;z-index:2}
+.dm-drag{border-color:var(--pri) !important;background:linear-gradient(var(--pri-soft),var(--pri-soft)),var(--card) !important;box-shadow:0 8px 22px rgba(0,0,0,.45);position:relative;z-index:2}
+.dm-dragging [data-dmi]:not(.dm-drag),.dm-dragging [data-dmk]:not(.dm-drag){transition:transform .18s ease;will-change:transform}
 .dm-hint{font-size:calc(12.5px*var(--fs));color:var(--muted);margin:0 0 8px}
 .dm-ed button.del{border-color:transparent}
 .dm-add{border-style:dashed !important;white-space:normal}
@@ -512,6 +513,8 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .dm-row .ko{color:var(--sub);font-size:calc(13px*var(--fs));line-height:1.4}
 .dm-row .mp{color:var(--pri);font-size:calc(12px*var(--fs))}
 .dm-row.hd .th{color:var(--pri)}
+.dm-row.nt{margin:4px 0 2px 3.3em;padding:8px 10px;border:1.5px dashed #e8a33d;border-radius:10px;background:rgba(232,163,61,.1)}
+.dm-row.nt .th{font-size:calc(14px*var(--fs))}
 .dm-gap{height:6px}
 .dm-row.dy{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:16px -12px 6px;padding:9px 12px;background:var(--pri);color:#fff;border-bottom:0}
 .dm-row.dy:first-child,.dm-gap+.dm-row.dy{margin-top:10px}
@@ -1318,7 +1321,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.13-270';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.14-271';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7961,6 +7964,8 @@ function drvSchedRows(dates, pol) {
       var thb = (it.type === 'move' && !it.place ? 'ออกเดินทาง' : TH_TYPE[it.type] || 'แวะ') + (nm ? ' · ' + nm : ''), kob = it.title + (it.display || it.place ? ' · ' + (it.display || it.place) : '');
       rows.push({ t: it.time, thb: thb, kob: kob, th: it.time + ' ' + thb, ko: it.time + ' ' + kob, map: map && key !== last ? map : '' });
       last = key;
+      /* 9홀 추가가 걸린 골프 일정(메모에 '9홀 추가')이면 기사님께 미리 알림 — 가능하면, 현장 확인 (2026-12-14 사용자) */
+      if (it.type === 'golf' && /9홀 추가/.test(it.memo || '')) rows.push({ note: 1, th: '⛳ ถ้าเป็นไปได้ เราอาจจะเล่นเพิ่มอีก 9 หลุม' + E + ' ต้องถามสนามกอล์ฟก่อน ถ้าได้จะเสร็จช้ากว่าเดิมประมาณ 2 ชั่วโมง' + E + ' ตัดสินใจแล้วจะบอกอีกที' + E, ko: '⛳ 가능하면 9홀 더 칠 수도 있어요. 골프장에 먼저 물어봐야 해요. 되면 2시간쯤 늦게 끝나요. 정해지면 다시 알려 드릴게요.' });
     });
     if (cut) rows.push({ th: '(หลังจากนี้ไม่ต้องใช้รถ' + E + ')', ko: '(이후는 차 필요 없어요)' });
   });
@@ -7975,36 +7980,62 @@ function drvSched(dates, pol) {
 /* 꾹 눌러(0.45초) 끌어 순서 바꾸기 (2026-12-13 사용자: 화살표는 어수선) — 손가락이 움직이면 그냥 스크롤, 끄는 중엔 스크롤 막음, 위·아래 끝에 가면 저절로 스크롤 */
 var DM_EN = {};
 function dmDrag(box, sel, onDrop) {
+  /* 꾹 눌러 끌기 — 잡은 칸은 손가락을 그대로 따라오고, 다른 칸은 미끄러지듯 비켜 줌 (2026-12-14 사용자: 뚝뚝 끊김) */
   if (!box) return;
-  var t = null, it = null, sx = 0, sy = 0, y = 0, on = false, roll = null, eat = false;
+  var t = null, it = null, sx = 0, sy = 0, y = 0, on = false, roll = null, eat = false, raf = 0;
+  var list = [], from = 0, to = 0, step = 0, sc0 = 0, mids = [];
   var key = function (e) { return e.dataset.dmi || e.dataset.dmk; };
-  var place = function () {
-    var r = box.getBoundingClientRect();
-    els(sel, box).forEach(function (o) {
-      if (o === it) return; var b = o.getBoundingClientRect(), mid = b.top + b.height / 2;
-      if (y < mid && it.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_PRECEDING) o.parentNode.insertBefore(it, o);
-      else if (y > mid && it.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING) o.parentNode.insertBefore(it, o.nextSibling);
+  var draw = function () {
+    raf = 0; if (!on) return;
+    var dy = y - sy + box.scrollTop - sc0, c = mids[from] + dy;
+    to = from;
+    list.forEach(function (o, i) {
+      if (i === from) return;
+      var sh = 0;
+      if (i > from && c > mids[i]) { sh = -step; to = Math.max(to, i); }
+      else if (i < from && c < mids[i]) { sh = step; to = Math.min(to, i); }
+      o.style.transform = sh ? 'translateY(' + sh + 'px)' : '';
     });
+    it.style.transform = 'translateY(' + dy + 'px) scale(1.02)';
+    var r = box.getBoundingClientRect(), d = y < r.top + 50 ? -8 : y > r.bottom - 50 ? 8 : 0;
     clearInterval(roll); roll = null;
-    var d = y < r.top + 50 ? -10 : y > r.bottom - 50 ? 10 : 0;
-    if (d) roll = setInterval(function () { box.scrollTop += d; place(); }, 30);
+    if (d) roll = setInterval(function () { var s0 = box.scrollTop; box.scrollTop += d; if (box.scrollTop !== s0) ask(); }, 16);
   };
+  var ask = function () { if (!raf) raf = requestAnimationFrame(draw); };
   var stop = function () {
-    clearTimeout(t); t = null; clearInterval(roll); roll = null;
+    clearTimeout(t); t = null; clearInterval(roll); roll = null; cancelAnimationFrame(raf); raf = 0;
     if (!on) { it = null; return; }
-    on = false; it.classList.remove('dm-drag'); eat = true; setTimeout(function () { eat = false; }, 450);
-    var moved = key(it); it = null;
-    onDrop(els(sel, box).map(key), moved);
+    on = false; eat = true; setTimeout(function () { eat = false; }, 450);
+    var keys = list.map(key), moved = key(it), k = keys.splice(from, 1)[0];
+    keys.splice(to, 0, k);
+    var done = function () {
+      list.forEach(function (o) { o.style.transition = ''; o.style.transform = ''; o.classList.remove('dm-drag'); });
+      box.classList.remove('dm-dragging'); it = null;
+      onDrop(keys, moved);
+    };
+    /* 놓은 자리로 살짝 미끄러져 들어간 뒤 새 순서로 */
+    it.style.transition = 'transform .15s ease-out';
+    it.style.transform = 'translateY(' + (to - from) * step + 'px)';
+    setTimeout(done, 150);
   };
   box.addEventListener('pointerdown', function (e) {
-    var o = e.target.closest(sel); if (!o || e.target.closest('[data-dmdel]') || (e.button && e.pointerType === 'mouse')) return;
+    var o = e.target.closest(sel); if (!o || on || e.target.closest('[data-dmdel]') || (e.button && e.pointerType === 'mouse')) return;
     it = o; sx = e.clientX; sy = y = e.clientY;
-    t = setTimeout(function () { on = true; it.classList.add('dm-drag'); try { navigator.vibrate && navigator.vibrate(25); } catch (x) {} }, 450);
+    t = setTimeout(function () {
+      list = els(sel, box); from = to = list.indexOf(it); if (from < 0) { it = null; return; }
+      var rs = list.map(function (x) { return x.getBoundingClientRect(); });
+      mids = rs.map(function (r) { return r.top + r.height / 2; });
+      var gap = rs.length > 1 ? Math.max(0, rs[1].top - rs[0].bottom) : 0;
+      step = rs[from].height + gap; sc0 = box.scrollTop;
+      on = true; box.classList.add('dm-dragging'); it.classList.add('dm-drag');
+      try { navigator.vibrate && navigator.vibrate(25); } catch (x) {}
+      ask();
+    }, 450);
   });
   box.addEventListener('pointermove', function (e) {
     if (!it) return; y = e.clientY;
     if (!on) { if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) { clearTimeout(t); t = null; it = null; } return; }
-    e.preventDefault(); place();
+    e.preventDefault(); ask();
   });
   box.addEventListener('touchmove', function (e) { if (on) e.preventDefault(); }, { passive: false });   // 끄는 중엔 목록이 스크롤되지 않게
   box.addEventListener('pointerup', stop); box.addEventListener('pointercancel', stop);
@@ -8044,7 +8075,7 @@ function drvMsgSheet(tab, pick, keep) {
       if (r.day && pick !== 'all') return '';   // 하루만 볼 땐 탭에 날짜가 있으니 띠 생략
       if (r.day) return '<div class="dm-row dy"><b>' + esc(r.ko) + '</b><span>' + esc(r.th.replace(/^📅\s*/, '')) + '</span></div>';   // 날짜 띠 (2026-12-13 사용자: 날짜 구분이 잘 안 됨)
       // 시간은 왼쪽 칸, 태국어·한국어·지도는 오른쪽 칸에 줄맞춤 (2026-12-13 사용자)
-      return '<div class="dm-row' + (r.head ? ' hd' : '') + (r.t ? ' tm' : '') + '">' + (r.t ? '<div class="t">' + esc(r.t) + '</div>' : '') +
+      return '<div class="dm-row' + (r.head ? ' hd' : '') + (r.note ? ' nt' : '') + (r.t ? ' tm' : '') + '">' + (r.t ? '<div class="t">' + esc(r.t) + '</div>' : '') +
         '<div><div class="th">' + esc(r.t ? r.thb : r.th) + '</div><div class="ko">' + esc(r.t ? r.kob : r.ko) + '</div>' + (r.map ? '<div class="mp">📍 지도 링크</div>' : '') + '</div></div>';
     }).join('') + '</div><div class="small muted">위 굵은 줄(태국어)과 📍 지도 링크만 보내요. 회색 한국어는 우리가 확인하는 뜻이에요.</div>';
   }
