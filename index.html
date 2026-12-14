@@ -74,6 +74,7 @@ a{color:var(--pri)}
 .between{justify-content:space-between}
 .wrap-row{flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:44px;white-space:nowrap}
+.btn.w100{white-space:normal}   /* 꽉 찬 단추는 글이 길면 줄바꿈 — 아주 크게 글씨에서 '기사님께 이날 일정 보내기'가 화면 밖으로 나가 옆으로 밀리던 것 (12.14-277 최종 점검) */
 .row>.btn{flex-shrink:0}
 .tgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .tgrid button{min-height:42px;padding:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:min(calc(15px*var(--fs)),4.6vw);font-variant-numeric:tabular-nums}
@@ -1321,7 +1322,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.14-276';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.14-277';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
