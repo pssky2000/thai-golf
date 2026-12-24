@@ -447,6 +447,9 @@ html.qcam-on body{overflow:hidden}
 .bank-split{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .bank-split .bs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(16px*var(--fs));color:#2f6fd0;margin-top:2px}   /* 계좌·세이프박스: 같은 크기, 합계(흰색)와 다른 색 */
 .bank-split .bs-row b{font-weight:700}
+.air-g{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.air-g>div{margin-left:12px}
+.air-1>div>div:first-child{font-weight:700}
 /* 🆘 돌발상황 (2026-12-24) */
 .sos-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:2px solid var(--bad);color:var(--ink);font:inherit;cursor:pointer}
 .sos-card b{color:var(--bad)}
@@ -1335,7 +1338,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-281';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-282';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -8255,6 +8258,15 @@ function contactRow(c) {
     '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(sub) + '</div>' +
     '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + telHref(c.phone) + '">' + esc(c.phone) + '</a></div></div>';
 }
+/* 항공사 칸: 같은 항공사(이름 첫 낱말)가 둘 이상이면 항공사 이름을 한 번만 쓰고 그 안에 지점을 들여 씀 (2026-12-24 사용자) */
+function airlineRows(list) {
+  var by = {}, order = [];
+  list.forEach(function (c) { var k = String(c.name).split(' ')[0]; if (!by[k]) { by[k] = []; order.push(k); } by[k].push(c); });
+  return order.map(function (k) {
+    if (by[k].length < 2) return '<div class="air-1">' + contactRow(by[k][0]) + '</div>';
+    return '<div class="air-g"><b>' + esc(k) + '</b>' + by[k].map(function (c) { return contactRow(Object.assign({}, c, { name: String(c.name).slice(k.length).trim() || k })); }).join('') + '</div>';
+  }).join('');
+}
 /* 🆘 돌발상황 (2026-12-24 사용자: 회원 한 분이 조기 귀국 — 타이항공 한국지사에 거니 말이 잘 통했고, 타이항공 자리가 없어 대한항공으로 귀국).
    번호는 코드에 적지 않고 시트 '연락처'의 group '항공사'·'대사관'·'태국 긴급'·'비상'에서 읽음 → 다음 여행은 시트만 바꾸면 됨 */
 function sosOpen(open) {
@@ -8264,7 +8276,7 @@ function sosOpen(open) {
   var ord = memberNames(), at = function (v) { var i = ord.indexOf(vInfo(v).owner); return i < 0 ? 99 : i; };
   var tks = liveVouchers().filter(function (v) { return vInfo(v).kind === 'flight'; }).sort(function (a, b) { return at(a) - at(b); });
   var tkHtml = st(1, '예약번호와 여권 영문 이름 준비', tks.length ? '이름을 누르면 항공권이 열려요.' : '전자항공권에 있어요.') +
-    (tks.length ? '<div class="sos-tks">' + tks.map(function (v) { return '<button type="button" class="btn sm" data-sostk="' + esc(v.id) + '">' + esc(vInfo(v).owner || vInfo(v).title) + '</button>'; }).join('') + '</div>' : '');
+    (tks.length ? '<div class="sos-tks">' + tks.map(function (v) { return '<button type="button" class="btn sm pri" data-sostk="' + esc(v.id) + '">' + esc(vInfo(v).owner || vInfo(v).title) + '</button>'; }).join('') + '</div>' : '');
   var back = (S.D.flights || []).filter(function (f) { return String(f.dir).indexOf('오는') >= 0; })[0];
   var air = back ? esc(back.airline) : '항공사';
   // 우리가 탈 항공사(이름이 '항공' 시트의 항공사로 시작)와 다른 항공사를 나눔: 다른 항공사는 3번에만 (2026-12-24 사용자)
@@ -8278,7 +8290,7 @@ function sosOpen(open) {
       st(2, air + ' <u>한국지사</u>에 먼저 전화', (back ? '「' + md(back.date) + ' ' + esc(back.flight) + ' ' + esc(back.from) + '→' + esc(back.to) + ' 편을 앞당기고 싶어요」 ' : '') + '자리가 있는지, 더 낼 돈, 안 탈 때 환불까지 한 번에 물어보세요.') +
       airOurs +
       st(3, '자리가 없거나 비싸면 다른 항공사 편도', '대한항공 같은 다른 항공사 값을 같이 보세요. 새 표를 산 뒤에 원래 표를 취소하세요.') + airEtc +
-      '<a class="btn sos-go" target="_blank" rel="noopener" href="' + esc(find) + '">🔎 구글에서 귀국편 찾기</a>' +
+      '<a class="btn pri sos-go" target="_blank" rel="noopener" href="' + esc(find) + '">🔎 구글에서 귀국편 찾기</a>' +
       st(4, '원래 표는 출발 전에 꼭 취소', '말없이 안 타면 환불이 줄거나 수수료가 더 붙을 수 있어요.') +
       st(5, '공항 가는 차 부르기', '비행기 출발 3시간 전 도착이 안전해요. 그랩이나 예약한 차량 회사에 부탁하세요.') +
       st(6, '남은 골프·차량·숙소 인원 줄이기', '돌려받을 수 있는 돈(캐디피·카트비 등)이 있는지도 물어보세요.') + by('비상', function (c) { return !/공항\s*미팅/.test(c.name); }) +   // 공항 미팅 담당 = 도착 날 마중 나오는 분이라 여기서는 뺌 (2026-12-24)
@@ -8358,12 +8370,11 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
     '<div class="row between" style="flex-wrap:nowrap;align-items:center;margin-top:2px"><div class="small muted f1 mw0">' + esc(s.hotel_memo || '') + '</div>' +
     '<a class="btn sm pri" style="white-space:nowrap;flex-shrink:0" href="' + tel(s.hotel_phone) + '">' + esc(s.hotel_phone) + '</a></div></div></div>' : '';   // 숙소 전화도 연락처에 (2026-12-06)
   var callHtml = hotelCall + Object.keys(groups).filter(function (g) { return g !== '인솔' && g !== CALL_ME && g !== '기사님'; }).map(function (g) {
-      return '<div class="card"><b>📞 ' + esc(g) + '</b>' + groups[g].map(function (c) {
-        return contactRow(c);
-      }).join('') + '</div>';
+      return '<div class="card"><b>📞 ' + esc(g) + '</b>' + (g === '항공사' ? airlineRows(groups[g]) : groups[g].map(contactRow).join('')) + '</div>';
     }).join('');
-  if (only) return crewHtml || '<div class="card small muted">우리 일행 연락처가 아직 없어요.</div>';   // 아래 메뉴 📞 = 인솔·우리 일행만
-  if (tab === 'call') return tabs + '<button class="card sos-card" data-sos=""><b>🆘 돌발상황</b><span class="small">조기 귀국 · 병원 · 사고·도난 · 여권 분실 ›</span></button>' + callHtml + drvHtml;
+  var sosCard = '<button class="card sos-card" data-sos=""><b>🆘 돌발상황</b><span class="small">조기 귀국 · 병원 · 사고·도난 · 여권 분실 ›</span></button>';   // 아래 메뉴 📞와 정보 › 연락처 두 곳 모두 맨 위 (2026-12-24 사용자)
+  if (only) return sosCard + (crewHtml || '<div class="card small muted">우리 일행 연락처가 아직 없어요.</div>');   // 아래 메뉴 📞 = 인솔·우리 일행만
+  if (tab === 'call') return tabs + sosCard + callHtml + drvHtml;
   var html = tabs +
     '<div class="card home-guide"><b>📱 홈 화면에 앱 아이콘 만들기</b>' +
       '<p class="small muted" style="margin:4px 0">한 번만 해 두면 카톡 링크를 찾지 않고 아이콘만 눌러 바로 열립니다.</p>' +
