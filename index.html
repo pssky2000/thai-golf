@@ -1345,7 +1345,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-287';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-288';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4309,7 +4309,9 @@ function menuCan(it) { return !!(S.me && S.me.isAdmin && !isRO() && it.type === 
 function menuFind(it, force) {
   if (MENU_BUSY[it.id]) return;
   MENU_BUSY[it.id] = 1; delete MENU_FAIL[menuCntKey(it)]; menuRedraw(it.id);
-  callRaw('menuFind', { id: it.id, force: !!force }).then(function (r) {
+  /* 폰 화면이 꺼지거나 하면 답이 안 올 수 있어 4분까지만 기다림 (서버가 찾아 뒀으면 다시 누를 때 바로 나옴) */
+  var limit = new Promise(function (ok, no) { setTimeout(function () { no(new Error('너무 오래 걸려 멈췄어요. 다시 눌러 주세요.')); }, 240000); });
+  Promise.race([limit, callRaw('menuFind', { id: it.id, force: !!force })]).then(function (r) {
     S.D.menus = (S.D.menus || []).filter(function (m) { return m.key !== r.menu.key; }).concat([r.menu]); saveCache();
     delete MENU_BUSY[it.id]; menuRedraw(it.id); toast('🍴 ' + (it.display || it.place) + ' 추천 메뉴를 넣었어요');
   }).catch(function (e) {
