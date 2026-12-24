@@ -376,6 +376,25 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .tygrid button .e{font-size:calc(24px*var(--fs));line-height:1.1}
 .tygrid button.on{border:2px solid var(--pri);background:var(--pri-soft);font-weight:700}
 .it .chg{font-size:calc(12px*var(--fs));color:var(--warn);font-weight:700}
+/* 제목 ↔ 입력 내용 위계 (2026-12-24 사용자): 제목은 크고 굵게 + 초록 막대, 묶음 사이는 선, 내용은 보통 굵기로 안쪽에 */
+.fsec{padding:14px 0 16px 13px;border-top:1px solid var(--line)}.fsec:first-of-type{border-top:0;padding-top:6px}
+.fl{position:relative;font-size:calc(17px*var(--fs));font-weight:800;color:var(--ink);line-height:1.3;margin:0 0 8px}
+.fl:before{content:'';position:absolute;left:-13px;top:.12em;bottom:.12em;width:4px;border-radius:2px;background:var(--pri)}
+.fsec .inp,.fsec .tyrow .btn{font-size:calc(16px*var(--fs));font-weight:400}.fl .ask{color:var(--warn);margin-left:6px;font-size:calc(13px*var(--fs));font-weight:700}
+.tyrow{display:flex;gap:6px}.tyrow .btn{flex:none;padding:0 12px;white-space:nowrap}.tyrow .inp{flex:1;min-width:0}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fchip{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:3px 11px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--sub);font:inherit;font-size:calc(13px*var(--fs));cursor:pointer}
+.fchip.on{color:var(--ink);border-color:var(--pri);background:var(--pri-soft);font-weight:700}
+.fchip input{position:absolute;opacity:0;width:1px;height:1px}.fchip:focus-within{outline:2px solid var(--pri)}
+.plmeta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.plmeta .btn{flex:none}
+#e-pickbox:not(:empty),#e-res:not(:empty){margin-top:10px}
+.vu-r{padding:12px 0;border-top:1px solid var(--line)}.vu-r:first-child{border-top:0;padding-top:6px}.vu-f{word-break:break-all;margin-top:2px}
+.vu-h{display:flex;gap:10px;align-items:flex-start}.vu-h .f1{min-width:0}.vu-h .ic{font-size:calc(24px*var(--fs));line-height:1.2}.vu-h .btn{flex:none}
+.vu-t{font-size:calc(18px*var(--fs));font-weight:800;color:var(--ink);line-height:1.3}.vu-w{font-size:calc(15px*var(--fs));color:var(--pri);font-weight:700}
+.vu-e{padding:2px 0 4px}.vu-k{display:flex;flex-wrap:wrap;gap:6px}
+.vu-x{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:calc(14px*var(--fs));line-height:1.45}
+.vo-r{text-align:right;margin-bottom:12px}.vo-r .vrow{text-align:left;margin-bottom:4px}
+.vup-s{margin-top:8px;display:inline-flex}.vup-b{width:100%;justify-content:center;display:flex;margin:8px 0}
 .fstep{margin-top:20px}.fstep:first-of-type{margin-top:6px}
 .fsh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:calc(16px*var(--fs));margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid var(--line);color:var(--ink)}
 .fsh i{font-style:normal;flex:0 0 auto;width:calc(22px*var(--fs));height:calc(22px*var(--fs));border-radius:50%;background:var(--warn);color:var(--warn-ink);font-weight:800;font-size:calc(13px*var(--fs));display:flex;align-items:center;justify-content:center}
@@ -1352,7 +1371,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-291';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-293';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1669,7 +1688,7 @@ function settleFirst() {
 function loadAll() {
   return call('data').then(function (d) {
     if (S.queue.length && S.D) d.scores = S.D.scores;
-    S.D = d; S.me = d.me; saveCache(); setTimeout(resumeOrig, 1500);
+    S.D = d; S.me = d.me; saveCache(); setTimeout(resumeOrig, 1500); setTimeout(voucherShareIn, 300);
     if (!S.boot) S.boot = { trip_title: d.settings.trip_title, start_date: d.settings.start_date, end_date: d.settings.end_date, pin_len: Number(d.settings.pin_len || 4), members: d.members.map(function (m) { return m.name; }) };
     if (!S.tab) S.tab = defaultTab();
     if (!S.fx) fxFromCache();
@@ -3657,7 +3676,7 @@ function golfDay(date) {
       '<span class="small">' + (today ? '오늘' : md(date) + '(' + wd(date) + ')') + ' 골프장</span>' +
       '<b>' + esc(nameOf(g) || g.title) + '</b>' +
       '<span class="small">' + (g.time ? '티오프 ' + esc(g.time) : esc(g.title)) + '</span></span><span class="gx">›</span></button>';
-  }).join('') + (vs.length ? '<div class="gb-v"><div class="small muted gb-vh">📄 골프·차량 바우처</div>' + vs.map(vRow).join('') + '</div>' : '') + '</div>';
+  }).join('') + (vs.length ? '<div class="gb-v"><div class="small muted gb-vh">📄 골프·차량 바우처</div>' + vs.map(vRow).join('') + (S.me && S.me.isAdmin && canVoucherUp() ? vPickBtn('btn sm vup-s', '📥 새것 넣기') : '') + '</div>' : '') + '</div>';
 }
 
 /* 🌤️ 날씨 (2026-12-03 사용자: 가는 날·오는 날은 한국 날씨와 현지 날씨를 같이, 현지 일정은 현지 날씨만, 어디 날씨인지 작게)
@@ -4350,7 +4369,8 @@ var MENU_D = {
   '찜쭘': { d: '작은 항아리에 허브 육수를 끓여 고기·채소를 데쳐 먹음', w: 'en:Chim chum' }
 };
 function menuFill(r) {
-  r.items.forEach(function (m) { var x = MENU_D[String(m.ko || '').trim()]; if (x && !m.d) { m.d = x.d; if (x.w && !m.w) m.w = x.w; } });
+  r.items.forEach(function (m) { if (/[가-힣]/.test(m.th || '')) m.th = '';   // 'กิมจิ찌개'처럼 한글이 섞인 태국어 이름은 숨김
+    var x = MENU_D[String(m.ko || '').trim()]; if (x && !m.d) { m.d = x.d; if (x.w && !m.w) m.w = x.w; } });
   return r;
 }
 function menuOf(it) {
@@ -4565,7 +4585,7 @@ function openItem(id) {
   els('[data-iex]', sh).forEach(function (b) { b.onclick = function () { var e = (S.D.expenses || []).filter(function (x) { return x.id === b.dataset.iex; })[0]; if (e) { nextSheetRet = function () { openItem(id); }; expenseForm(e); } }; });
   if (el('#ireco', sh)) el('#ireco', sh).onclick = function () {
     editItem(it);
-    setTimeout(function () { var b = document.getElementById('e-rb'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } }, 350);
+    setTimeout(function () { var t = document.getElementById('e-recot'), b; if (t && !t.classList.contains('on')) t.click(); b = document.getElementById('e-rb'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } }, 350);
   };
   var backHere = function () { nextSheetRet = function () { openItem(id); }; };   // 수정·요청·삭제 창을 닫으면 이 창으로
   if (el('#iplace', sh)) el('#iplace', sh).onclick = function () { backHere(); placeLinkSheet(it); };
@@ -4754,27 +4774,30 @@ function editItem(it, preset) {
   var ty0 = TYPES[it.type] ? it.type : (isNew ? '' : 'etc');   // 새 일정은 아무 종류도 안 고른 상태
   var html =
     '<h3>' + (isNew ? '＋ 일정 추가' : '✏️ 일정 수정') + '</h3>' +
-    /* 2026-12-11 사용자: 쓰기가 어수선해서 헷갈림 → ① 무엇 ② 언제 ③ 어디 ④ 메모 순서, 끝 시각·고정은 ② 언제 밑, 짧은 이름은 ③ 어디서 밑 (2026-12-11 사용자: 더 보기 대신 해당 항목 밑에) */
-    '<div class="fstep"><div class="fsh"><i>1</i>무엇을 하나요?' + (ty0 ? '' : ' <span class="small muted ask">(골라 주세요)</span>') + '</div>' +
-      '<input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
-      '<label class="lb">제목 <span class="small muted">(종류를 고르면 저절로 채워져요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁"></div>' +
-    '<div class="fstep"><div class="fsh"><i>2</i>언제?</div>' +
-      '<div class="row"><div class="f1"><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
-      '<div class="f1"><input class="inp" id="e-time" readonly placeholder="🕐 시각 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
+    /* 2026-12-24 사용자: 복잡하고 어수선함, 이름 칸이 왜 둘인가 → 한 화면에: 종류+제목 한 줄 / 날짜+시각 한 줄 / 이름 한 칸 / 메모.
+       끝 시각·고정·근처 추천은 그 항목 밑의 작은 단추(누르면 그 자리에서 펼침 — '더 보기'로 몰아넣지 않음, 2026-12-11 사용자)
+       e-place(지도 이름)·e-display(화면 이름)는 숨은 칸이고 보이는 칸은 e-name 하나 */
+    '<div class="fsec"><div class="fl">무엇을' + (ty0 ? '' : ' <span class="ask">종류를 골라 주세요</span>') + '</div>' +
+      '<input type="hidden" id="e-type" value="' + esc(ty0) + '">' +
+      '<div class="tyrow"><button type="button" class="btn" id="e-tyb" aria-expanded="false"' + (ty0 ? '' : ' style="display:none"') + '></button><input class="inp" id="e-title" aria-label="제목" value="' + esc(it.title) + '" placeholder="제목 (종류를 고르면 채워져요)"></div>' +
+      '<div class="tygrid mt8" id="e-tyg"' + (ty0 ? ' style="display:none"' : '') + '>' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
+    '</div><div class="fsec"><div class="fl">언제</div>' +
+      '<div class="row"><div class="f1"><select class="inp" id="e-date" aria-label="날짜">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
+      '<div class="f1"><input class="inp" id="e-time" aria-label="시각" readonly placeholder="🕐 시각" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
       '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost mt6" id="e-tclear">시각 비우기</button></div>' +
-      '<label class="lb">끝 시각 <span class="small muted">(선택 · 비워 두면 다음 일정까지로 계산)</span></label><input class="inp" id="e-end" readonly placeholder="🕐 고르기 (안 적어도 돼요)" style="cursor:pointer" value="' + esc(it.end_time || '') + '">' +
+      '<input type="hidden" id="e-end" value="' + esc(it.end_time || '') + '">' +
+      '<div class="fchips"><button type="button" class="fchip" id="e-endb"></button><label class="fchip" id="e-fixl"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '>🔒 시각 고정</label></div>' +
+      '<div class="small muted" id="e-fixt" style="display:none">예약된 시각이라 앱이 당기거나 밀지 않아요.</div>' +
       '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost mt6" id="e-eclear">끝 시각 비우기</button></div>' +
-      '<label class="row mt10 fixrow"><input type="checkbox" id="e-fixed"' + (it.fixed ? ' checked' : '') + '> <span>🔒</span><span>고정 <span class="small muted">· 예약된 시각이라 앱이 당기거나 밀지 않음</span></span></label></div>' +
-    '<div class="fstep"><div class="fsh"><i>3</i>어디서? <span class="small muted">(없으면 건너뛰어도 돼요)</span></div>' +
+    '</div><div class="fsec"><div class="fl">어디서</div>' +
+      '<input type="hidden" id="e-place" value="' + esc(it.place) + '"><input type="hidden" id="e-display" value="' + esc(it.display) + '">' +
+      '<input class="inp" id="e-name" aria-label="장소 이름" autocomplete="off" placeholder="장소 이름 (없으면 비워 두세요)">' +
+      '<div class="small muted plmeta"><span id="e-ll"></span><button type="button" class="btn sm ghost" id="e-clear">✕ 장소 지우기</button></div>' +
       /* 장소 고르기는 [📍 장소 넣기]와 같은 지도 (오사카 앱에서 옮김 2026-12-03) */
-      '<div class="row" style="gap:6px"><button type="button" class="btn pri f1" id="e-pick">🗺️ 지도에서 고르기</button><button type="button" class="btn f1" id="e-here">📡 지금 여기</button></div><div id="e-pickbox"></div>' +
+      '<div class="fchips"><button type="button" class="fchip" id="e-pick">🗺️ 지도에서 고르기</button><button type="button" class="fchip" id="e-here">📡 지금 여기</button><button type="button" class="fchip" id="e-recot" style="display:none"></button></div><div id="e-pickbox"></div>' +
       '<div id="e-res"></div>' +
-      '<label class="lb">장소 이름</label><input class="inp" id="e-place" value="' + esc(it.place) + '" placeholder="지도에서 고르면 저절로 채워져요">' +
-      '<label class="lb">짧은 이름 <span class="small muted">(선택 · 화면에 보일 이름, 비우면 장소 이름)</span></label><input class="inp" id="e-display" value="' + esc(it.display) + '" placeholder="예) 신오복">' +
-      '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '📍 위치 있음' : '위치 없음') + '</span>' +
-        (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
-    '<div class="fbox reco" id="e-recobox" style="display:none"><div class="fbt">⭐ 근처 추천</div><div id="e-reco"></div></div>' +
-    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="' + Math.min(8, Math.max(2, String(it.memo || '').split('\n').length + 1)) + '" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea><div id="e-mold"></div></div>' +
+      '<div class="fbox reco" id="e-recobox" style="display:none"><div id="e-reco"></div></div>' +
+    '</div><div class="fsec"><div class="fl">메모</div><textarea class="inp" id="e-memo" aria-label="메모" rows="' + Math.min(5, Math.max(2, String(it.memo || '').split('\n').length)) + '" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea><div id="e-mold"></div></div>' +
     '<p class="small err-msg" id="e-msg"></p>' +
     '<div class="row between mt6">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
     '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
@@ -4790,18 +4813,50 @@ function editItem(it, preset) {
       if (el('#e-type', sh).value === 'meal' && /^(식사|아침|점심|저녁)?$/.test(tt.value.trim())) tt.value = defaultTitle('meal'); });
   };
   el('#e-tclear', sh).onclick = function () { el('#e-time', sh).value = ''; el('#e-tp', sh).style.display = 'none'; };
-  el('#e-end', sh).onclick = function () {
+  var endPaint = function () {
+    var v = el('#e-end', sh).value, b = el('#e-endb', sh); b.textContent = v ? '🏁 ' + v + '에 끝' : '🏁 끝 시각'; b.classList.toggle('on', !!v);
+    var fx = el('#e-fixed', sh).checked; el('#e-fixl', sh).classList.toggle('on', fx); el('#e-fixt', sh).style.display = fx ? '' : 'none';
+  };
+  el('#e-endb', sh).onclick = function () {
     var ep = el('#e-ep', sh), open = ep.style.display === 'none';
     ep.style.display = open ? '' : 'none';
-    if (open) timeGrid(el('#e-epg', sh), el('#e-end', sh).value, function (v) { el('#e-end', sh).value = v; ep.style.display = 'none'; });
+    if (open) timeGrid(el('#e-epg', sh), el('#e-end', sh).value, function (v) { el('#e-end', sh).value = v; ep.style.display = 'none'; endPaint(); });
   };
-  el('#e-eclear', sh).onclick = function () { el('#e-end', sh).value = ''; el('#e-ep', sh).style.display = 'none'; };
-  if (el('#e-clear', sh)) el('#e-clear', sh).onclick = function () { loc = { lat: '', lng: '', gurl: '' }; el('#e-ll', sh).textContent = '위치 없음'; };
+  el('#e-eclear', sh).onclick = function () { el('#e-end', sh).value = ''; el('#e-ep', sh).style.display = 'none'; endPaint(); };
+  el('#e-fixed', sh).onchange = endPaint; endPaint();
+  // 종류: 고른 것만 단추 하나로, 누르면 10가지가 펼쳐짐
+  var tyPaint = function () { var k = el('#e-type', sh).value, b = el('#e-tyb', sh); if (TYPES[k]) { b.style.display = ''; b.innerHTML = '<span class="e">' + TYPES[k][0] + '</span> ' + TYPES[k][1] + ' <span class="muted">▾</span>'; } };
+  var tyOpen = function (on) { el('#e-tyg', sh).style.display = on ? '' : 'none'; el('#e-tyb', sh).setAttribute('aria-expanded', on ? 'true' : 'false'); };
+  el('#e-tyb', sh).onclick = function () { tyOpen(el('#e-tyg', sh).style.display === 'none'); };
+  tyPaint();
+  /* 이름은 한 칸 (2026-12-24 사용자). 지도에서 고른 곳이면 여기서 고친 말은 '화면에 보일 이름'(display)이 되고 지도 이름(place)은 그대로 —
+     추천 메뉴·길찾기는 지도 이름으로 하기 때문. 지도에서 안 고른 곳이면 적은 그대로가 장소 이름 */
+  var alias = false, addrNow = '';
+  var nameMeta = function () {
+    var pl = el('#e-place', sh).value.trim(), dn = el('#e-display', sh).value.trim(), ll = hasLL(loc);
+    el('#e-ll', sh).textContent = ll ? (dn && dn !== pl && pl ? '📍 지도 이름: ' + pl : '📍 위치 있음' + (addrNow ? ' · ' + addrNow : '')) : (pl || dn ? '위치 없음 · 지도에서 고르면 길찾기가 돼요' : '');
+    el('#e-clear', sh).style.display = ll || pl || dn ? '' : 'none';
+  };
+  var nameSync = function () {
+    el('#e-name', sh).value = el('#e-display', sh).value.trim() || el('#e-place', sh).value.trim();
+    alias = !!el('#e-place', sh).value.trim() && (hasLL(loc) || !!el('#e-display', sh).value.trim());
+    nameMeta();
+  };
+  var noAlias = function () { el('#e-display', sh).value = ''; nameSync(); };
+  el('#e-name', sh).oninput = function () {
+    var v = this.value.trim(), pl = el('#e-place', sh).value.trim();
+    if (alias) el('#e-display', sh).value = v && v !== pl ? v : '';
+    else { el('#e-place', sh).value = v; el('#e-display', sh).value = ''; }
+    nameMeta();
+  };
+  el('#e-name', sh).onchange = function () { if (alias && !this.value.trim()) nameSync(); memoOld(); };   // 다 지우면 지도 이름으로
+  el('#e-clear', sh).onclick = function () { loc = { lat: '', lng: '', gurl: '' }; addrNow = ''; el('#e-place', sh).value = ''; noAlias(); drawReco(); memoOld(); };
   // 이름으로 찾기 → 고르면 위치와 이름을 채움
   var setLoc = function (r, name) {
     loc = { lat: r.lat, lng: r.lng, gurl: r.uri || '' };
-    el('#e-ll', sh).textContent = '📍 위치 넣음' + (r.address ? ' · ' + r.address : '');
-    if (name) el('#e-place', sh).value = name;
+    addrNow = r.address || '';
+    if (name && name !== el('#e-place', sh).value.trim()) { el('#e-place', sh).value = name; el('#e-display', sh).value = ''; }   // 다른 곳을 고르면 예전에 고쳐 적은 이름은 버림
+    nameSync();
     memoOld();
   };
   /* 장소를 다른 곳으로 바꾸면 예전 메모(전화번호·가는 길)를 저절로 비움 — [되돌리기]로 살릴 수 있음 (2026-12-24 사용자)
@@ -4823,15 +4878,15 @@ function editItem(it, preset) {
     bx.innerHTML = '<div class="note-old">장소 이름이 바뀌었어요. 다른 가게라면 메모도 비워 주세요.<button type="button" class="btn sm mt6" id="e-mclr">메모 비우기</button></div>';
     el('#e-mclr', sh).onclick = clear;
   };
-  el('#e-place', sh).addEventListener('change', memoOld);
+  nameSync();
   el('#e-pick', sh).onclick = function () {
     /* 숨기지 않고 '지도 접기'로 바꿈 — 숨기면 [지금 여기]가 한 줄을 다 차지함 (2026-12-11 점검) */
     var pb = el('#e-pickbox', sh);
-    if (pb.innerHTML) { pb.innerHTML = ''; this.textContent = '🗺️ 지도에서 고르기'; this.classList.add('pri'); return; }
-    this.textContent = '🗺️ 지도 접기'; this.classList.remove('pri');
+    if (pb.innerHTML) { pb.innerHTML = ''; this.textContent = '🗺️ 지도에서 고르기'; this.classList.remove('on'); return; }
+    this.textContent = '🗺️ 지도 접기'; this.classList.add('on');
     var cur = { id: it.id, date: el('#e-date', sh).value || it.date, place: el('#e-place', sh).value.trim() };
     placePicker(el('#e-pickbox', sh), cur, { qPh: '🔍 찾을 곳 이름 (비워도 돼요)', pickLabel: '✓ 이 곳으로 고르기', onPick: function (p, btn) {
-      setLoc(p, p.name); el('#e-display', sh).value = ''; drawReco();
+      setLoc(p, p.name); noAlias(); drawReco();
       btn.disabled = true; btn.textContent = '✓ 골랐어요'; el('#pl-msg', sh).textContent = '맨 아래 [저장]을 누르면 들어가요.';
     } });
   };
@@ -4846,7 +4901,7 @@ function editItem(it, preset) {
       els('[data-er]', box).forEach(function (b) { b.onclick = function () {
         var x = r.results[Number(b.dataset.er)];
         setLoc(x, x.here ? (el('#e-place', sh).value.trim() || x.address.split(',')[0]) : x.name);   // 고른 줄 이름으로 원래 이름(장소)을 바꿈
-        if (reco) { el('#e-display', sh).value = ''; if (!el('#e-title', sh).value.trim()) el('#e-title', sh).value = defaultTitle(reco); }
+        if (reco) { noAlias(); if (!el('#e-title', sh).value.trim()) el('#e-title', sh).value = defaultTitle(reco); }
         else drawReco();   // 추천 기준 장소가 바뀜
         els('[data-er]', box).forEach(function (o) { o.style.background = o === b ? 'var(--pri-soft)' : ''; });
         // 지도로 바로 확인 (핀 위치가 맞는지 보고, 아니면 다른 줄을 누르면 됨)
@@ -4873,14 +4928,17 @@ function editItem(it, preset) {
     var st = S.D.settings || {};
     return st.hotel_lat ? { lat: Number(st.hotel_lat), lng: Number(st.hotel_lng), name: '숙소' } : null;
   };
+  var recoOn = false;
+  el('#e-recot', sh).onclick = function () { recoOn = !recoOn; drawReco(); };
   var drawReco = function () {
     var ty = el('#e-type', sh).value, box = el('#e-reco', sh), w = RECO_W[ty];
-    el('#e-recobox', sh).style.display = w ? '' : 'none';
+    var tb = el('#e-recot', sh); tb.style.display = w ? '' : 'none'; tb.textContent = '⭐ 근처 ' + w; tb.classList.toggle('on', recoOn);
+    el('#e-recobox', sh).style.display = w && recoOn ? '' : 'none';
     if (!w) { box.innerHTML = ''; return; }
     var b = recoBase();
-    if (!b) { box.innerHTML = '<p class="small muted">위 📍 장소에서 기준이 될 곳을 먼저 찾아 주세요.</p>'; return; }
+    if (!b) { box.innerHTML = '<p class="small muted">[🗺️ 지도에서 고르기]로 기준이 될 곳을 먼저 골라 주세요.</p>'; return; }
     var sub = S.recoSub || 'all';
-    box.innerHTML = '<p class="small muted" style="margin:0 0 6px">기준: <b style="color:var(--ink)">' + esc(b.name) + '</b> 근처<br>다른 곳 근처를 보려면 위 📍 장소에서 먼저 찾아 넣으세요.</p>' +
+    box.innerHTML = '<p class="small muted" style="margin:0 0 6px">기준: <b style="color:var(--ink)">' + esc(b.name) + '</b> 근처</p>' +
       (ty === 'meal' ? '<div class="rsub">' + RECO_SUB.map(function (s) { return '<button type="button" class="btn sm' + (s[0] === sub ? ' on' : '') + '" data-rs="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') +
       '<button type="button" class="btn sm pri w100" id="e-rb">' + icon(ty) + ' 근처 ' + (ty === 'meal' && sub !== 'all' ? RECO_SUB.filter(function (s) { return s[0] === sub; })[0][1] + ' ' : '') + w + ' 찾기</button><div id="e-rl"></div>';
     els('[data-rs]', box).forEach(function (s) { s.onclick = function () { S.recoSub = s.dataset.rs; drawReco(); el('#e-rb', sh).click(); }; });
@@ -4924,7 +4982,7 @@ function editItem(it, preset) {
       card.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
       card.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) pick(cur + (dx < 0 ? 1 : -1), true); });
       el('#e-rput', sh).onclick = function () {
-        setLoc(x, x.name); el('#e-display', sh).value = '';
+        setLoc(x, x.name); noAlias();
         if (!el('#e-title', sh).value.trim()) el('#e-title', sh).value = defaultTitle(ty);
         this.textContent = '✓ 일정 장소로 넣었어요'; this.disabled = true;
       };
@@ -4974,7 +5032,8 @@ function editItem(it, preset) {
   els('[data-ty]', sh).forEach(function (b) { b.onclick = function () {
     el('#e-type', sh).value = b.dataset.ty;
     els('[data-ty]', sh).forEach(function (o) { o.classList.toggle('on', o === b); });
-    var ask = el('.fsh .ask', sh); if (ask) ask.remove();   // 고르면 '(골라 주세요)' 지움
+    var ask = el('.fl .ask', sh); if (ask) ask.remove();   // 고르면 '골라 주세요' 지움
+    tyPaint(); tyOpen(false);
     // 할 일이 비었거나 자동으로 넣은 말이면 새 종류에 맞게 바꿈 (직접 쓴 말은 그대로)
     var t = el('#e-title', sh), cur = t.value.trim();
     if (!cur || AUTO_TITLES.indexOf(cur) >= 0) t.value = defaultTitle(b.dataset.ty);
@@ -7061,8 +7120,9 @@ function vInfo(v) {
   var raw = nm.replace(/\.[a-z0-9]+$/i, ''), sp = raw.replace(/_+/g, ' ');
   var dm = /(20\d\d)-(\d{1,2})-(\d{1,2})/.exec(raw), date = v.date || (dm ? dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2) : '');
   var owner = memberNames().filter(function (n) { return nm.indexOf(n) >= 0; })[0] || '';
-  var kind = '', title = sp.trim();
-  if (/e-?ticket|항공권|이티켓|전자\s*티켓/i.test(nm)) { kind = 'flight'; title = '항공권' + (owner ? ' · ' + owner : ''); }
+  var kind = '', title = sp.trim(), tg = /^(?:\d{4}\s+)?\[(차량|골프장|기타)\]\s*(.*)$/.exec(sp);
+  if (tg) { kind = tg[1] === '차량' ? 'car' : tg[1] === '골프장' ? 'golf' : ''; title = tg[2].replace(/\s*\d{9,}$/, '').trim() || tg[1]; }   // 앱에서 넣은 것 (2026-12-24)
+  else   if (/e-?ticket|항공권|이티켓|전자\s*티켓/i.test(nm)) { kind = 'flight'; title = '항공권' + (owner ? ' · ' + owner : '') + (v.date && flightDates().indexOf(v.date) < 0 ? ' (' + md(v.date) + ' 귀국)' : ''); }
   else if (/car[\s_]+.*airport/i.test(nm)) { kind = 'car'; title = '차량 (공항 픽업)'; }
   else if (/car[\s_]+.*golf/i.test(nm)) { kind = 'car'; title = '차량 (골프장 왕복)'; }
   else if (/car[\s_]+.*rental/i.test(nm)) { kind = 'car'; title = '차량 (12시간 렌탈)'; }   // 12/19 골프 픽업 → 일일렌탈로 바뀜 (2026-12-10)
@@ -7096,7 +7156,7 @@ function vouchersOf(date) {
   var me = S.me && S.me.name, fl = flightDates().indexOf(date) >= 0;
   return liveVouchers().filter(function (v) {
     var i = vInfo(v);
-    if (i.kind === 'flight') return fl && (!i.owner || i.owner === me || S.me.isAdmin);
+    if (i.kind === 'flight') return (v.date && flightDates().indexOf(v.date) < 0 ? date === v.date || date === flightDates().sort()[0] : fl) && (!i.owner || i.owner === me || S.me.isAdmin);
     return i.date === date;
   }).sort(function (a, b) { return vTime(a, date) < vTime(b, date) ? -1 : vTime(a, date) > vTime(b, date) ? 1 : vSort(a, b); });   // 그날 시간 순 (2026-11-23 사용자: 12/19 항공권은 맨 뒤)
 }
@@ -7119,7 +7179,7 @@ function dayVouchers(date, only) {
   var vs = vouchersOf(date);
   if (only) vs = vs.filter(function (v) { return (vInfo(v).kind === 'flight') === (only === 'flight'); });
   if (!vs.length) return '';
-  return '<div class="card"><b>' + (only === 'flight' ? '✈️ 이날 항공권' : only === 'golf' ? '📄 골프·차량 바우처' : '📄 이날 바우처') + '</b>' + vs.map(vRow).join('') + '</div>';
+  return '<div class="card"><b>' + (only === 'flight' ? '✈️ 이날 항공권' : only === 'golf' ? '📄 골프·차량 바우처' : '📄 이날 바우처') + '</b>' + vs.map(vRow).join('') + (S.me && S.me.isAdmin && canVoucherUp() ? vPickBtn('btn sm vup-s', '📥 새것 넣기') : '') + '</div>';
 }
 /* 정보 › 바우처: 날짜별 전체 */
 function vouchersHtml() {
@@ -7128,14 +7188,15 @@ function vouchersHtml() {
   fl.sort(vSort); none.sort(vSort);
   return '<div class="card"><div class="row between"><b>📄 바우처</b><span class="small muted">' + (vs.length ? vs.length + '개' : '') + '</span></div>' +
     // 안내(작은 글씨)와 '없음'(점선 상자)을 나눠 보이게 (2026-11-21 사용자: 두 내용이 섞여 보임). 바우처가 없으면 안내는 숨김
+    (canVoucherUp() ? vPickBtn('btn pri vup-b', S.me.isAdmin ? '📥 새 바우처 넣기' : '📥 내 항공권 새것 넣기') + '<div class="small muted">폰에 받은 PDF·사진을 고르면 옛것과 바꿔 줘요.</div>' : '') +
     (vs.length ? '<div class="small muted mt4">누르면 화면 가득 보여요. 이 칸을 한 번 열어 두면 폰에 저장돼서 인터넷이 약해도 열려요. <span id="v-pre"></span></div>' : '<span id="v-pre"></span>') +
-    (vs.length ? '' : '<div class="empty-box">📭 <b>아직 올린 바우처가 없습니다.</b>' + (S.me.isAdmin ? '<div class="small muted mt4">구글 드라이브 「여행 자료 폴더 › 바우처」에 PDF·사진을 넣거나 아래 버튼으로 올려 주세요.</div>' : '<div class="small muted mt4">관리자가 올리면 여기에 보여요.</div>') + '</div>') +
+    (vs.length ? '' : '<div class="empty-box">📭 <b>아직 올린 바우처가 없습니다.</b>' + (S.me.isAdmin ? '<div class="small muted mt4">구글 드라이브 「여행 자료 폴더 › 바우처」에 PDF·사진을 넣거나 위 버튼으로 넣어 주세요.</div>' : '<div class="small muted mt4">관리자가 올리면 여기에 보여요.</div>') + '</div>') +
     (fl.length ? '<div class="vday">✈️ 항공권 <span class="small muted" style="font-weight:400">· 가는 날·오는 날 일정에도 보여요</span></div>' + fl.map(vRow).join('') : '') +
     Object.keys(days).sort().map(function (d) { return '<div class="vday">' + md(d) + '(' + wd(d) + ')</div>' + days[d].sort(vSort).map(vRow).join(''); }).join('') +
     (none.length ? '<div class="vday">날짜 없음</div>' + none.map(vRow).join('') : '') +
     (S.me.isAdmin ? '<div class="admin-box" style="margin-top:12px;padding:10px"><b class="small">🛠️ 관리자</b>' +
       '<div class="small muted" style="margin:4px 0 8px">PC: 드라이브 「2026 태국 골프여행 › 바우처」 폴더에 파일을 넣으면 몇 분 안에 여기 나와요. 파일 이름에 날짜(예: <b>1215</b>, <b>2026-12-15</b>)가 있으면 그날 일정에도 붙어요. 이름에 <b>E-Ticket</b>·<b>항공권</b>이 있으면 항공권으로 묶고, 회원 이름이 있으면 그 회원 것으로 봐요.</div>' +
-      '<label class="btn pri" style="width:100%;justify-content:center;display:flex">＋ 폰에서 바우처 올리기<input type="file" accept="application/pdf,image/*" data-vup hidden></label></div>' : '') + '</div>';
+      '<button type="button" class="btn w100" data-vold>🗂️ 지난 바우처 보기</button></div>' : '') + '</div>';
 }
 /* 바우처 파일: 메모리 → 폰(IndexedDB) → 서버. 바뀐 파일은 updated 값이 달라 새로 받음 */
 var vMem = {};
@@ -7158,33 +7219,177 @@ function prefetchVouchers() {
 }
 function bindVouchers(root) {
   els('[data-vid]', root).forEach(function (b) { b.onclick = function () { var v = (S.D.vouchers || []).filter(function (x) { return x.id === b.dataset.vid; })[0]; if (v) openVoucher(v); }; });
-  els('[data-vup]', root).forEach(function (inp) { inp.onchange = function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) voucherUpForm(f); }; });
+  els('[data-vup]', root).forEach(function (inp) { inp.onchange = function () { var f = [].slice.call(inp.files || []); inp.value = ''; if (f.length) voucherUpForm(f); }; });
+  var ob = el('[data-vold]', root); if (ob) ob.onclick = oldVouchersOpen;
 }
-function voucherUpForm(file) {
-  if (file.size > 12 * 1024 * 1024) { toast('파일이 너무 큽니다(12MB까지).'); return; }
-  var ds = dates(), base = file.name.replace(/\.[a-z0-9]+$/i, '');
-  var sh = sheet('<h3>＋ 바우처 올리기</h3><p class="small muted">' + esc(file.name) + ' (' + vSize(file.size) + ')</p>' +
-    '<label class="lb">이름</label><input class="inp" id="vu-t" maxlength="60" value="' + esc(base) + '" placeholder="예) 타이항공 전자항공권">' +
-    '<label class="lb">어느 날 바우처인가요?</label><select class="inp" id="vu-d"><option value="">날짜 없음 (전체 목록에만)</option>' + ds.map(function (d) { return '<option value="' + d + '">' + md(d) + '(' + wd(d) + ') · ' + esc(dayLabel(d)) + '</option>'; }).join('') + '</select>' +
-    '<p class="small err-msg" id="vu-msg"></p>' +
-    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="vu-ok">올리기</button></div>');
+/* ── 📥 새 바우처 넣기 (2026-12-24 사용자: 여행 중 바뀐 바우처를 폰에서 받아 바로 최신으로) ──
+ * 고른 파일(여러 개 가능) 또는 다른 앱에서 [공유]로 보낸 파일 → 종류·날짜·주인·예약번호를 파일 이름과 PDF 글에서 읽음(폰 안에서만, AI에 안 보냄)
+ * → 바꿀 옛것을 골라 보여 주고 [넣기]. 옛것은 '지난 바우처'로 옮김 */
+var V_TAG = { car: '차량', golf: '골프장', etc: '기타' };
+var V_SUR = { 김: 'KIM|GIM', 이: 'LEE|YI|RHEE', 박: 'PARK|BAK|PAK', 최: 'CHOI|CHOE', 정: 'JUNG|JEONG|CHUNG|CHEONG|JOUNG', 강: 'KANG|GANG', 조: 'CHO|JO', 윤: 'YOON|YUN', 장: 'JANG|CHANG', 임: 'LIM|IM', 한: 'HAN', 오: 'OH|O', 서: 'SEO|SUH', 신: 'SHIN|SIN', 권: 'KWON|GWON', 황: 'HWANG', 안: 'AHN|AN', 송: 'SONG', 류: 'RYU|YOO', 유: 'YOO|YU|RYU', 전: 'JEON|JUN|CHUN', 홍: 'HONG', 고: 'KO|GO', 문: 'MOON|MUN', 표: 'PYO', 노: 'NOH|ROH|NO', 하: 'HA', 남: 'NAM', 백: 'BAEK|PAIK' };
+function vNo(s) { var m = /(\d{9,})/.exec(String(s || '')); return m ? m[1] : ''; }
+function vTextDates(tx) {   // 글에 나온 날짜 중 여행 기간 것만, 나온 순서대로
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }, ds = dates(), out = [], y0 = ds[0].slice(0, 4), m;
+  var add = function (i, y, mo, d) { y = String(y || y0); if (y.length === 2) y = '20' + y; var k = y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2); if (ds.indexOf(k) >= 0) out.push([i, k]); };
+  var r1 = /(20\d\d)\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/g, r2 = /(\d{1,2})\s*[- ]?\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s*[- ,]?\s*(20\d\d|\d\d)(?![\d:]))?/gi, r3 = /(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?!\d)(?:st|nd|rd|th)?,?\s*(20\d\d)?/gi, r4 = /(?:^|\D)(\d{1,2})\/(\d{1,2})\/(20\d\d)/g;
+  while ((m = r1.exec(tx))) add(m.index, m[1], m[2], m[3]);
+  while ((m = r2.exec(tx))) add(m.index, m[3], MON[m[2].toLowerCase()], m[1]);
+  while ((m = r3.exec(tx))) add(m.index, m[3], MON[m[1].toLowerCase()], m[2]);
+  while ((m = r4.exec(tx))) { add(m.index, m[3], m[2], m[1]); add(m.index, m[3], m[1], m[2]); }   // 일/월/년 또는 월/일/년 — 여행 기간에 맞는 쪽
+  out.sort(function (a, b) { return a[0] - b[0]; });
+  return out.map(function (x) { return x[1]; }).filter(function (x, n, a) { return a.indexOf(x) === n; });
+}
+function vOwnerIn(tx) {
+  var ns = memberNames(), hit = ns.filter(function (n) { return tx.indexOf(n) >= 0; });
+  if (hit.length === 1) return hit[0];
+  var by = function (mk) { return ns.filter(function (n) { var s = V_SUR[n.charAt(0)]; return s && mk(s).test(tx); }); };
+  hit = by(function (s) { return new RegExp('\\b(?:' + s + ')\\s*/\\s*[A-Z]'); });   // PARK/SANGCHEON MR
+  if (hit.length !== 1) hit = by(function (s) { return new RegExp('\\b(?:MR|MRS|MS)\\.?\\s+(?:[A-Z]+\\s+){0,2}(?:' + s + ')\\b|\\b(?:' + s + ')\\s+[A-Z]+(?:\\s+[A-Z]+)?\\s+(?:MR|MRS|MS)\\b'); });
+  return hit.length === 1 ? hit[0] : '';
+}
+/* 파일 이름 + PDF 글 → { kind, date, no, owner, title, keep(원래 이름 그대로 써도 되는지) } */
+function vGuess(fname, tx) {
+  tx = String(tx || '').replace(/\s+/g, ' ');
+  var i = vInfo({ id: 'new|' + fname, name: fname }), no = vNo(fname), kind = i.kind, ds = vTextDates(tx);
+  if (!no) { var known = (S.D.vouchers || []).map(function (v) { return vNo(v.name); }).filter(function (n) { return n && tx.indexOf(n) >= 0; })[0]; no = known || ''; }
+  if (!no) { var m = /(?:voucher|booking|reservation|confirmation|예약\s*번호|바우처\s*번호)[^\d]{0,25}(\d{9,})/i.exec(tx); if (m) no = m[1]; }
+  if (!kind) kind = /e-?ticket|electronic\s+ticket|itinerary\s+receipt|boarding\s+pass|항공권|여정\s*안내/i.test(tx) ? 'flight' : /car\s*[-_(]*\s*(golf|airport|rental)|(airport|golf)\s+(pick\s*-?up|transfer)|private\s+(car|van)|차량|픽업/i.test(tx) ? 'car' : /tee\s*-?(off|time)|green\s*fee|country\s+club|golf/i.test(tx) ? 'golf' : 'etc';
+  var fl = flightDates().sort(), date = kind === 'flight' ? '' : i.date;
+  var owner = kind === 'flight' ? (i.owner || vOwnerIn(tx)) : '';
+  if (kind === 'flight') {   // 오는 날이 예정과 다르면(조기 귀국) 그 날짜를 붙여 그날 일정에도 보이게
+    var back = ds.filter(function (d) { return d > (fl[0] || ''); })[0] || '';
+    date = back && fl.indexOf(back) < 0 ? back : '';
+  } else if (dates().indexOf(date) < 0) date = ds[0] || '';
+  var co = V_COURSE.filter(function (x) { return x[0].test(tx); })[0];
+  var title = i.kind ? i.title : kind === 'car' ? (/airport/i.test(tx) && !/golf/i.test(tx) ? '차량 (공항 픽업)' : /rental/i.test(tx) ? '차량 (12시간 렌탈)' : '차량 (골프장 왕복)') : kind === 'golf' ? (co ? co[1] : '골프장') : kind === 'flight' ? '항공권' : String(fname).replace(/\.[a-z0-9]+$/i, '');
+  return { kind: kind, date: date, no: no, owner: owner, title: title, keep: !!(i.kind && i.kind !== 'flight' && i.date && vNo(fname)) };
+}
+/* 이 바우처로 바뀔 만한 지금 것들 → [{ ids, v, same }] (같은 예약번호가 맨 앞) */
+function vRivals(g) {
+  var all = S.D.vouchers || [], ids = function (v) { var n = vNo(v.name); return n ? all.filter(function (x) { return vNo(x.name) === n; }).map(function (x) { return x.id; }) : [v.id]; };
+  return liveVouchers().map(function (v) {
+    var i = vInfo(v), n = vNo(v.name), same = !!(g.no && n === g.no);
+    var near = g.kind === 'flight' ? i.kind === 'flight' && !!g.owner && i.owner === g.owner : (g.kind === 'car' || g.kind === 'golf') && i.kind === g.kind && !!g.date && i.date === g.date;
+    return same || near ? { ids: ids(v), v: v, same: same } : null;
+  }).filter(Boolean).sort(function (a, b) { return (b.same ? 1 : 0) - (a.same ? 1 : 0); });
+}
+function vFileText(file) {   // PDF 앞 3쪽의 글 (폰 안에서). 사진이거나 못 읽으면 ''
+  if (!/pdf/i.test(file.type) && !/\.pdf$/i.test(file.name)) return Promise.resolve('');
+  var work = Promise.all([loadPdfJs(), file.arrayBuffer()]).then(function (r) { return r[0].getDocument({ data: new Uint8Array(r[1]) }).promise; }).then(function (doc) {
+    var ps = []; for (var n = 1; n <= Math.min(3, doc.numPages); n++) ps.push(doc.getPage(n).then(function (p) { return p.getTextContent(); }).then(function (c) { return c.items.map(function (x) { return x.str; }).join(' '); }));
+    return Promise.all(ps).then(function (a) { return a.join(' '); });
+  });
+  return Promise.race([work, new Promise(function (ok) { setTimeout(function () { ok(''); }, 15000); })]).catch(function () { return ''; });
+}
+function canVoucherUp() { return !!(S.me && !isRO()); }
+function voucherUpForm(files) {
+  files = [].slice.call(files && files.length !== undefined ? files : [files]).filter(Boolean);
+  if (!files.length) return;
+  if (!canVoucherUp()) { toast('지금은 보기만 할 수 있어요.'); return; }
+  var bad = files.filter(function (f) { return f.size > 12 * 1024 * 1024 || !(/^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type) || /\.(pdf|jpe?g|png|webp)$/i.test(f.name)); });
+  files = files.filter(function (f) { return bad.indexOf(f) < 0; }).slice(0, 10);
+  if (bad.length) toast(esc(bad[0].name) + ': PDF나 사진(12MB까지)만 넣을 수 있어요.', null, 4000);
+  if (!files.length) return;
+  var adm = S.me.isAdmin, sh = sheet('<h3>📥 새 바우처 넣기</h3><div id="vu-l"><p class="small muted">파일을 읽는 중…</p></div><p class="small err-msg" id="vu-msg"></p>' +
+    '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="vu-ok" disabled>넣기</button></div>');
+  var rows = [];
+  var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+  // 알아낸 내용만 크게, 칸은 [고치기]를 누르거나 못 알아봤을 때만 펼침 (2026-12-24 사용자: 입력 창이 어수선하지 않게)
+  var lab = function (v) { var i = vInfo(v); return (i.date ? md(i.date) + ' ' : '') + i.title; };
+  var rowHtml = function (r, n) {
+    var g = r.g, rv = vRivals(g), KN = [['flight', '✈️ 항공권'], ['car', '🚐 차량'], ['golf', '⛳ 골프장'], ['etc', '📄 기타']], fl = g.kind === 'flight';
+    if (r.rep === undefined || (r.rep !== '' && !rv.some(function (x) { return x.ids.join() === r.rep; })) || (r.rep === '' && rv[0] && rv[0].same)) r.rep = rv.length ? rv[0].ids.join() : '';
+    if (r.open === undefined) r.open = g.kind === 'etc' || (fl && !g.owner);
+    var cur = rv.filter(function (x) { return x.ids.join() === r.rep; })[0];
+    var name = fl ? '항공권' + (g.owner ? ' · ' + g.owner : '') : g.title, when = fl ? (g.date ? md(g.date) + '(' + wd(g.date) + ') 귀국으로 바뀜' : '') : g.date ? md(g.date) + '(' + wd(g.date) + ')' : '날짜 없음';
+    return '<div class="vu-r" data-vr="' + n + '"><div class="vu-h"><span class="ic">' + (g.kind === 'etc' ? '📄' : V_KIND[g.kind][0]) + '</span><div class="f1"><div class="vu-t">' + esc(name) + '</div>' + (when ? '<div class="vu-w">' + esc(when) + '</div>' : '') +
+        '<div class="small muted vu-f">' + esc(r.f.name) + '</div></div><button type="button" class="btn sm" data-vopen>' + (r.open ? '접기' : '고치기') + '</button></div>' +
+      (r.open ? '<div class="vu-e">' +
+        (adm ? '<label class="lb">종류</label><div class="vu-k">' + KN.map(function (k) { return '<button type="button" class="fchip' + (k[0] === g.kind ? ' on' : '') + '" data-vk="' + k[0] + '">' + k[1] + '</button>'; }).join('') + '</div>' : '') +
+        (fl
+          ? (adm ? '<label class="lb">누구 것</label><select class="inp" data-vf="owner">' + opt('', '골라 주세요', !g.owner) + memberNames().map(function (x) { return opt(x, x, x === g.owner); }).join('') + '</select>' : '') +
+            '<label class="lb">귀국 날</label><select class="inp" data-vf="date">' + opt('', '예정대로', !g.date) + dates().filter(function (d) { return flightDates().indexOf(d) < 0; }).map(function (d) { return opt(d, md(d) + '(' + wd(d) + ')로 바뀜', d === g.date); }).join('') + '</select>'
+          : '<label class="lb">날짜</label><select class="inp" data-vf="date">' + opt('', '날짜 없음', !g.date) + dates().map(function (d) { return opt(d, md(d) + '(' + wd(d) + ')', d === g.date); }).join('') + '</select>' +
+            '<label class="lb">이름</label><input class="inp" data-vf="title" maxlength="60" value="' + esc(g.title) + '">') + '</div>' : '') +
+      (rv.length
+        ? '<div class="vu-x">' + (cur ? '🔄 옛것 <b>' + esc(lab(cur.v)) + '</b>' + (rv[0].same ? ' (예약번호 같음)' : '') + ' 대신 써요' : '＋ 옛것도 두고 <b>따로 추가</b>해요') +
+          (rv[0].same ? '' : '<div class="vu-k mt6">' + rv.map(function (x) { return '<button type="button" class="fchip' + (x === cur ? ' on' : '') + '" data-vrep="' + x.ids.join() + '">' + (rv.length > 1 ? esc(lab(x.v)) + '와 바꾸기' : '바꾸기') + '</button>'; }).join('') + '<button type="button" class="fchip' + (cur ? '' : ' on') + '" data-vrep="">둘 다 두기</button></div>') + '</div>'
+        : '<div class="vu-x">＋ 새로 추가해요</div>') + '</div>';
+  };
+  var draw = function () {
+    el('#vu-l', sh).innerHTML = rows.map(rowHtml).join('');
+    var ok = el('#vu-ok', sh); ok.textContent = rows.length > 1 ? rows.length + '개 넣기' : '넣기'; ok.disabled = false;
+    els('.vu-r', sh).forEach(function (d) {
+      var r = rows[Number(d.dataset.vr)];
+      els('[data-vk]', d).forEach(function (b) { b.onclick = function () { var k = b.dataset.vk; if (k === r.g.kind) return; r.g.keep = false; r.g.kind = k; r.g.title = k === 'car' ? '차량' : k === 'golf' ? '골프장' : k === 'flight' ? '항공권' : r.f.name.replace(/\.[a-z0-9]+$/i, ''); if (k === 'flight') r.g.date = ''; r.rep = undefined; draw(); }; });
+      el('[data-vopen]', d).onclick = function () { r.open = !r.open; draw(); };
+      els('[data-vrep]', d).forEach(function (b) { b.onclick = function () { r.rep = b.dataset.vrep; draw(); }; });
+      els('[data-vf]', d).forEach(function (x) {
+        x.onchange = function () { var k = x.dataset.vf; if (r.g[k] !== x.value) r.g.keep = false; r.g[k] = x.value; if (k !== 'title') { r.rep = undefined; draw(); } };
+        if (x.dataset.vf === 'title') x.oninput = function () { r.g.title = x.value; r.g.keep = false; el('.vu-t', d).textContent = x.value; };
+      });
+    });
+  };
+  Promise.all(files.map(function (f, fi) { return vFileText(f).then(function (tx) { var g = vGuess(f.name, tx); if (!adm) { g.kind = 'flight'; g.owner = S.me.name; g.title = '항공권'; if (g.date && flightDates().indexOf(g.date) >= 0) g.date = ''; } rows[fi] = { f: f, g: g }; }); })).then(function () { if (document.body.contains(sh)) draw(); });
+  // 저장할 이름: 몽키트래블처럼 이름에 다 들어 있으면 그대로, 아니면 '[차량] 이름 예약번호' (vInfo가 다시 읽을 수 있게)
+  var saveName = function (r) {
+    var g = r.g, base = r.f.name.replace(/\.[a-z0-9]+$/i, '').replace(/\s*\(\d+\)$/, '');
+    if (g.kind === 'flight') return 'E-Ticket (' + g.owner + ')';
+    if (g.keep) return base;
+    return '[' + V_TAG[g.kind] + '] ' + (String(g.title).trim() || V_TAG[g.kind]) + (g.no ? ' ' + g.no : '');
+  };
+  var toUrl = function (f) {
+    return new Promise(function (ok, no) {
+      var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); };
+      var mime = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(f.type) ? f.type : /\.pdf$/i.test(f.name) ? 'application/pdf' : /\.png$/i.test(f.name) ? 'image/png' : /\.webp$/i.test(f.name) ? 'image/webp' : 'image/jpeg';
+      fr.readAsDataURL(f.type === mime ? f : new Blob([f], { type: mime }));   // 공유로 온 파일은 종류가 비어 있는 일이 있음
+    }).then(function (u) { return /^image\//.test(f.type) && f.size > 1.5 * 1024 * 1024 ? shrinkImage(f, 2400, 0.9).catch(function () { return u; }) : u; });
+  };
   el('#vu-ok', sh).onclick = function () {
-    var b = el('#vu-ok', sh); b.disabled = true; b.textContent = '올리는 중…';
-    var fr = new FileReader();
-    fr.onload = function () {
-      var url = String(fr.result);
-      var go = function (u) {
-        call('addVoucher', { dataUrl: u, title: el('#vu-t', sh).value.trim() || base, date: el('#vu-d', sh).value }).then(function (r) {
-          S.D.vouchers = r.vouchers; saveCache(); closeSheet(); renderMain(); toast('바우처를 올렸습니다.');
-        }).catch(function (e) { el('#vu-msg', sh).textContent = e.message; b.disabled = false; b.textContent = '올리기'; });
-      };
-      // 사진은 크면 줄여서(글자가 보이게 2400px), PDF는 그대로
-      if (/^image\//.test(file.type) && file.size > 1.5 * 1024 * 1024) shrinkImage(file, 2400, 0.9).then(go, function () { go(url); }); else go(url);
+    var b = el('#vu-ok', sh), msg = el('#vu-msg', sh), n0 = rows.length, early = '';
+    if (rows.some(function (r) { return r.g.kind === 'flight' && !r.g.owner; })) { msg.textContent = '누구 항공권인지 골라 주세요.'; return; }
+    b.disabled = true; msg.textContent = '';
+    var next = function () {
+      var r = rows[0];
+      if (!r) { closeSheet(); renderMain(); toast(early ? '항공권을 바꿨어요. ' + early + ' 귀국에 맞게 일정도 확인해 주세요.' : '바우처 ' + n0 + '개를 넣었어요. 일정에서 누르면 새것이 열려요.', null, 5000); return; }
+      b.textContent = '넣는 중… (' + (n0 - rows.length + 1) + '/' + n0 + ')';
+      return toUrl(r.f).then(function (u) { return call('addVoucher', { dataUrl: u, title: saveName(r), date: r.g.keep ? '' : r.g.date, replace: r.rep ? r.rep.split(',') : [] }); }).then(function (x) {
+        S.D.vouchers = x.vouchers; saveCache(); if (r.g.kind === 'flight' && r.g.date) early = md(r.g.date); rows.shift(); return next();
+      });
     };
-    fr.onerror = function () { el('#vu-msg', sh).textContent = '파일을 읽지 못했습니다.'; b.disabled = false; b.textContent = '올리기'; };
-    fr.readAsDataURL(file);
+    next().catch(function (e) { draw(); msg.textContent = e.message; });
   };
 }
+/* 다른 앱의 [공유] → 골프여행: sw.js가 파일을 잠깐 담아 두고 ?share=1로 엶. 자료를 받은 뒤 한 번만 꺼냄 */
+var vShareDone = false, vShareAsk = /[?&]share=1/.test(location.search);   // 주소 표시는 곧 지워지므로, 담긴 파일이 있는지를 직접 봄
+function voucherShareIn() {
+  if (vShareDone || !window.caches || !S.me) return;
+  vShareDone = true;
+  caches.has('golf-share').then(function (has) { if (has || vShareAsk) voucherShareTake(); }, function () {});
+}
+function voucherShareTake() {
+  caches.open('golf-share').then(function (c) {
+    return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { return r.blob().then(function (b) { return new File([b], decodeURIComponent(r.headers.get('x-name') || '바우처.pdf'), { type: b.type }); }); }); })); })
+      .then(function (fs) { return caches.delete('golf-share').then(function () { if (fs.length) voucherUpForm(fs); else toast('받은 파일이 없어요. [정보] › 바우처에서 넣어 주세요.'); }); });
+  }).catch(function () { toast('공유로 받은 파일을 읽지 못했어요. [정보] › 바우처에서 넣어 주세요.'); });
+}
+/* 🗂️ 지난 바우처 (관리자): 누를 때만 불러옴 */
+function oldVouchersOpen() {
+  var sh = sheet('<h3>🗂️ 지난 바우처</h3><div id="vo-l"><p class="small muted">불러오는 중…</p></div><div class="row row-end mt8"><button class="btn" data-close>닫기</button></div>');
+  var draw = function (old) {
+    el('#vo-l', sh).innerHTML = old.length ? '<p class="small muted">새것으로 바뀐 옛 바우처예요. [되살리기]를 누르면 지금 것과 자리를 바꿔요.</p>' + old.map(function (v, n) {
+      return '<div class="vo-r">' + vRow(v) + '<button type="button" class="btn sm" data-vre="' + n + '">되살리기</button></div>'; }).join('') : '<p class="small muted">아직 바뀐 바우처가 없어요.</p>';
+    els('[data-vid]', sh).forEach(function (b, n) { b.onclick = function () { nextSheetRet = oldVouchersOpen; openVoucher(old[n], true); }; });
+    els('[data-vre]', sh).forEach(function (b) { b.onclick = function () {
+      var v = old[Number(b.dataset.vre)], i = vInfo(v), rv = vRivals({ kind: i.kind, date: i.date, no: vNo(v.name), owner: i.owner })[0];
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '한 번 더 누르기'; return; }
+      b.disabled = true;
+      call('restoreVoucher', { id: v.id, replace: rv ? rv.ids : [] }).then(function (r) { S.D.vouchers = r.vouchers; saveCache(); renderMain(); draw(r.old); toast('되살렸어요.'); }).catch(function (e) { b.disabled = false; toast(e.message); });
+    }; });
+  };
+  call('oldVouchers').then(function (r) { draw(r.old); }).catch(function (e) { el('#vo-l', sh).innerHTML = '<p class="small bad-t">' + esc(e.message) + '</p>'; });
+}
+function vPickBtn(cls, t) { return '<label class="' + cls + '">' + t + '<input type="file" accept="application/pdf,image/*" multiple data-vup hidden></label>'; }
 /* 크게 보기: 사진은 그대로, PDF는 pdf.js로 페이지마다 그림(누를 때만 불러옴). [−][＋]로 확대 */
 var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 function loadPdfJs() {
@@ -7196,12 +7401,12 @@ function loadPdfJs() {
     document.head.appendChild(sc);
   });
 }
-function openVoucher(v) {
+function openVoucher(v, old) {
   var zoom = 1, pdf = null, img = null;
   var sh = sheet('<div class="vbar"><b>' + vIcon(v) + ' ' + esc(vInfo(v).title) + '</b><span class="row" style="gap:4px;flex:none"><button class="btn sm" data-vz="-1">−</button><button class="btn sm" data-vz="1">＋</button><button class="btn sm" data-close>✕</button></span></div>' +
     '<div class="vbody" id="vb"><p style="color:#aaa;padding:20px;text-align:center" id="v-ld">불러오는 중…</p></div>' +
     (vInfo(v).date ? '<div class="small" style="color:#aaa;margin-top:6px">' + md(vInfo(v).date) + '(' + wd(vInfo(v).date) + ')' + '</div>' : '') +
-    (S.me.isAdmin ? '<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm bad" id="v-del">🗑️ 지우기</button></div>' : ''), null, true);
+    (S.me.isAdmin && !old ? '<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm bad" id="v-del">🗑️ 지우기</button></div>' : ''), null, true);
   sh.classList.add('vview');
   var body = el('#vb', sh);
   function render() {
