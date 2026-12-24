@@ -812,6 +812,7 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .pth.off img{opacity:.35}
 .imp-b{display:flex;align-items:center;box-sizing:border-box;padding:13px 8px;font-weight:700;text-align:center;justify-content:center}
 .imp-how{margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(127,127,127,.12);line-height:1.6}
+.pv-act .btn{flex:1 1 auto;padding-left:4px;padding-right:4px}
 .imp-c{min-width:0}.imp-c .pth{width:100%;display:block}
 .imp-s{padding:6px 4px;margin-top:4px;min-width:0;width:100%}
 .imp-foot{position:sticky;bottom:-28px;margin-bottom:-28px;padding:12px 0 20px;background:var(--sheet)}
@@ -1377,7 +1378,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-295';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-296';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -7553,6 +7554,9 @@ function loadForSave(p) {
   if (p.orig_id) return call('getPhoto', { id: p.id, size: 'orig' }).then(function (r) { return r.dataUrl; });
   return loadPhoto(p.id, 'full');
 }
+/* 📥 내 폰에 없는 사진 (2026-12-24 사용자): 다른 분이 올린 것 중 이 폰에 아직 저장하지 않은 것. 저장한 것은 이 폰에 기억(trip_psaved) */
+function saveP(u, p) { var k = saveToPhone(u, p.date); if (k) { var m = LS.get('trip_psaved', {}); m[p.id] = 1; LS.set('trip_psaved', m); } return k; }
+function notHere(p) { return p.by !== S.me.name && !LS.get('trip_psaved', {})[p.id]; }
 /* 사진 정렬: 찍은 시각(없으면 올린 시각) */
 function photoTime(p) { return String(p.shot || p.at || ''); }
 function photosOf(date, rid) {
@@ -7692,7 +7696,7 @@ function saveSelected(date) {
   st('📥 폰에 저장하는 중… 0/' + ps.length);
   ps.reduce(function (pr, p) {
     return pr.then(function () {
-      return loadForSave(p).then(function (u) { if (saveToPhone(u, date)) done++; else fail++; }, function () { fail++; })
+      return loadForSave(p).then(function (u) { if (saveP(u, p)) done++; else fail++; }, function () { fail++; })
         .then(function () { st('📥 폰에 저장하는 중… ' + (done + fail) + '/' + ps.length); return new Promise(function (r) { setTimeout(r, 700); }); });
     });
   }, Promise.resolve()).then(function () {
@@ -8029,13 +8033,13 @@ function openGallery() {
   function draw() {
     var ps = photosAllShown(), every = S.D.photos || [], byDay = {};
     ps.forEach(function (p) { (byDay[p.date] = byDay[p.date] || []).push(p); });
-    var days = Object.keys(byDay).sort();
+    var days = Object.keys(byDay).sort(), miss = ps.filter(notHere);
     el('#pall', sh).innerHTML =
       '<div class="row between" style="align-items:center"><h3 style="margin:0">📸 사진 모아 보기 <span class="muted small">' + every.length + '장</span></h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
       (isRO() || pallSel ? '' : '<button class="btn w100 mt8" data-import>📥 사진 가져오기</button>') + phByHtml(every) +
       '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' + (pallSel
         ? '<button class="btn pri" data-pall-save style="flex:1 1 100%">📥 선택한 ' + Object.keys(pallSel).length + '장 저장</button><button class="btn f1" data-pall-all>' + (Object.keys(pallSel).length === ps.length ? '전체 해제' : '전체 선택') + '</button><button class="btn f1" data-pall-cancel>선택 취소</button>'   /* 2026-12-01 사용자: '그만'이 '닫기'와 헷갈림 */
-        : (ps.length ? '<button class="btn" data-pall-pick style="flex:1 1 0;min-width:0">👆 선택 저장</button><button class="btn pri" data-pall-saveall style="flex:1 1 0;min-width:0">📥 전체 저장 (' + ps.length + '장)</button>' : '')) + '</div>' +
+        : (ps.length ? (miss.length ? '<button class="btn pri" data-pall-saveall style="flex:1 1 100%;white-space:normal">📥 내 폰에 없는 사진 저장 (' + miss.length + '장)</button>' : '<div class="small muted" style="flex:1 1 100%">✓ 여기 사진은 모두 내 폰에 있어요.</div>') + '<button class="btn" data-pall-pick style="flex:1 1 100%">👆 골라서 저장</button>' : '')) + '</div>' +
       (days.length ? days.map(function (d) {
         var r = (S.D.rounds || []).filter(function (x) { return x.date === d; })[0];
         return '<div class="pa-day">' + md(d) + '(' + wd(d) + ')' + (r ? ' · ⛳ ' + esc(r.course) : '') + ' <span class="muted">· ' + byDay[d].length + '장</span></div>' +
@@ -8085,7 +8089,7 @@ function openGallery() {
     });
     var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('사진을 누르거나, 사진 위에서 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
     var cc = el('[data-pall-cancel]', sh); if (cc) cc.onclick = function () { pallSel = null; draw(); };
-    var sa = el('[data-pall-saveall]', sh); if (sa) sa.onclick = function () { savePhotosAll(photosAllShown()); };
+    var sa = el('[data-pall-saveall]', sh); if (sa) sa.onclick = function () { savePhotosAll(photosAllShown().filter(notHere), openGallery); };
     var ca = el('[data-pall-all]', sh); if (ca) ca.onclick = function () { var ps2 = photosAllShown(); if (Object.keys(pallSel).length === ps2.length) pallSel = {}; else { pallSel = {}; ps2.forEach(function (p) { pallSel[p.id] = 1; }); } draw(); };   // 한 번에 모두 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자)
     var sv = el('[data-pall-save]', sh); if (sv) sv.onclick = function () {
       var pick = photosAllShown().filter(function (p) { return pallSel[p.id]; }); if (!pick.length) return;
@@ -8094,7 +8098,7 @@ function openGallery() {
       toast('📥 폰에 저장하는 중… 0/' + pick.length, null, 60000);
       pick.reduce(function (pr, p) {
         return pr.then(function () {
-          return loadForSave(p).then(function (u) { if (saveToPhone(u, p.date)) done++; else fail++; }, function () { fail++; })
+          return loadForSave(p).then(function (u) { if (saveP(u, p)) done++; else fail++; }, function () { fail++; })
             .then(function () { toast('📥 폰에 저장하는 중… ' + (done + fail) + '/' + pick.length, null, 60000); return new Promise(function (r) { setTimeout(r, 700); }); });
         });
       }, Promise.resolve()).then(function () { toast(done + '장 폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' + (fail ? ' (' + fail + '장은 실패)' : ''), null, 5000); });
@@ -8103,21 +8107,22 @@ function openGallery() {
   draw();
 }
 /* 📥 전체 저장 (오사카 앱에서 옮김 2026-12-03, 처음 2026-12-01 사용자): 묻고 한 장씩 차례로 (원본이 있으면 원본) */
-function savePhotosAll(list) {
+function savePhotosAll(list, after) {
   var pick = (list || (S.D.photos || []).slice().sort(function (a, b) { return (a.date + photoTime(a)).localeCompare(b.date + photoTime(b)); }));
   if (!pick.length) return;
-  confirmBox('사진 ' + pick.length + '장을 모두 폰에 저장할까요? 한 장씩 받아서 몇 분 걸릴 수 있어요. 와이파이에서 하면 좋아요.', pick.length + '장 저장').then(function (y) {
+  confirmBox('내 폰에 없는 사진 ' + pick.length + '장을 저장할까요? 한 장씩 받아서 몇 분 걸릴 수 있어요. 와이파이에서 하면 좋아요.', pick.length + '장 저장').then(function (y) {
     if (!y) return;
     var done = 0, fail = 0;
     toast('📥 폰에 저장하는 중… 0/' + pick.length, null, 600000);
     pick.reduce(function (pr, p) {
       return pr.then(function () {
-        return loadForSave(p).then(function (u) { if (saveToPhone(u, p.date)) done++; else fail++; }, function () { fail++; })
+        return loadForSave(p).then(function (u) { if (saveP(u, p)) done++; else fail++; }, function () { fail++; })
           .then(function () { toast('📥 폰에 저장하는 중… ' + (done + fail) + '/' + pick.length, null, 600000); return new Promise(function (r) { setTimeout(r, 700); }); });
       });
-    }, Promise.resolve()).then(function () { toast(done + '장 폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' + (fail ? ' (' + fail + '장은 실패)' : ''), null, 5000); });
+    }, Promise.resolve()).then(function () { if (after && el('#pall')) after(); toast(done + '장 폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' + (fail ? ' (' + fail + '장은 실패)' : ''), null, 5000); });
   });
 }
+function pvSaveT(p) { return notHere(p) ? '📥 폰에 저장' : '✓ 저장한 사진 · 다시 저장'; }
 function openPhoto(date, id, rid) {
   var all = date === '*', list = function () { return all ? photosAllShown() : photosShown(date, rid); };   // '*' = 사진 모아 보기에서 연 것 (날짜를 넘어 이어서 넘김)
   var ps = list(), i = 0, changed = false;
@@ -8134,8 +8139,8 @@ function openPhoto(date, id, rid) {
         (i > 0 ? '<button class="pv-nav" data-pvgo="-1" style="left:6px">‹</button>' : '') + (i < ps.length - 1 ? '<button class="pv-nav" data-pvgo="1" style="right:6px">›</button>' : '') + '</div>' +
       '<div class="pv-cap" id="pv-cap">' + esc(p.caption || '') + '</div>' +
       '<div class="small" style="color:#aaa">' + esc(p.by) + ' · ' + (p.shot ? esc(p.shot.slice(5).replace('-', '/')) + ' 찍음' : esc(atLocal(p.at, 1).replace('-', '/')) + ' 올림') + '</div>' +
-      '<button class="btn pri w100 mt10" data-pvsave>📥 폰에 저장</button>' +
-      (mine || S.me.isAdmin ? '<div class="row" style="margin-top:8px;gap:8px">' + (S.me.isAdmin ? '<button class="btn sm' + (starred(p) ? ' pri' : '') + '" data-pvstar>' + (starred(p) ? '⭐ 앨범에 넣음' : '☆ 앨범에 넣기') + '</button>' : '') + (mine ? '<button class="btn sm" data-pvcap>✏️ 설명</button><button class="btn sm bad" data-pvdel>🗑️ 지우기</button>' : '') + '</div>' : '');
+      (p.by === S.me.name ? '' : '<button class="btn' + (notHere(p) ? ' pri' : '') + ' w100 mt10" data-pvsave>' + pvSaveT(p) + '</button>') +   // 내 사진은 폰에 이미 있음 (2026-12-24 사용자)
+      (mine || S.me.isAdmin ? '<div class="row pv-act" style="margin-top:10px;gap:6px">' + (S.me.isAdmin ? '<button class="btn sm' + (starred(p) ? ' pri' : '') + '" data-pvstar>' + (starred(p) ? '⭐ 앨범에 넣음' : '☆ 앨범에 넣기') + '</button>' : '') + (mine ? '<button class="btn sm" data-pvcap>✏️ 설명</button><button class="btn sm bad" data-pvdel>🗑️ 지우기</button>' : '') + '</div>' : '');
     els('[data-close]', sh).forEach(function (b) { b.onclick = function () { closeSheet(); if (changed) renderMain(); }; });
     var im = el('#pv-im', sh);
     var show = function (u) { if (document.body.contains(im)) { im.src = u; var l = el('#pv-ld', sh); if (l) l.remove(); } };
@@ -8146,9 +8151,9 @@ function openPhoto(date, id, rid) {
     if (svb) svb.onclick = function () {
       svb.disabled = true; svb.textContent = '저장하는 중…';
       loadForSave(p).then(function (u) {
-        var okk = saveToPhone(u, p.date); svb.disabled = false; svb.textContent = '📥 폰에 저장';
+        var okk = saveP(u, p); svb.disabled = false; svb.textContent = pvSaveT(p);
         toast(okk ? (p.orig_id ? '원본을 ' : '') + '폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' : '저장하지 못했습니다.');
-      }, function () { svb.disabled = false; svb.textContent = '📥 폰에 저장'; toast('사진을 불러오지 못해 저장하지 못했습니다.'); });
+      }, function () { svb.disabled = false; svb.textContent = pvSaveT(p); toast('사진을 불러오지 못해 저장하지 못했습니다.'); });
     };
     var sb = el('[data-pvstar]', sh);
     if (sb) sb.onclick = function () {
