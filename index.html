@@ -1322,7 +1322,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.14-277';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-278';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3822,7 +3822,7 @@ function itemExpenses(it) {
 }
 function itemSpent(it) {   // 한 건씩 따로 (2026-12-12 사용자: 합치지 말고 그대로)
   return itemExpenses(it).map(function (e) {
-    var amt = expKrwIn(e) ? won(Number(e.krw) || 0) : baht(Number(e.thb) || 0) + ' <span class="muted">≈ ' + won(Number(e.krw) || (Number(e.thb) || 0) * settleRate()) + '</span>';
+    var hn = headN(e), amt = headTag(e) + (expKrwIn(e) ? won((Number(e.krw) || 0) / hn) : baht((Number(e.thb) || 0) / hn) + ' <span class="muted">≈ ' + won((Number(e.krw) || (Number(e.thb) || 0) * settleRate()) / hn) + '</span>');
     var who = e.payer && e.payer !== '공금' ? ' · ' + esc(e.payer) : '';
     return '<div class="spent">💸 ' + esc(e.title || e.category || '지출') + ' <b>' + amt + '</b><span class="muted">' + who + '</span></div>';
   }).join('');
@@ -4329,13 +4329,13 @@ function openItem(id) {
   var exHtml = !canMoney() ? '' : exs.length
     ? '<div class="ex-rc"><div class="hd">🧾 이 일정에서 쓴 돈 <span>' + exs.length + '건</span></div>' +   // 영수증 모양 (2026-12-12 사용자: 바우처와 비슷해 경비 같지 않음, 바트면 원화도)
       exs.map(function (e) {
-        var kIn = expKrwIn(e), w = Number(e.krw) || (Number(e.thb) || 0) * settleRate();
+        var hn = headN(e), kIn = expKrwIn(e), w = (Number(e.krw) || (Number(e.thb) || 0) * settleRate()) / hn, tb = (Number(e.thb) || 0) / hn;
         return '<button type="button" class="ex-r" data-iex="' + esc(e.id) + '"><span class="ic">' + catIcon(e.category) + '</span>' +
           '<span class="nm"><b>' + esc(e.title || e.category || '지출') + '</b><small>' + esc(e.payer || '') + (e.category ? ' · ' + esc(e.category) : '') + '</small></span>' +
-          '<span class="am"><b>' + (kIn ? won(w) : baht(e.thb)) + '</b><small>≈ ' + (kIn ? baht(e.thb) : won(w)) + '</small></span><span class="go">›</span></button>';
+          '<span class="am"><b>' + headTag(e) + (kIn ? won(w) : baht(tb)) + '</b><small>≈ ' + (kIn ? baht(tb) : won(w)) + '</small></span><span class="go">›</span></button>';
       }).join('') +
       (function () { var th = 0, w = 0; exs.forEach(function (e) { th += Number(e.thb) || 0; w += Number(e.krw) || (Number(e.thb) || 0) * settleRate(); });
-        return '<div class="tot"><span>합계</span><span class="am"><b>' + baht(th) + '</b><small>≈ ' + won(w) + '</small></span><span class="go"></span></div>'; })() +
+        return '<div class="tot"><span>합계' + (exs.some(function (e) { return headN(e) > 1; }) ? ' <small class="muted" style="font-weight:400">용돈은 모두 더함</small>' : '') + '</span><span class="am"><b>' + baht(th) + '</b><small>≈ ' + won(w) + '</small></span><span class="go"></span></div>'; })() +
       '<div class="small muted mt6">줄을 누르면 고치거나 지울 수 있어요.</div>' +
       '</div>' + '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>'
     : '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>';   // 일정 창에서 금액 바로 → [확인] → 금액 채운 지출 창 (2026-12-13 사용자)
@@ -5856,6 +5856,9 @@ function expThb(e) { return expKrwIn(e) ? Number(e.krw) / settleRate() : (Number
 /* 실제로 바트로 낸 돈 = 영수증 바트 (오사카 앱 expYen에서 옮김 2026-12-03). 카드·환율 고른 지출은 영수증 바트, 바트로 적은 지출은 그 바트,
    원화로만 낸 돈(항공권·지원금 등)은 0 — 바트 줄을 안 보여 줌 */
 function expBt(e) { if (!expKrwIn(e)) return expThb(e); return e.rate_mode && Number(e.thb) > 0 ? Number(e.thb) : 0; }
+/* 👛 개인 용돈은 1인 금액으로 보여 줌 (2026-12-24 사용자: 10,000 → 2,500). 보이는 금액만 나눔 — 시트 값·합계·정산은 모두 합친 금액 그대로 */
+function headN(e) { return e.category === '개인 용돈' ? partsOf(e).length : 1; }
+function headTag(e) { return headN(e) > 1 ? '<span class="small muted" style="font-weight:400">1인</span> ' : ''; }
 function btSm(n) { return n > 0 ? baht(Math.round(n)) : ''; }   // 바트가 없으면 빈칸
 /* 지갑에서 실제로 나간 바트: 환율을 골라 원화를 고정한 공금(오늘 살 때·직접)도 낸 바트는 영수증 바트 그대로 (오사카 앱에서 옮김 2026-12-03) */
 function expCashThb(e) { return ['cash', 'custom'].indexOf(e.rate_mode) >= 0 && Number(e.thb) > 0 ? Number(e.thb) : expThb(e); }
@@ -6087,7 +6090,7 @@ function estDaySheet(d) {
   var al = ar.map(function (e) {
     var w = expKrwIn(e) ? Number(e.krw) : expThb(e) * R; aT += w;
     return '<div class="mrow"><div class="f1 mw0"><b>' + catIcon(e.category) + ' ' + esc(e.title || e.category) + '</b><div class="small muted">' + esc(e.category || '') + '</div></div>' +
-      '<div class="amt" style="text-align:right"><b>' + won(w) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e)) + '</div>' : '') + '</div></div>';
+      '<div class="amt" style="text-align:right"><b>' + headTag(e) + won(w / headN(e)) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e) / headN(e)) + '</div>' : '') + '</div></div>';
   });
   sheet('<div class="row between"><h3 style="margin:0">📅 ' + md(d) + '(' + wd(d) + ') 예상·실제</h3><button class="btn sm" data-close>닫기</button></div>' +
     '<div class="est-dsum mt8"><div><span class="small muted">예상 (4인)</span><b>' + won(eT) + '</b><span class="small muted">원화로 모두 합친 돈</span></div>' +
@@ -6289,7 +6292,7 @@ function viewExpenseList() {
       '<div class="body"><div class="ttl">' + esc(e.title || e.category) + (e.receipt_id ? ' 🧾' : '') + (e.rate_mode === 'card' ? ' 💳' : '') + '</div>' +
       '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer)) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
       /* 원화 크게·바트 작게 (2026-12-03 사용자 A9, 오사카 앱과 같게). 원화는 정산에 들어가는 값과 같게 */
-      '<div class="amt"><b>' + won(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e)) + '</div>' : '') + '</div></div>';   // 원화로만 낸 돈은 바트 줄 없음 (2026-12-03)
+      '<div class="amt"><b>' + headTag(e) + won((expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) / headN(e)) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e) / headN(e)) + '</div>' : '') + '</div></div>';   // 원화로만 낸 돈은 바트 줄 없음 (2026-12-03)
   });
   return html;
 }
