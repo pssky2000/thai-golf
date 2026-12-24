@@ -1345,7 +1345,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-286';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-287';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4303,17 +4303,17 @@ function menuOf(it) {
   for (var id in MENU_REC) if (MENU_REC[id].at.test(pl)) return MENU_REC[id];
   return null;
 }
-var MENU_BUSY = {};
+var MENU_BUSY = {}, MENU_FAIL = {};
 function menuCan(it) { return !!(S.me && S.me.isAdmin && !isRO() && it.type === 'meal' && menuKey(it.place || it.display) && !inKorea(it)); }
 /* 새 식당의 추천 메뉴를 서버에 물음 (30초쯤). 열려 있는 일정 창이면 그 칸만 바꿔 그림 */
 function menuFind(it, force) {
   if (MENU_BUSY[it.id]) return;
-  MENU_BUSY[it.id] = 1; menuRedraw(it.id);
+  MENU_BUSY[it.id] = 1; delete MENU_FAIL[menuCntKey(it)]; menuRedraw(it.id);
   callRaw('menuFind', { id: it.id, force: !!force }).then(function (r) {
     S.D.menus = (S.D.menus || []).filter(function (m) { return m.key !== r.menu.key; }).concat([r.menu]); saveCache();
     delete MENU_BUSY[it.id]; menuRedraw(it.id); toast('🍴 ' + (it.display || it.place) + ' 추천 메뉴를 넣었어요');
   }).catch(function (e) {
-    delete MENU_BUSY[it.id]; menuRedraw(it.id); toast('🍴 추천 메뉴: ' + e.message);
+    delete MENU_BUSY[it.id]; MENU_FAIL[menuCntKey(it)] = e.message; menuRedraw(it.id); toast('🍴 추천 메뉴: ' + e.message);
   });
 }
 function menuRedraw(id) {
@@ -4335,9 +4335,9 @@ function menuAfterSave(r, before, id) {
 }
 function menuRecHtml(it) {
   if (MENU_BUSY[it.id]) return '<div class="mrec"><div class="hd">🍴 추천 메뉴 찾는 중…</div><div class="small muted">' + esc(it.display || it.place) + '의 후기와 메뉴를 찾고 있어요. 1분 안팎 걸려요. 창을 닫아도 계속 찾아요.</div></div>';
-  var r = menuOf(it); if (!r) return menuCan(it) ? '<button type="button" class="btn w100 mt8" data-mfind>🍴 이 식당 추천 메뉴 찾기</button>' : '';
+  var r = menuOf(it); if (!r) return menuCan(it) ? '<button type="button" class="btn w100 mt8" data-mfind>🍴 이 식당 추천 메뉴 ' + (MENU_FAIL[menuCntKey(it)] ? '다시 ' : '') + '찾기</button>' + (MENU_FAIL[menuCntKey(it)] ? '<div class="small warn-t mt6">😅 ' + esc(MENU_FAIL[menuCntKey(it)]) + '</div>' : '') : '';
   var cnt = MREC_CNT[menuCntKey(it)] || {};
-  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>' + (r.ai ? 'AI가 후기에서 찾음' : '한국인 추천 순') + '</small></div>' +
+  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>' + (r.ai ? 'AI가 찾음' : '한국인 추천 순') + '</small></div>' +
     r.items.map(function (m, i) {
       var n = cnt[i] || 0;
       return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
