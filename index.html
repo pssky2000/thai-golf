@@ -291,10 +291,11 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .mrec .nm .pr{font-size:.82em;color:#f9a825;font-weight:700}
 .mrec .nm .th{font-size:.9em;color:var(--ink);opacity:.85}
 .mrec .nm small{font-size:calc(12px*var(--fs));color:var(--sub)}
-.mrec .st{display:flex;align-items:center;gap:6px}
-.mrec .st button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--pri);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
-.mrec .st button[disabled]{opacity:.3}
-.mrec .st b{min-width:14px;text-align:center}
+.mrec .nm .ds{font-size:calc(14px*var(--fs));line-height:1.4;margin:2px 0}
+.mrec .mr{align-items:start}
+.mrec .mpic{display:block;width:92px;height:76px;border-radius:10px;overflow:hidden;text-decoration:none}
+.mrec .mpic img{width:100%;height:100%;object-fit:cover;display:block}
+.mrec .mpic.none{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed var(--pri);color:var(--sub);font-size:12px;text-align:center;line-height:1.4}
 .mrec .tips{margin-top:6px;font-size:calc(13px*var(--fs));color:var(--sub)}
 .it .mrec-hint{color:var(--pri);font-weight:700}
 .note-old{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:calc(13px*var(--fs))}
@@ -1345,7 +1346,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-288';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-289';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4252,48 +4253,80 @@ function placeSub(it) {
 }
 /* ─── 일정 상세 · 댓글 · 수정 요청 ─── */
 /* ═════════ 🍴 뭘 시킬까? — 식당별 한국인 추천 메뉴 (2026-12-13 사용자: 가서 고민하지 않게 미리 알고 가기)
-   자료는 Claude가 한국 블로그·리뷰를 찾아 정리 → MENU_REC (at = 식당 이름이 맞을 때만 보임, 2026-12-24 사용자: 장소를 바꿔도 예전 메뉴가 남던 것). 그 밖의 식당은 서버가 찾아 시트 '추천메뉴'에 넣은 것(S.D.menus). 줄의 [+]로 개수 고르고 [🙋 주문 화면] → 태국어로 크게 보여 주기 */
+   자료는 Claude가 한국 블로그·리뷰를 찾아 정리 → MENU_REC (at = 식당 이름이 맞을 때만 보임, 2026-12-24 사용자: 장소를 바꿔도 예전 메뉴가 남던 것). 그 밖의 식당은 서버가 찾아 시트 '추천메뉴'에 넣은 것(S.D.menus). 개수 고르기는 뺌, 대신 사진(위키백과)·설명 d (2026-12-24 사용자: 여기서 주문하는 것은 아니니까). w = 위키백과 '말:제목' */
 var MENU_REC = {
   i12: { at: /뿌뻰|pupen/i, src: '트립스토어·티스토리 블로그, 태국 맛집 사이트 웡나이, 그랩', items: [   // 뿌뻰 해산물
-    { ko: '뿌팟퐁커리 (게살)', th: 'เนื้อปูผัดผงกะหรี่', price: '฿280', tip: '대표 메뉴 · 게살만이라 먹기 편함 · 조금 달다는 평' },
-    { ko: '카오팟뿌 (게살 볶음밥)', th: 'ข้าวผัดปู', tip: '맵지 않음 · 한국 블로그 "예술"' },
-    { ko: '새우 숯불구이', th: 'กุ้งแม่น้ำเผา', price: '무게로 값', tip: '살아 있는 큰 새우 · 주문 전에 무게·값 물어보기' },
-    { ko: '농어 피시소스 튀김', th: 'ปลากะพงทอดน้ำปลา', price: '฿460', tip: '맵지 않음 · 4명이 나눠 먹기 좋음' },
-    { ko: '똠얌꿍 (코코넛)', th: 'ต้มยำกุ้งมะพร้าวอ่อน', price: '฿280', tip: '매움 → "덜 맵게" 말하기' },
-    { ko: '텃만꿍 (새우 어묵튀김)', th: 'ทอดมันกุ้ง', tip: '바삭 · 맵지 않음 · 뜨거울 때' }
+    { ko: '뿌팟퐁커리 (게살)', d: '게살을 카레 가루·달걀과 볶은 부드러운 요리, 밥에 비벼 먹음', w: 'th:ผัดผงกะหรี่', th: 'เนื้อปูผัดผงกะหรี่', price: '฿280', tip: '대표 메뉴 · 게살만이라 먹기 편함 · 조금 달다는 평' },
+    { ko: '카오팟뿌 (게살 볶음밥)', d: '게살과 달걀을 넣은 고슬고슬한 볶음밥', w: 'en:Khao phat', th: 'ข้าวผัดปู', tip: '맵지 않음 · 한국 블로그 "예술"' },
+    { ko: '새우 숯불구이', d: '큰 민물새우를 반으로 갈라 숯불에 구워 매콤새콤한 소스에 찍어 먹음', th: 'กุ้งแม่น้ำเผา', price: '무게로 값', tip: '살아 있는 큰 새우 · 주문 전에 무게·값 물어보기' },
+    { ko: '농어 피시소스 튀김', d: '농어를 통째로 바삭하게 튀겨 짭짤달콤한 피시소스를 끼얹은 요리', th: 'ปลากะพงทอดน้ำปลา', price: '฿460', tip: '맵지 않음 · 4명이 나눠 먹기 좋음' },
+    { ko: '똠얌꿍 (코코넛)', d: '새우·레몬그라스·라임으로 끓인 새콤매콤한 국물에 코코넛을 더함', w: 'en:Tom yum', th: 'ต้มยำกุ้งมะพร้าวอ่อน', price: '฿280', tip: '매움 → "덜 맵게" 말하기' },
+    { ko: '텃만꿍 (새우 어묵튀김)', d: '다진 새우살을 빵가루에 입혀 튀긴 것, 달콤한 자두소스에 찍어 먹음', th: 'ทอดมันกุ้ง', tip: '바삭 · 맵지 않음 · 뜨거울 때' }
   ], tips: ['밥은 따로 시켜요: ข้าวสวย (카우쑤어이)', '바닷가 자리는 17:30쯤 · 예약 없이 번호표', '살아 있는 해산물은 무게로 값 — 계산서 꼭 확인'] },
   i15: { at: /매\s*씨\s*르언|mae\s*sri\s*ruen/i, src: '웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 매 씨 르언
-    { ko: '닭국수', th: 'ก๋วยเตี๋ยวไก่', price: '약 ฿65', tip: '대표 메뉴 · 국물 깔끔하고 순함 · 양이 적어 1인 1그릇' },
-    { ko: '똠얌 닭국수', th: 'ก๋วยเตี๋ยวต้มยำไก่', tip: '맵고 새콤 · 한국 입맛에 맞을 듯' },
-    { ko: '카오카무 (족발덮밥)', th: 'ข้าวขาหมู', tip: '간장에 졸인 족발 · 맵지 않음' },
-    { ko: '돼지고기 사테', th: 'หมูสะเต๊ะ', tip: '땅콩소스 · 나눠 먹기' },
-    { ko: '카놈크록 (코코넛 디저트)', th: 'ขนมครก', tip: '디저트 평이 좋음 · 저녁엔 떨어질 수 있음' }
+    { ko: '닭국수', d: '맑은 닭 육수에 쌀국수와 삶은 닭고기를 올린 국수', th: 'ก๋วยเตี๋ยวไก่', price: '약 ฿65', tip: '대표 메뉴 · 국물 깔끔하고 순함 · 양이 적어 1인 1그릇' },
+    { ko: '똠얌 닭국수', d: '닭국수에 고춧가루·라임·땅콩을 넣어 새콤매콤하게 만든 것', th: 'ก๋วยเตี๋ยวต้มยำไก่', tip: '맵고 새콤 · 한국 입맛에 맞을 듯' },
+    { ko: '카오카무 (족발덮밥)', d: '간장과 향신료에 푹 졸인 족발을 밥 위에 얹고 달걀·절임채소를 곁들임', w: 'en:Khao kha mu', th: 'ข้าวขาหมู', tip: '간장에 졸인 족발 · 맵지 않음' },
+    { ko: '돼지고기 사테', d: '양념한 돼지고기를 꼬치에 꿰어 숯불에 구운 것', w: 'ko:사테', th: 'หมูสะเต๊ะ', tip: '땅콩소스 · 나눠 먹기' },
+    { ko: '카놈크록 (코코넛 디저트)', d: '코코넛 밀크 반죽을 동그란 틀에 구운 작은 풀빵, 겉은 바삭하고 속은 촉촉', w: 'en:Khanom krok', th: 'ขนมครก', tip: '디저트 평이 좋음 · 저녁엔 떨어질 수 있음' }
   ], tips: ['원래 닭국수집이라 저녁으로는 가벼워요 — 국수 + 사테·족발 나눠 먹기', '영어가 잘 안 통해 메뉴판 사진을 가리키며 주문했다는 후기'] },
   i21: { at: /쩨또|jae\s*tho|เจ๊โต/i, src: '태사랑·몽키트래블·트립스토어·영어 후기', items: [   // 쩨또 국수
-    { ko: '소고기 수육 국수', th: 'ก๋วยเตี๋ยวเนื้อตุ๋น', price: '약 ฿80~100', tip: '대표 메뉴 · 수육·생고기·도가니·완자가 함께' },
+    { ko: '소고기 수육 국수', d: '푹 삶은 소고기를 올린 진한 국물의 쌀국수', th: 'ก๋วยเตี๋ยวเนื้อตุ๋น', price: '약 ฿80~100', tip: '대표 메뉴 · 수육·생고기·도가니·완자가 함께' },
     { ko: '곱빼기로', th: 'พิเศษ', tip: '보통은 "두 입"이라는 후기 — 곱빼기 추천' },
     { ko: '가는 면 (센렉)', th: 'เส้นเล็ก', tip: '면을 안 말하면 노란 에그면이 나옴 · 아주 가는 면은 เส้นหมี่' },
-    { ko: '도가니·힘줄 추가', th: 'เอ็นแก้ว', tip: '오독오독 · 인기' },
-    { ko: '면 없는 국 + 밥', th: 'เกาเหลาเนื้อ ข้าวสวย', tip: '해장용으로 좋다는 평' }
+    { ko: '도가니·힘줄 추가', d: '쫄깃하고 부드럽게 익힌 소 힘줄을 국수에 더 올림', th: 'เอ็นแก้ว', tip: '오독오독 · 인기' },
+    { ko: '면 없는 국 + 밥', d: '국수에서 면만 뺀 소고기국에 흰밥을 따로, 국밥처럼 먹음', th: 'เกาเหลาเนื้อ ข้าวสวย', tip: '해장용으로 좋다는 평' }
   ], tips: ['순서: 면 → 국물(น้ำ)·비빔(แห้ง) → 크기 · 벽 메뉴판 번호로 말해도 돼요', '고춧가루·초록 고추 식초가 아주 매워요 — 조금씩', '현금(작은 돈) 준비 · 에어컨 자리는 1인 ฿10'] },
   i24: { at: /인터\s*무카타|อินเตอร์จิ้มจุ่ม/i, src: '태국 맛집 사이트 웡나이·한국 커뮤니티 (메뉴 값은 거의 못 찾음)', items: [   // 인터 무카타
-    { ko: '무카타 큰 세트', th: 'หมูกระทะ ชุดใหญ่', price: '약 ฿299?', tip: '대표 · 삼겹살·양념돼지·채소·육수 · 4명은 큰 세트 2개부터' },
-    { ko: '찜쭘 (태국식 샤브샤브)', th: 'จิ้มจุ่ม', tip: '가게 이름 메뉴 · 인기 1순위' },
-    { ko: '생선 소금구이', th: 'ปลาทับทิมเผา', tip: '4명이 1마리 나눠 먹기' },
-    { ko: '오리 주둥이 튀김', th: 'ปากเป็ดทอด', tip: '맥주 안주' },
-    { ko: '천엽 추가', th: 'ผ้าขี้ริ้ว', tip: '인기 추가 메뉴' }
+    { ko: '무카타 큰 세트', d: '가운데 불판에 고기를 굽고 둘레 육수에 채소·당면을 끓여 먹는 태국식 삼겹살', w: 'en:Mu kratha', th: 'หมูกระทะ ชุดใหญ่', price: '약 ฿299?', tip: '대표 · 삼겹살·양념돼지·채소·육수 · 4명은 큰 세트 2개부터' },
+    { ko: '찜쭘 (태국식 샤브샤브)', d: '작은 항아리에 허브 육수를 끓여 고기·채소를 데쳐 먹음', w: 'en:Chim chum', th: 'จิ้มจุ่ม', tip: '가게 이름 메뉴 · 인기 1순위' },
+    { ko: '생선 소금구이', d: '배에 레몬그라스를 넣고 소금을 두껍게 발라 숯불에 구운 생선, 속살이 촉촉', th: 'ปลาทับทิมเผา', tip: '4명이 1마리 나눠 먹기' },
+    { ko: '오리 주둥이 튀김', d: '오리 부리 부분을 양념해 바삭하게 튀긴 것, 뼈째 뜯어 먹는 안주', th: 'ปากเป็ดทอด', tip: '맥주 안주' },
+    { ko: '천엽 추가', d: '소의 천엽, 육수에 살짝 데쳐 소스에 찍어 먹음', th: 'ผ้าขี้ริ้ว', tip: '인기 추가 메뉴' }
   ], tips: ['뷔페가 아니라 세트·인분 주문 — 모자라면 고기 추가', '맥주는 얼음 따로: ขอน้ำแข็ง (커 남캥)', '무카타 소스: น้ำจิ้มสุกี้ · 해산물 소스: น้ำจิ้มซีฟู้ด'] },
   i43: { at: /코란타|koh\s*lanta/i, src: '태국 맛집 사이트 웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 코란타
-    { ko: '생선 간장마늘찜', th: 'ปลาสำลีนึ่งซีอิ้วกระเทียมโทน', tip: '추천 1위 · 맵지 않음' },
-    { ko: '뿌팟퐁커리 (게 커리볶음)', th: 'ปูทะเลผัดผงกะหรี่', price: '무게로 값', tip: '게가 크고 살 꽉 참 · 찐 게보다 볶음' },
-    { ko: '농어 라임찜', th: 'ปลากระพงนึ่งมะนาว', tip: '새콤·매콤 · 아주 신선하다는 평' },
-    { ko: '연어 쏨땀', th: 'ส้มตำแซลมอน', tip: '추천 2위 · 매울 수 있음' },
-    { ko: '바이리앙 달걀볶음', th: 'ใบเหลียงผัดไข่', tip: '맵지 않은 채소 반찬' }
+    { ko: '생선 간장마늘찜', d: '생선을 간장과 통마늘로 쪄 낸 담백하고 짭조름한 요리', th: 'ปลาสำลีนึ่งซีอิ้วกระเทียมโทน', tip: '추천 1위 · 맵지 않음' },
+    { ko: '뿌팟퐁커리 (게 커리볶음)', d: '껍데기째 토막 낸 게를 카레 가루·달걀과 볶은 요리', w: 'th:ผัดผงกะหรี่', th: 'ปูทะเลผัดผงกะหรี่', price: '무게로 값', tip: '게가 크고 살 꽉 참 · 찐 게보다 볶음' },
+    { ko: '농어 라임찜', d: '통농어를 라임즙·마늘·고추 국물에 쪄 새콤하고 매콤함', th: 'ปลากระพงนึ่งมะนาว', tip: '새콤·매콤 · 아주 신선하다는 평' },
+    { ko: '연어 쏨땀', d: '채 썬 파파야를 라임·고추로 무친 샐러드에 연어를 올림', w: 'en:Green papaya salad', th: 'ส้มตำแซลมอน', tip: '추천 2위 · 매울 수 있음' },
+    { ko: '바이리앙 달걀볶음', d: '남부 태국의 잎채소를 달걀과 볶은 고소한 반찬', th: 'ใบเหลียงผัดไข่', tip: '맵지 않은 채소 반찬' }
   ], tips: ['4명이면: 생선찜 1 + 게 1 + 쏨땀 1 + 채소 1 + 밥', '비행기 타기 전 — 매운 건 1~2개만', '게·생선은 무게로 값 → 주문 전에 값 묻고 계산서 확인'] }
 };
-var MREC_CNT = {};
+/* 음식 사진: 위키백과에 똑같은 이름의 글이 있을 때만 (한국어 → 태국어 → 영어). 한 번 찾은 것은 폰에 기억. 없으면 누르면 구글 사진 검색 */
+var MPIC = null, MPIC_WAIT = {};
+function menuPicKeys(m) {
+  if (m.w) return [m.w];
+  var ko = String(m.ko || '').replace(/\([^)]*\)/g, '').trim(), out = [];
+  if (m.d && MENU_OWN(m)) return [];   // 미리 정리한 메뉴는 정해 둔 사진만
+  if (ko) out.push('ko:' + ko); if (m.th) out.push('th:' + m.th); if (m.en) out.push('en:' + m.en);
+  return out;
+}
+function MENU_OWN(m) { for (var id in MENU_REC) if (MENU_REC[id].items.indexOf(m) >= 0) return true; return false; }
+function menuPicOf(m) {
+  if (!MPIC) MPIC = LS.get('trip_mpic2', {});
+  var k = menuPicKeys(m); for (var i = 0; i < k.length; i++) if (MPIC[k[i]]) return MPIC[k[i]];
+  return '';
+}
+function menuPicLoad(r, done) {
+  if (!MPIC) MPIC = LS.get('trip_mpic2', {});
+  var by = {};
+  r.items.forEach(function (m) { menuPicKeys(m).forEach(function (k) { if (MPIC[k] === undefined && !MPIC_WAIT[k]) { MPIC_WAIT[k] = 1; var l = k.slice(0, 2); (by[l] = by[l] || []).push(k.slice(3)); } }); });
+  var ls = Object.keys(by); if (!ls.length) return;
+  Promise.all(ls.map(function (l) {
+    return fetch('https://' + l + '.wikipedia.org/w/api.php?action=query&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=330&pilimit=50&format=json&origin=*&titles=' + encodeURIComponent(by[l].join('|')), { referrerPolicy: 'no-referrer' })
+      .then(function (x) { return x.json(); }).then(function (j) {
+        var q = j.query || {}, to = {}, pg = {};
+        (q.normalized || []).concat(q.redirects || []).forEach(function (x) { to[x.from] = x.to; });
+        Object.keys(q.pages || {}).forEach(function (i) { pg[q.pages[i].title] = q.pages[i]; });
+        by[l].forEach(function (t) {
+          var x = to[t] || t; x = to[x] || x; var u = String(((pg[x] || {}).thumbnail || {}).source || '').split('?')[0];
+          MPIC[l + ':' + t] = /^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u) ? u : '';
+        });
+      }).catch(function () {}).then(function () { by[l].forEach(function (t) { delete MPIC_WAIT[l + ':' + t]; }); });   // 인터넷이 안 되면 다음에 다시
+  })).then(function () { LS.set('trip_mpic2', MPIC); done(); });
+}
 function menuKey(s) { return String(s || '').toLowerCase().replace(/[\s·.,()（）'’"&\-_/|]/g, '').slice(0, 80); }   // 서버 menuKey_와 같게
-function menuCntKey(it) { return it.id + '|' + menuKey(it.place || it.display); }   // 장소가 바뀌면 고른 개수도 새로
+function menuCntKey(it) { return it.id + '|' + menuKey(it.place || it.display); }
 /* 지금 장소에 맞는 추천 메뉴 (없으면 null) */
 function menuOf(it) {
   if (it.type !== 'meal') return null;
@@ -4338,51 +4371,41 @@ function menuAfterSave(r, before, id) {
 function menuRecHtml(it) {
   if (MENU_BUSY[it.id]) return '<div class="mrec"><div class="hd">🍴 추천 메뉴 찾는 중…</div><div class="small muted">' + esc(it.display || it.place) + '의 후기와 메뉴를 찾고 있어요. 1분 안팎 걸려요. 창을 닫아도 계속 찾아요.</div></div>';
   var r = menuOf(it); if (!r) return menuCan(it) ? '<button type="button" class="btn w100 mt8" data-mfind>🍴 이 식당 추천 메뉴 ' + (MENU_FAIL[menuCntKey(it)] ? '다시 ' : '') + '찾기</button>' + (MENU_FAIL[menuCntKey(it)] ? '<div class="small warn-t mt6">😅 ' + esc(MENU_FAIL[menuCntKey(it)]) + '</div>' : '') : '';
-  var cnt = MREC_CNT[menuCntKey(it)] || {};
   return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>' + (r.ai ? 'AI가 찾음' : '한국인 추천 순') + '</small></div>' +
     r.items.map(function (m, i) {
-      var n = cnt[i] || 0;
+      var pic = menuPicOf(m), see = 'https://www.google.com/search?udm=2&q=' + encodeURIComponent(String(m.ko).replace(/[()]/g, ' ') + ' ' + (m.en || m.th || ''));
       return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
-        '<span class="th">' + esc(m.th) + '</span>' + (m.tip ? '<small>' + esc(m.tip) + '</small>' : '') + '</span>' +
-        '<span class="st"><button type="button" data-mrm="' + i + '"' + (n ? '' : ' disabled') + '>−</button><b>' + n + '</b><button type="button" data-mrp="' + i + '">＋</button></span></div>';
+        '<span class="th">' + esc(m.th) + '</span>' + (m.d ? '<span class="ds">' + esc(m.d) + '</span>' : '') + (m.tip ? '<small>👍 ' + esc(m.tip) + '</small>' : '') + '</span>' +
+        (!m.d && MENU_OWN(m) ? '' : '<a class="mpic' + (pic ? '' : ' none') + '" target="_blank" rel="noopener noreferrer" href="' + esc(see) + '">' + (pic ? '<img alt="' + esc(m.ko) + ' 사진" loading="lazy" referrerpolicy="no-referrer" src="' + esc(pic) + '">' : '📷<br>사진 찾기') + '</a>') + '</div>';   // '곱빼기로'처럼 음식이 아닌 줄은 사진 칸 없음
     }).join('') +
     (r.tips && r.tips.length ? '<div class="tips">' + r.tips.map(function (t) { return '<div>💡 ' + esc(t) + '</div>'; }).join('') + '</div>' : '') +
-    '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 주문 화면 — 태국어로 보여 주기</button>' +
+    '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 태국어 메뉴 이름 크게 보기</button>' +
+    '<div class="small muted mt6">📷 사진은 음식 보기용이에요(위키백과). 이 식당 음식과 다를 수 있고, 누르면 사진을 더 볼 수 있어요.</div>' +
     (r.src ? '<div class="small muted mt6">출처: ' + esc(r.src) + ' (값·메뉴는 ' + (r.ai ? '틀리거나 ' : '') + '바뀔 수 있어요)</div>' : '') +
     (r.ai && menuCan(it) ? '<button type="button" class="btn sm mt8" data-mfind="1">🔄 다시 찾기</button>' : '') + '</div>';
 }
 function menuRecWire(it, sh) {
   els('[data-mfind]', sh).forEach(function (b) { b.onclick = function () { menuFind(it, b.dataset.mfind === '1'); }; });
-  var r = menuOf(it), ck = menuCntKey(it); if (!r) return;
-  var cnt = MREC_CNT[ck] = MREC_CNT[ck] || {};
-  var redraw = function () { var o = el('.mrec', sh); if (o) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } };
-  els('[data-mrp]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrp; cnt[i] = (cnt[i] || 0) + 1; redraw(); }; });
-  els('[data-mrm]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrm; cnt[i] = Math.max(0, (cnt[i] || 0) - 1); redraw(); }; });
+  var r = menuOf(it); if (!r) return;
+  els('.mpic img', sh).forEach(function (im) { im.onerror = function () { var a = im.parentNode; a.className = 'mpic none'; a.innerHTML = '📷<br>사진 찾기'; }; });
+  menuPicLoad(r, function () { var o = el('.mrec', sh); if (o && !MENU_BUSY[it.id]) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } });
   var go = el('#mr-go', sh); if (go) go.onclick = function () { nextSheetRet = function () { openItem(it.id); }; menuOrder(it); };
 }
-function menuOrder(it) {
-  var r = menuOf(it), cnt = MREC_CNT[menuCntKey(it)] || {}, pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', end = pol === 'f' ? 'ค่ะ' : 'ครับ';
-  var picked = r.items.map(function (m, i) { return { m: m, n: cnt[i] || 0 }; }).filter(function (x) { return x.n; });
+function menuOrder(it) {   // 태국어 이름을 크게 — 직원에게 가리켜 보여 주기 (개수·주문 문장은 뺌 2026-12-24)
+  var r = menuOf(it); if (!r) return;
   var noCor = LS.get('trip_nocor', '1') === '1';
   var draw = function () {
-    var list = picked.length ? picked : r.items.map(function (m) { return { m: m, n: 0 }; });
-    var say = 'ขอสั่ง' + picked.map(function (x) { return x.m.th + ' ' + x.n + ' ที่'; }).join(' ') + (noCor ? ' ไม่ใส่ผักชี' : '') + end;
-    return '<div class="row between" style="align-items:center"><h3 style="margin:0">🙋 주문할게요</h3><button class="btn close-btn sm" id="mo-x">← 메뉴로</button></div>' +
-      '<div class="mo-th">' + (picked.length ? 'ขอสั่งอาหารตามนี้' + end : 'เมนูแนะนำ') + '</div>' +
-      list.map(function (x) {
-        return '<div class="mo-r"><div><div class="t">' + esc(x.m.th) + '</div><div class="k">' + esc(x.m.ko) + ' · 🗣️ ' + esc(THKO(x.m.th)) + '</div></div>' +
-          (x.n ? '<div class="n">' + x.n + '<small>ที่</small></div>' : '') + '</div>';
-      }).join('') +
+    return '<div class="row between" style="align-items:center"><h3 style="margin:0">🙋 메뉴 이름</h3><button class="btn close-btn sm" id="mo-x">← 메뉴로</button></div>' +
+      '<div class="mo-th">เมนูแนะนำ</div>' +
+      r.items.map(function (m) { return '<div class="mo-r"><div><div class="t">' + esc(m.th) + '</div><div class="k">' + esc(m.ko) + ' · 🗣️ ' + esc(THKO(m.th)) + '</div></div></div>'; }).join('') +
       (noCor ? '<div class="mo-r cor"><div><div class="t">ไม่ใส่ผักชี</div><div class="k">고수 빼 주세요 · 🗣️ 마이싸이팍치</div></div></div>' : '') +
-      '<label class="mo-ck"><input type="checkbox" id="mo-cor"' + (noCor ? ' checked' : '') + '> 고수 빼 달라고 하기</label>' +
-      (picked.length ? '<button type="button" class="btn w100 mt8" id="mo-say">🔊 태국어로 읽어 주기</button>' : '<div class="small muted mt8">메뉴 줄의 ＋로 개수를 고르면 여기 한꺼번에 나와요.</div>') +
-      '<div class="small muted mt8">ที่ = 접시(인분). 화면을 직원에게 보여 주세요.</div>';
+      '<label class="mo-ck"><input type="checkbox" id="mo-cor"' + (noCor ? ' checked' : '') + '> 고수 빼 달라는 말도 보이기</label>' +
+      '<div class="small muted mt8">먹고 싶은 메뉴를 손가락으로 가리켜 직원에게 보여 주세요.</div>';
   };
   var sh = sheet('<div id="mo-box">' + draw() + '</div>');
   var wire = function () {
     el('#mo-x', sh).onclick = function () { openItem(it.id); };
     el('#mo-cor', sh).onchange = function () { noCor = this.checked; LS.set('trip_nocor', noCor ? '1' : '0'); el('#mo-box', sh).innerHTML = draw(); wire(); };
-    var s2 = el('#mo-say', sh); if (s2) s2.onclick = function () { trSay('ขอสั่ง' + picked.map(function (x) { return x.m.th + ' ' + x.n + ' ที่'; }).join(' ') + (noCor ? ' ไม่ใส่ผักชี' : '') + end, 'th-TH'); };
   };
   wire();
 }
