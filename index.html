@@ -1322,7 +1322,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-279';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-280';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1530,6 +1530,8 @@ function start() {
     S.boot = { trip_title: cached.settings.trip_title, start_date: cached.settings.start_date, end_date: cached.settings.end_date, pin_len: Number(cached.settings.pin_len || 4), members: cached.members.map(function (m) { return m.name; }) };
     S.tab = defaultTab();
     wxFromCache();   // 지난번 받은 날씨를 바로 보여 줌 (2026-12-09 사용자: 날씨가 한참 지나야 나옴)
+    fxFromCache();   // 지난번 은행 환율도 첫 화면부터 (2026-12-24 사용자: 회비 예상 잔액이 한참 뒤에 바뀜)
+    settleFirst();
     render();
     loadWx();        // 서버(시트) 답을 기다리지 않고 날씨를 바로 받음
     setSync('🔄 새로 받는 중');
@@ -1624,6 +1626,15 @@ function saveCache() { if (S.D) LS.set('trip_cache', S.D); }
 var syncMsg = '';
 function setSync(t) { syncMsg = t; updateSync(); }
 
+/* 앱을 처음 열 때 그림 글자·฿ 글꼴이 한 박자 늦게 들어와 줄 수가 바뀌면서 아래 칸이 내려갔다 올라옴 (2026-12-24 사용자)
+   → 첫 화면은 자리가 잡힌 뒤(두 번 그린 뒤, 늦어도 0.2초) 보여 줌 */
+function settleFirst() {
+  $app.style.visibility = 'hidden';
+  var show = function () { $app.style.visibility = ''; };
+  requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(show); }); });
+  setTimeout(show, 200);
+}
+
 /* ═════════ 데이터 ═════════ */
 function loadAll() {
   return call('data').then(function (d) {
@@ -1631,6 +1642,7 @@ function loadAll() {
     S.D = d; S.me = d.me; saveCache(); setTimeout(resumeOrig, 1500);
     if (!S.boot) S.boot = { trip_title: d.settings.trip_title, start_date: d.settings.start_date, end_date: d.settings.end_date, pin_len: Number(d.settings.pin_len || 4), members: d.members.map(function (m) { return m.name; }) };
     if (!S.tab) S.tab = defaultTab();
+    if (!S.fx) fxFromCache();
     if (el('#main') && (el('.sheet-bg') || dragState || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)))) { /* 입력 중이면 화면은 그대로 */ }
     else render();
     flushQueue();
@@ -3137,6 +3149,13 @@ function fxChartHtml() {
     (same ? '' : '<span class="muted"> (환전이 ' + (diff > 0 ? '조금 비싸졌어요' : '조금 싸졌어요') + ')</span>') + '</div>' +
     '<div class="small muted" style="font-size:calc(11px*var(--fs))">손가락을 대면 그날 환율 · ' + (S.fxSrc === 'kr' ? '하나은행 현금 살 때 (네이버 증권)' : '유럽중앙은행 기준 (환전소는 수수료만큼 달라요)') + '</div></div>';
 }
+/* 폰에 저장해 둔 지난번 은행 환율(현금 팔 때)을 첫 화면을 그리기 전에 꺼냄. 새 값은 loadFxHist가 받아 바꿈 */
+function fxFromCache() {
+  var s = S.D.settings, c = LS.get('trip_fxh', null);
+  if (!c || c.v !== 3 || c.src !== 'kr' || !c.pts || c.pts.length < 2 || c.key !== String(s.currency || 'THB').toUpperCase() + String(s.base_currency || 'KRW').toUpperCase()) return;
+  var l = c.pts[c.pts.length - 1];
+  S.fxh = c.pts; S.fxSrc = 'kr'; S.fx = { rate: l[1], cash: l[2] || 0, sell: l[3] || 0, date: l[0], src: 'kr' };
+}
 function loadFxHist() {
   var s = S.D.settings, from = String(s.currency || 'THB').toUpperCase(), to = String(s.base_currency || 'KRW').toUpperCase();
   var c = LS.get('trip_fxh', null), useKr = function (pts) {   // 우리나라 값: 맨 끝 날을 지금 환율로
@@ -3146,6 +3165,7 @@ function loadFxHist() {
   var okC = c && c.v === 3 && c.key === from + to && c.pts && c.pts.length > 1;
   if (okC) { S.fxh = c.pts; S.fxSrc = c.src; if (c.src === 'kr') useKr(c.pts); if (Date.now() - c.at < 3600e3) return; }
   if (loadFxHist.busy) return; loadFxHist.busy = 1;
+  var sell0 = S.fx && S.fx.sell;
   var start = new Date(Date.now() - 370 * 864e5).toISOString().slice(0, 10), src = 'kr';
   /* callRaw: 받는 동안 단추를 잠그지 않음 */
   (to === 'KRW' ? callRaw('fxHist', {}).then(function (o) { if (!o || !o.pts || o.pts.length < 2) throw 0; return o.pts; }) : Promise.reject())
@@ -3163,7 +3183,7 @@ function loadFxHist() {
       LS.set('trip_fxh', { v: 3, at: Date.now(), key: from + to, src: src, pts: pts });
     })
     .catch(function () { S.fxh = (c && c.pts) || false; S.fxSrc = c && c.src; })
-    .then(function () { loadFxHist.busy = 0; if (S.tab === 'all') rerenderSoft(); });
+    .then(function () { loadFxHist.busy = 0; if (S.tab === 'all' || (S.tab === 'money' && (S.fx && S.fx.sell) !== sell0)) rerenderSoft(); });   // 경비 화면도 새 환율이 오면 바로 (회비 예상 잔액)
 }
 function bindFxChart(m) {
   els('[data-fxr]', m).forEach(function (b) { b.onclick = function () { S.fxRange = b.dataset.fxr; LS.set('trip_fx_range', S.fxRange); renderMain(); }; });
