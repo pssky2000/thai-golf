@@ -284,6 +284,12 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
 .mrec{margin:12px 0;padding:12px;border-radius:14px;border:2px solid var(--pri);background:var(--pri-soft)}
 .mrec .hd{font-weight:800;font-size:1.08em;margin-bottom:4px}
+.mrec button.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.mrec .fd{flex:none;font-size:calc(13px*var(--fs));font-weight:700;color:var(--pri)}
+.mrec.fold{padding-bottom:10px}.mrec.fold button.hd{margin-bottom:-4px}
+.mrec .sum{font-size:calc(13px*var(--fs));color:var(--sub);line-height:1.45;cursor:pointer}
+.share-m{flex:none;margin-left:auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:0;border-radius:10px;background:#fee500;color:#191919;font:inherit;cursor:pointer}
+.share-m svg{width:calc(20px*var(--fs));height:calc(18px*var(--fs));flex:none}.share-m b{font-size:calc(14px*var(--fs));font-weight:800;white-space:nowrap}
 .mrec .hd small{font-weight:500;color:var(--sub);font-size:.75em;margin-left:4px}
 .mrec .mr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .mrec .no{width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-weight:800;font-size:.8em;display:flex;align-items:center;justify-content:center}
@@ -1346,7 +1352,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-290';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-291';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4123,6 +4129,7 @@ var KAKAO_SVG = '<svg viewBox="0 0 24 22" aria-hidden="true"><ellipse cx="12" cy
 function shareRow(key, sub, verb) {
   return '<div class="share-row"><button class="share-c" data-share="' + esc(key) + '">' + KAKAO_SVG + '<span><b>카톡으로 ' + (verb || '보내기') + '</b><small>' + esc(sub || '') + '</small></span></button></div>';
 }
+function shareMini(key) { return '<button type="button" class="share-m" data-share="' + esc(key) + '" aria-label="카톡으로 알리기">' + KAKAO_SVG + '<b>알리기</b></button>'; }   // 일정 창: 장소 이름 오른쪽 작은 단추 (2026-12-24 사용자)
 function dayMd(d) { return md(d) + '(' + wd(d) + ')'; }   // 카톡 글용 '12/16(수)' — 예전엔 이름이 dayLabel과 겹쳐 날짜 탭 이름(⛳ 골프장·출발)을 덮어썼음 (2026-11-21 고침)
 function itemLine(it) { return (it.time ? it.time + ' ' : '') + icon(it.type) + ' ' + it.title + (nameOf(it) ? ' · ' + nameOf(it) : ''); }
 function shareDayText(date) {
@@ -4354,12 +4361,12 @@ function menuOf(it) {
   for (var id in MENU_REC) if (MENU_REC[id].at.test(pl)) return MENU_REC[id];
   return null;
 }
-var MENU_BUSY = {}, MENU_FAIL = {};
+var MENU_BUSY = {}, MENU_FAIL = {}, MENU_OPEN = {};
 function menuCan(it) { return !!(S.me && S.me.isAdmin && !isRO() && it.type === 'meal' && menuKey(it.place || it.display) && !inKorea(it)); }
 /* 새 식당의 추천 메뉴를 서버에 물음 (30초쯤). 열려 있는 일정 창이면 그 칸만 바꿔 그림 */
 function menuFind(it, force) {
   if (MENU_BUSY[it.id]) return;
-  MENU_BUSY[it.id] = 1; delete MENU_FAIL[menuCntKey(it)]; menuRedraw(it.id);
+  MENU_BUSY[it.id] = 1; MENU_OPEN[it.id] = 1; delete MENU_FAIL[menuCntKey(it)]; menuRedraw(it.id);
   /* 폰 화면이 꺼지거나 하면 답이 안 올 수 있어 4분까지만 기다림 (서버가 찾아 뒀으면 다시 누를 때 바로 나옴) */
   var limit = new Promise(function (ok, no) { setTimeout(function () { no(new Error('너무 오래 걸려 멈췄어요. 다시 눌러 주세요.')); }, 240000); });
   Promise.race([limit, callRaw('menuFind', { id: it.id, force: !!force })]).then(function (r) {
@@ -4389,7 +4396,11 @@ function menuAfterSave(r, before, id) {
 function menuRecHtml(it) {
   if (MENU_BUSY[it.id]) return '<div class="mrec"><div class="hd">🍴 추천 메뉴 찾는 중…</div><div class="small muted">' + esc(it.display || it.place) + '의 후기와 메뉴를 찾고 있어요. 1분 안팎 걸려요. 창을 닫아도 계속 찾아요.</div></div>';
   var r = menuOf(it); if (!r) return menuCan(it) ? '<button type="button" class="btn w100 mt8" data-mfind>🍴 이 식당 추천 메뉴 ' + (MENU_FAIL[menuCntKey(it)] ? '다시 ' : '') + '찾기</button>' + (MENU_FAIL[menuCntKey(it)] ? '<div class="small warn-t mt6">😅 ' + esc(MENU_FAIL[menuCntKey(it)]) + '</div>' : '') : '';
-  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>' + (r.ai ? 'AI가 찾음' : '한국인 추천 순') + '</small></div>' +
+  /* 처음엔 접혀 있고 제목 줄을 누르면 펼침 (2026-12-24 사용자). 방금 찾은 메뉴는 펼쳐서 보임 */
+  var open = !!MENU_OPEN[it.id];
+  var hd = '<button type="button" class="hd" data-mfold aria-expanded="' + open + '"><span class="ht">🍴 뭘 시킬까? <small>' + (open ? (r.ai ? 'AI가 찾음' : '한국인 추천 순') : r.items.length + '가지') + '</small></span><span class="fd">' + (open ? '접기 ▴' : '펼치기 ▾') + '</span></button>';
+  if (!open) return '<div class="mrec fold">' + hd + '<div class="sum">' + r.items.map(function (m) { return esc(String(m.ko).replace(/\s*\([^)]*\)/g, '')); }).join(' · ') + '</div></div>';
+  return '<div class="mrec">' + hd +
     r.items.map(function (m, i) {
       var pic = menuPicOf(m), see = 'https://www.google.com/search?udm=2&q=' + encodeURIComponent(String(m.ko).replace(/[()]/g, ' ') + ' ' + (m.en || m.th || ''));
       return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
@@ -4405,8 +4416,11 @@ function menuRecHtml(it) {
 function menuRecWire(it, sh) {
   els('[data-mfind]', sh).forEach(function (b) { b.onclick = function () { menuFind(it, b.dataset.mfind === '1'); }; });
   var r = menuOf(it); if (!r) return;
+  var redo = function () { var o = el('.mrec', sh); if (o && !MENU_BUSY[it.id]) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } };
+  var fold = el('[data-mfold]', sh); if (fold) fold.onclick = function () { MENU_OPEN[it.id] = !MENU_OPEN[it.id]; redo(); var b = el('[data-mfold]', sh); if (b) b.focus({ preventScroll: true }); };
+  if (!MENU_OPEN[it.id]) { var sm = el('.mrec .sum', sh); if (sm && fold) sm.onclick = fold.onclick; return; }   // 접혀 있으면 사진은 안 불러옴
   els('.mpic img', sh).forEach(function (im) { im.onerror = function () { var a = im.parentNode; a.className = 'mpic none'; a.innerHTML = '📷<br>사진 찾기'; }; });
-  menuPicLoad(r, function () { var o = el('.mrec', sh); if (o && !MENU_BUSY[it.id]) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } });
+  menuPicLoad(r, redo);
   var go = el('#mr-go', sh); if (go) go.onclick = function () { nextSheetRet = function () { openItem(it.id); }; menuOrder(it); };
 }
 function menuOrder(it) {   // 태국어 이름을 크게 — 직원에게 가리켜 보여 주기 (개수·주문 문장은 뺌 2026-12-24)
@@ -4477,10 +4491,9 @@ function openItem(id) {
       (S.me.isAdmin ? '<button class="btn sm fnone" id="iedit">✏️ 수정</button>' : '<button class="btn sm fnone" id="ireq">✋ 수정 요청</button>') + '</div>' +
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
-      (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
+      (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div>' + shareMini('item:' + id) + '</div>' : '<div class="pl-blk">' + shareMini('item:' + id) + '</div>') +
     (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + '<div data-mbox="' + esc(it.id) + '">' + menuRecHtml(it) + '</div>' + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
-    shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
     (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
     '<h4 style="margin:14px 0 4px">💬 메모 · 댓글</h4>' +
     (cm.length ? cm.map(function (c) {
