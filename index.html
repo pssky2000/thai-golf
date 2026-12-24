@@ -297,6 +297,13 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .mrec .st b{min-width:14px;text-align:center}
 .mrec .tips{margin-top:6px;font-size:calc(13px*var(--fs));color:var(--sub)}
 .it .mrec-hint{color:var(--pri);font-weight:700}
+.note-old{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:calc(13px*var(--fs))}
+.note-old .btn{display:block}
+.it.mapdrop{outline:3px dashed var(--pri);outline-offset:2px}
+.it.mapdrop *{pointer-events:none}
+.mapdrop-tip{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:9999;max-width:92vw;padding:10px 16px;border-radius:12px;background:var(--pri);color:#fff;font-weight:700;pointer-events:none;box-shadow:var(--shadow)}
+.pc-only{display:none}
+@media (hover:hover) and (pointer:fine){.pc-only{display:block}}
 .mo-th{margin:12px 0 6px;font-size:1.25em;font-weight:800;overflow-wrap:anywhere;word-break:break-all}
 .mo-r>div:first-child{min-width:0;flex:1}
 .mo-r .t{word-break:break-all}
@@ -1338,7 +1345,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-283';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-286';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -3877,7 +3884,7 @@ function itemHtml(it, letter, stay) {
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
       (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
       (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
-      (MENU_REC[it.id] ? '<div class="memo mrec-hint">🍴 뭘 시킬까? 추천 ' + MENU_REC[it.id].items.length + '가지</div>' : '') +   // 눌러서 일정 창에서 보기 (2026-12-13)
+      '<div data-mhint="' + esc(it.id) + '">' + menuHint(it) + '</div>' +   // 눌러서 일정 창에서 보기 (2026-12-13)
       itemSpent(it) +   // 💸 이 일정에서 쓴 돈 (2026-12-12 사용자)
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +   // 메모를 🚩 출발 칸 위로 (2026-12-09 사용자)
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
@@ -4245,9 +4252,9 @@ function placeSub(it) {
 }
 /* ─── 일정 상세 · 댓글 · 수정 요청 ─── */
 /* ═════════ 🍴 뭘 시킬까? — 식당별 한국인 추천 메뉴 (2026-12-13 사용자: 가서 고민하지 않게 미리 알고 가기)
-   자료는 Claude가 한국 블로그·리뷰를 찾아 정리 → MENU_REC[일정 id]. 줄의 [+]로 개수 고르고 [🙋 주문 화면] → 태국어로 크게 보여 주기 */
+   자료는 Claude가 한국 블로그·리뷰를 찾아 정리 → MENU_REC (at = 식당 이름이 맞을 때만 보임, 2026-12-24 사용자: 장소를 바꿔도 예전 메뉴가 남던 것). 그 밖의 식당은 서버가 찾아 시트 '추천메뉴'에 넣은 것(S.D.menus). 줄의 [+]로 개수 고르고 [🙋 주문 화면] → 태국어로 크게 보여 주기 */
 var MENU_REC = {
-  i12: { src: '트립스토어·티스토리 블로그, 태국 맛집 사이트 웡나이, 그랩', items: [   // 뿌뻰 해산물
+  i12: { at: /뿌뻰|pupen/i, src: '트립스토어·티스토리 블로그, 태국 맛집 사이트 웡나이, 그랩', items: [   // 뿌뻰 해산물
     { ko: '뿌팟퐁커리 (게살)', th: 'เนื้อปูผัดผงกะหรี่', price: '฿280', tip: '대표 메뉴 · 게살만이라 먹기 편함 · 조금 달다는 평' },
     { ko: '카오팟뿌 (게살 볶음밥)', th: 'ข้าวผัดปู', tip: '맵지 않음 · 한국 블로그 "예술"' },
     { ko: '새우 숯불구이', th: 'กุ้งแม่น้ำเผา', price: '무게로 값', tip: '살아 있는 큰 새우 · 주문 전에 무게·값 물어보기' },
@@ -4255,28 +4262,28 @@ var MENU_REC = {
     { ko: '똠얌꿍 (코코넛)', th: 'ต้มยำกุ้งมะพร้าวอ่อน', price: '฿280', tip: '매움 → "덜 맵게" 말하기' },
     { ko: '텃만꿍 (새우 어묵튀김)', th: 'ทอดมันกุ้ง', tip: '바삭 · 맵지 않음 · 뜨거울 때' }
   ], tips: ['밥은 따로 시켜요: ข้าวสวย (카우쑤어이)', '바닷가 자리는 17:30쯤 · 예약 없이 번호표', '살아 있는 해산물은 무게로 값 — 계산서 꼭 확인'] },
-  i15: { src: '웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 매 씨 르언
+  i15: { at: /매\s*씨\s*르언|mae\s*sri\s*ruen/i, src: '웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 매 씨 르언
     { ko: '닭국수', th: 'ก๋วยเตี๋ยวไก่', price: '약 ฿65', tip: '대표 메뉴 · 국물 깔끔하고 순함 · 양이 적어 1인 1그릇' },
     { ko: '똠얌 닭국수', th: 'ก๋วยเตี๋ยวต้มยำไก่', tip: '맵고 새콤 · 한국 입맛에 맞을 듯' },
     { ko: '카오카무 (족발덮밥)', th: 'ข้าวขาหมู', tip: '간장에 졸인 족발 · 맵지 않음' },
     { ko: '돼지고기 사테', th: 'หมูสะเต๊ะ', tip: '땅콩소스 · 나눠 먹기' },
     { ko: '카놈크록 (코코넛 디저트)', th: 'ขนมครก', tip: '디저트 평이 좋음 · 저녁엔 떨어질 수 있음' }
   ], tips: ['원래 닭국수집이라 저녁으로는 가벼워요 — 국수 + 사테·족발 나눠 먹기', '영어가 잘 안 통해 메뉴판 사진을 가리키며 주문했다는 후기'] },
-  i21: { src: '태사랑·몽키트래블·트립스토어·영어 후기', items: [   // 쩨또 국수
+  i21: { at: /쩨또|jae\s*tho|เจ๊โต/i, src: '태사랑·몽키트래블·트립스토어·영어 후기', items: [   // 쩨또 국수
     { ko: '소고기 수육 국수', th: 'ก๋วยเตี๋ยวเนื้อตุ๋น', price: '약 ฿80~100', tip: '대표 메뉴 · 수육·생고기·도가니·완자가 함께' },
     { ko: '곱빼기로', th: 'พิเศษ', tip: '보통은 "두 입"이라는 후기 — 곱빼기 추천' },
     { ko: '가는 면 (센렉)', th: 'เส้นเล็ก', tip: '면을 안 말하면 노란 에그면이 나옴 · 아주 가는 면은 เส้นหมี่' },
     { ko: '도가니·힘줄 추가', th: 'เอ็นแก้ว', tip: '오독오독 · 인기' },
     { ko: '면 없는 국 + 밥', th: 'เกาเหลาเนื้อ ข้าวสวย', tip: '해장용으로 좋다는 평' }
   ], tips: ['순서: 면 → 국물(น้ำ)·비빔(แห้ง) → 크기 · 벽 메뉴판 번호로 말해도 돼요', '고춧가루·초록 고추 식초가 아주 매워요 — 조금씩', '현금(작은 돈) 준비 · 에어컨 자리는 1인 ฿10'] },
-  i24: { src: '태국 맛집 사이트 웡나이·한국 커뮤니티 (메뉴 값은 거의 못 찾음)', items: [   // 인터 무카타
+  i24: { at: /인터\s*무카타|อินเตอร์จิ้มจุ่ม/i, src: '태국 맛집 사이트 웡나이·한국 커뮤니티 (메뉴 값은 거의 못 찾음)', items: [   // 인터 무카타
     { ko: '무카타 큰 세트', th: 'หมูกระทะ ชุดใหญ่', price: '약 ฿299?', tip: '대표 · 삼겹살·양념돼지·채소·육수 · 4명은 큰 세트 2개부터' },
     { ko: '찜쭘 (태국식 샤브샤브)', th: 'จิ้มจุ่ม', tip: '가게 이름 메뉴 · 인기 1순위' },
     { ko: '생선 소금구이', th: 'ปลาทับทิมเผา', tip: '4명이 1마리 나눠 먹기' },
     { ko: '오리 주둥이 튀김', th: 'ปากเป็ดทอด', tip: '맥주 안주' },
     { ko: '천엽 추가', th: 'ผ้าขี้ริ้ว', tip: '인기 추가 메뉴' }
   ], tips: ['뷔페가 아니라 세트·인분 주문 — 모자라면 고기 추가', '맥주는 얼음 따로: ขอน้ำแข็ง (커 남캥)', '무카타 소스: น้ำจิ้มสุกี้ · 해산물 소스: น้ำจิ้มซีฟู้ด'] },
-  i43: { src: '태국 맛집 사이트 웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 코란타
+  i43: { at: /코란타|koh\s*lanta/i, src: '태국 맛집 사이트 웡나이·영어 후기 (한국어 후기는 못 찾음)', items: [   // 코란타
     { ko: '생선 간장마늘찜', th: 'ปลาสำลีนึ่งซีอิ้วกระเทียมโทน', tip: '추천 1위 · 맵지 않음' },
     { ko: '뿌팟퐁커리 (게 커리볶음)', th: 'ปูทะเลผัดผงกะหรี่', price: '무게로 값', tip: '게가 크고 살 꽉 참 · 찐 게보다 볶음' },
     { ko: '농어 라임찜', th: 'ปลากระพงนึ่งมะนาว', tip: '새콤·매콤 · 아주 신선하다는 평' },
@@ -4285,10 +4292,52 @@ var MENU_REC = {
   ], tips: ['4명이면: 생선찜 1 + 게 1 + 쏨땀 1 + 채소 1 + 밥', '비행기 타기 전 — 매운 건 1~2개만', '게·생선은 무게로 값 → 주문 전에 값 묻고 계산서 확인'] }
 };
 var MREC_CNT = {};
+function menuKey(s) { return String(s || '').toLowerCase().replace(/[\s·.,()（）'’"&\-_/|]/g, '').slice(0, 80); }   // 서버 menuKey_와 같게
+function menuCntKey(it) { return it.id + '|' + menuKey(it.place || it.display); }   // 장소가 바뀌면 고른 개수도 새로
+/* 지금 장소에 맞는 추천 메뉴 (없으면 null) */
+function menuOf(it) {
+  if (it.type !== 'meal') return null;
+  var pl = String(it.place || it.display || ''), k = menuKey(pl); if (!k) return null;
+  var d = (S.D.menus || []).filter(function (r) { return r.key === k; })[0];
+  if (d) { try { var o = JSON.parse(d.json); if (o.items && o.items.length) return o; } catch (e) {} }
+  for (var id in MENU_REC) if (MENU_REC[id].at.test(pl)) return MENU_REC[id];
+  return null;
+}
+var MENU_BUSY = {};
+function menuCan(it) { return !!(S.me && S.me.isAdmin && !isRO() && it.type === 'meal' && menuKey(it.place || it.display) && !inKorea(it)); }
+/* 새 식당의 추천 메뉴를 서버에 물음 (30초쯤). 열려 있는 일정 창이면 그 칸만 바꿔 그림 */
+function menuFind(it, force) {
+  if (MENU_BUSY[it.id]) return;
+  MENU_BUSY[it.id] = 1; menuRedraw(it.id);
+  callRaw('menuFind', { id: it.id, force: !!force }).then(function (r) {
+    S.D.menus = (S.D.menus || []).filter(function (m) { return m.key !== r.menu.key; }).concat([r.menu]); saveCache();
+    delete MENU_BUSY[it.id]; menuRedraw(it.id); toast('🍴 ' + (it.display || it.place) + ' 추천 메뉴를 넣었어요');
+  }).catch(function (e) {
+    delete MENU_BUSY[it.id]; menuRedraw(it.id); toast('🍴 추천 메뉴: ' + e.message);
+  });
+}
+function menuRedraw(id) {
+  var it = S.D.items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+  els('[data-mhint="' + id + '"]').forEach(function (h) { h.innerHTML = menuHint(it); });
+  var box = el('.sheet [data-mbox="' + id + '"]'); if (box) { box.innerHTML = menuRecHtml(it); menuRecWire(it, box); }
+}
+function menuHint(it) {
+  if (MENU_BUSY[it.id]) return '<div class="memo mrec-hint">🍴 추천 메뉴 찾는 중…</div>';
+  var r = menuOf(it); return r ? '<div class="memo mrec-hint">🍴 뭘 시킬까? 추천 ' + r.items.length + '가지</div>' : '';
+}
+/* 저장한 뒤: 새로 넣었거나 장소가 바뀐 식사 일정이면 추천 메뉴를 저절로 찾음 */
+function menuAfterSave(r, before, id) {
+  var old = {}; before.forEach(function (x) { old[x.id] = x; });
+  var it = r.items.filter(function (x) { return id ? x.id === id : !old[x.id]; })[0]; if (!it) return;
+  var o = old[it.id], pk = function (x) { return menuKey(x.place || x.display); };
+  if (o && o.type === it.type && pk(o) === pk(it)) return;
+  if (menuCan(it) && !menuOf(it)) menuFind(it);
+}
 function menuRecHtml(it) {
-  var r = MENU_REC[it.id]; if (!r) return '';
-  var cnt = MREC_CNT[it.id] || {};
-  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>한국인 추천 순</small></div>' +
+  if (MENU_BUSY[it.id]) return '<div class="mrec"><div class="hd">🍴 추천 메뉴 찾는 중…</div><div class="small muted">' + esc(it.display || it.place) + '의 후기와 메뉴를 찾고 있어요. 1분 안팎 걸려요. 창을 닫아도 계속 찾아요.</div></div>';
+  var r = menuOf(it); if (!r) return menuCan(it) ? '<button type="button" class="btn w100 mt8" data-mfind>🍴 이 식당 추천 메뉴 찾기</button>' : '';
+  var cnt = MREC_CNT[menuCntKey(it)] || {};
+  return '<div class="mrec"><div class="hd">🍴 뭘 시킬까? <small>' + (r.ai ? 'AI가 후기에서 찾음' : '한국인 추천 순') + '</small></div>' +
     r.items.map(function (m, i) {
       var n = cnt[i] || 0;
       return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
@@ -4297,18 +4346,20 @@ function menuRecHtml(it) {
     }).join('') +
     (r.tips && r.tips.length ? '<div class="tips">' + r.tips.map(function (t) { return '<div>💡 ' + esc(t) + '</div>'; }).join('') + '</div>' : '') +
     '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 주문 화면 — 태국어로 보여 주기</button>' +
-    (r.src ? '<div class="small muted mt6">출처: ' + esc(r.src) + ' (값·메뉴는 바뀔 수 있어요)</div>' : '') + '</div>';
+    (r.src ? '<div class="small muted mt6">출처: ' + esc(r.src) + ' (값·메뉴는 ' + (r.ai ? '틀리거나 ' : '') + '바뀔 수 있어요)</div>' : '') +
+    (r.ai && menuCan(it) ? '<button type="button" class="btn sm mt8" data-mfind="1">🔄 다시 찾기</button>' : '') + '</div>';
 }
 function menuRecWire(it, sh) {
-  var r = MENU_REC[it.id]; if (!r) return;
-  var cnt = MREC_CNT[it.id] = MREC_CNT[it.id] || {};
+  els('[data-mfind]', sh).forEach(function (b) { b.onclick = function () { menuFind(it, b.dataset.mfind === '1'); }; });
+  var r = menuOf(it), ck = menuCntKey(it); if (!r) return;
+  var cnt = MREC_CNT[ck] = MREC_CNT[ck] || {};
   var redraw = function () { var o = el('.mrec', sh); if (o) { o.outerHTML = menuRecHtml(it); menuRecWire(it, sh); } };
   els('[data-mrp]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrp; cnt[i] = (cnt[i] || 0) + 1; redraw(); }; });
   els('[data-mrm]', sh).forEach(function (b) { b.onclick = function () { var i = b.dataset.mrm; cnt[i] = Math.max(0, (cnt[i] || 0) - 1); redraw(); }; });
   var go = el('#mr-go', sh); if (go) go.onclick = function () { nextSheetRet = function () { openItem(it.id); }; menuOrder(it); };
 }
 function menuOrder(it) {
-  var r = MENU_REC[it.id], cnt = MREC_CNT[it.id] || {}, pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', end = pol === 'f' ? 'ค่ะ' : 'ครับ';
+  var r = menuOf(it), cnt = MREC_CNT[menuCntKey(it)] || {}, pol = LS.get('trip_tq_pol', 'm') === 'f' ? 'f' : 'm', end = pol === 'f' ? 'ค่ะ' : 'ครับ';
   var picked = r.items.map(function (m, i) { return { m: m, n: cnt[i] || 0 }; }).filter(function (x) { return x.n; });
   var noCor = LS.get('trip_nocor', '1') === '1';
   var draw = function () {
@@ -4384,7 +4435,7 @@ function openItem(id) {
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div></div>' : '') +
-    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + menuRecHtml(it) + links + routeCard(it) +
+    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + '<div data-mbox="' + esc(it.id) + '">' + menuRecHtml(it) + '</div>' + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     shareRow('item:' + id, md(it.date) + ' ' + (it.time || '') + ' ' + it.title, '알리기') +
     (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
@@ -4506,7 +4557,8 @@ function placePicker(box, it, opt) {
         '<li><span class="n">2</span><div class="f1">장소 화면에서 <b>[공유] → [링크 복사]</b></div></li>' +
         '<li><span class="n">3</span><div class="f1">이 화면으로 돌아와 <button class="btn pri w100 mt2" id="pl-paste">📋 복사한 링크 붙여넣기</button></div></li>' +
       '</ol>' +
-      '<div class="row" style="gap:8px;margin-bottom:12px"><input class="inp f1" id="pl-link" placeholder="여기에 직접 붙여넣기"><button class="btn sm" id="pl-go" style="flex:none">가져오기</button></div></details>' +
+      '<div class="row" style="gap:8px;margin-bottom:12px"><input class="inp f1" id="pl-link" placeholder="여기에 직접 붙여넣기"><button class="btn sm" id="pl-go" style="flex:none">가져오기</button></div>' +
+      '<div class="small muted pc-only" style="margin-bottom:10px">🖱️ PC에서는 구글지도에서 가게를 연 뒤 <b>주소창의 주소</b>를 끌어다 일정 카드에 놓아도 돼요 (이 창은 닫고).</div></details>' +
     '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>';
   var msg = el('#pl-msg', box), res = el('#pl-res', box), map = null, label = opt.pickLabel || '✓ 이 곳으로 넣기';
   /* map = 구글 위성 또는 Esri 위성. map.pick(p) 고른 곳 핀 · map.pins(list, on) 번호 핀 · map.go(p) 옮기기 */
@@ -4621,7 +4673,8 @@ function placeLinkSheet(it) {
     btn.disabled = true; btn.textContent = '저장 중…';
     var o = {}; ['id', 'date', 'time', 'title', 'type', 'place', 'display', 'lat', 'lng', 'gurl', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { o[k] = it[k]; });
     o.place = p.name || it.place || ''; o.display = ''; o.lat = p.lat; o.lng = p.lng; o.gurl = p.uri || '';
-    call('saveItem', { item: o }).then(function (rr) { afterAdmin(rr, '장소를 넣었어요'); openItem(it.id); })
+    var bf = S.D.items;
+    savePlace(o).then(function (rr) { afterAdmin(rr, '장소를 넣었어요' + rr.note); menuAfterSave(rr, bf, it.id); openItem(it.id); })
       .catch(function (e) { el('#pl-msg', sh).textContent = e.message; btn.disabled = false; btn.textContent = '✓ 이 곳으로 넣기'; });
   } });
 }
@@ -4665,7 +4718,7 @@ function editItem(it, preset) {
       '<div class="row small muted mt6"><span id="e-ll">' + (hasLL(it) ? '📍 위치 있음' : '위치 없음') + '</span>' +
         (hasLL(it) ? ' <button class="btn sm ghost" id="e-clear">위치 지우기</button>' : '') + '</div></div>' +
     '<div class="fbox reco" id="e-recobox" style="display:none"><div class="fbt">⭐ 근처 추천</div><div id="e-reco"></div></div>' +
-    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="' + Math.min(8, Math.max(2, String(it.memo || '').split('\n').length + 1)) + '" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea></div>' +
+    '<div class="fstep"><div class="fsh"><i>4</i>메모 <span class="small muted">(선택)</span></div><textarea class="inp" id="e-memo" rows="' + Math.min(8, Math.max(2, String(it.memo || '').split('\n').length + 1)) + '" placeholder="첫 줄은 짧게 — 카드에 보여요">' + esc(it.memo) + '</textarea><div id="e-mold"></div></div>' +
     '<p class="small err-msg" id="e-msg"></p>' +
     '<div class="row between mt6">' + (isNew ? '<span></span>' : '<button class="btn bad" id="e-del">🗑️ 삭제</button>') +
     '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
@@ -4693,7 +4746,28 @@ function editItem(it, preset) {
     loc = { lat: r.lat, lng: r.lng, gurl: r.uri || '' };
     el('#e-ll', sh).textContent = '📍 위치 넣음' + (r.address ? ' · ' + r.address : '');
     if (name) el('#e-place', sh).value = name;
+    memoOld();
   };
+  /* 장소를 다른 곳으로 바꾸면 예전 메모(전화번호·가는 길)를 저절로 비움 — [되돌리기]로 살릴 수 있음 (2026-12-24 사용자)
+     직접 고쳐 적은 메모는 안 건드림. 예전 장소로 돌아오면 메모도 돌아옴. 이름만 고쳐 적고 위치가 그대로면 비우지 않고 물어봄 */
+  var memoAuto = false, memoKeep = false;
+  var memoOld = function () {
+    var bx = el('#e-mold', sh), me = el('#e-memo', sh), was = String(it.memo || '').trim();
+    if (isNew || !was || memoKeep) return;
+    var named = menuKey(it.place) && menuKey(el('#e-place', sh).value) !== menuKey(it.place);
+    var moved = named && hasLL(loc) && !(hasLL(it) && Math.abs(loc.lat - it.lat) < 0.0003 && Math.abs(loc.lng - it.lng) < 0.0003);   // 30m 안이면 같은 가게로 봄 (바로 옆 가게는 다른 곳)
+    if (!named) { if (memoAuto && !me.value.trim()) me.value = it.memo; memoAuto = false; bx.innerHTML = ''; return; }
+    if (memoAuto || me.value.trim() !== was) return;
+    var clear = function () {
+      memoAuto = true; me.value = '';
+      bx.innerHTML = '<div class="note-old">🧹 예전 장소(' + esc(it.display || it.place) + ') 메모를 비웠어요.<button type="button" class="btn sm mt6" id="e-mback">되돌리기</button></div>';
+      el('#e-mback', sh).onclick = function () { me.value = it.memo; memoAuto = false; memoKeep = true; bx.innerHTML = ''; };
+    };
+    if (moved) { clear(); return; }
+    bx.innerHTML = '<div class="note-old">장소 이름이 바뀌었어요. 다른 가게라면 메모도 비워 주세요.<button type="button" class="btn sm mt6" id="e-mclr">메모 비우기</button></div>';
+    el('#e-mclr', sh).onclick = clear;
+  };
+  el('#e-place', sh).addEventListener('change', memoOld);
   el('#e-pick', sh).onclick = function () {
     /* 숨기지 않고 '지도 접기'로 바꿈 — 숨기면 [지금 여기]가 한 줄을 다 차지함 (2026-12-11 점검) */
     var pb = el('#e-pickbox', sh);
@@ -4887,7 +4961,8 @@ function editItem(it, preset) {
       if (s0 !== null && s1 !== null && e0 !== null) { if (e0 <= s0) e0 += 1440; out.end_time = fromMin((e0 + s1 - s0 + 1440) % 1440); }
     }
     el('#e-msg', sh).textContent = '저장 중…';
-    call('saveItem', { item: out }).then(afterAdmin).catch(function (e) { el('#e-msg', sh).textContent = e.message; });
+    var bf = S.D.items;
+    savePlace(out).then(function (r) { afterAdmin(r, '저장했습니다' + r.note); menuAfterSave(r, bf, out.id); }).catch(function (e) { el('#e-msg', sh).textContent = e.message; });
   };
 }
 function deleteItemAsk(it) {
@@ -4903,6 +4978,33 @@ function parseMapUrlLocal(url) {
   if (p) { try { name = decodeURIComponent(p[1].replace(/\+/g, ' ')); } catch (e) {} }
   return { lat: Number(m[1]), lng: Number(m[2]), name: name };
 }
+/* 장소를 바꾸면 거기서 출발하는 바로 다음 이동 일정(예: 마사지 → 공항 이동)의 장소·이름도 함께 바꿈 (2026-12-24 사용자)
+   같은 날 바로 이어지고 종류가 '이동'이고 예전 장소가 같을 때만. 되돌리기는 첫 저장 것으로 하면 모두 돌아감 */
+function followMoves(o) {
+  var old = o.id && S.D.items.filter(function (x) { return x.id === o.id; })[0];
+  if (!old || !menuKey(old.place) || !menuKey(o.place) || !hasLL(o) || old.date !== o.date) return [];
+  if (menuKey(old.place) === menuKey(o.place) && Number(old.lat) === Number(o.lat) && Number(old.lng) === Number(o.lng)) return [];
+  var its = itemsOf(old.date), out = [], nm = o.display || o.place, was = [old.display, old.place].filter(Boolean).sort(function (a, b) { return b.length - a.length; });
+  var swap = function (t) { t = String(t || ''); for (var i = 0; i < was.length; i++) if (t.indexOf(was[i]) >= 0) return t.split(was[i]).join(nm); return t; };
+  for (var i = its.map(function (x) { return x.id; }).indexOf(old.id) + 1; i < its.length; i++) {
+    var x = its[i];
+    if (x.type !== 'move' || menuKey(x.place) !== menuKey(old.place)) break;
+    var c = {}; ['id', 'date', 'time', 'title', 'type', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { c[k] = x[k]; });
+    c.place = o.place; c.lat = o.lat; c.lng = o.lng; c.gurl = o.gurl || ''; c.title = swap(x.title);
+    var d = swap(x.display); c.display = d === String(x.display || '') || d === nm ? (o.display || '') : d;
+    out.push(c);
+  }
+  return out;
+}
+function savePlace(o) {   // 저장 + 따라 바뀌는 이동 일정까지. → { logId: 첫 저장, items: 마지막, note }
+  var more = followMoves(o);
+  return call('saveItem', { item: o }).then(function (first) {
+    var last = first, done = [];
+    return more.reduce(function (p, c) { return p.then(function () { return callRaw('saveItem', { item: c }).then(function (r) { last = r; done.push(c.title); }); }); }, Promise.resolve())
+      .catch(function () {})   // 따라 바꾸기가 안 돼도 처음 저장은 된 것
+      .then(function () { return { logId: first.logId, items: last.items, note: done.length ? " · 다음 '" + done.join("', '") + "'도 함께" : (more.length ? ' · 다음 이동 일정은 못 바꿨어요' : '') }; });
+  });
+}
 function afterAdmin(r, msg) {
   S.D.items = r.items;   // 먼저 바꿔 둠 → 창을 닫고 앞 창(일정 자세히)으로 돌아갈 때 바뀐 내용이 보이게
   closeSheet();
@@ -4911,6 +5013,79 @@ function afterAdmin(r, msg) {
     call('undo', { logId: r.logId }).then(function (u) { S.D.items = u.items; renderMain(); toast('되돌렸습니다.'); }).catch(function (e) { toast(e.message); });
   } });
 }
+
+/* ─── 관리자: PC에서 구글지도 장소를 끌어다 놓기 (2026-12-24 사용자) ───
+   구글지도 주소창의 주소나 왼쪽 목록의 가게를 끌어다 → 일정 카드 위 = 그 일정의 장소 바꾸기, 빈 곳 = 새 일정. 날짜 탭 위에 잠깐 머물면 그날로 넘어감 */
+function mapDropInfo(dt) {   // 끌어온 것에서 구글지도 주소와 이름
+  var txt = (dt.getData('text/uri-list') || '').split(/\r?\n/).filter(function (l) { return l && l[0] !== '#'; })[0] || dt.getData('text/plain') || '';
+  var m = txt.match(/https?:\/\/\S+/), url = m ? m[0] : '';
+  if (url) return /^https:\/\/(www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+\/|maps\.app\.goo\.gl\/|goo\.gl\/maps)/.test(url) ? { url: url } : { bad: '구글지도 장소만 놓을 수 있어요.' };
+  return parseMapUrlLocal(txt) ? { url: txt.trim(), ll: true } : null;   // 좌표 숫자
+}
+function mapDropPlace(d) {   // → { name, lat, lng, uri }
+  /* 검색 목록·길찾기 주소의 좌표는 가게가 아니라 화면 가운데라서 받지 않음 */
+  if (!d.ll && /\/maps\/(search|dir|@)/.test(d.url) && !/!3d-?\d/.test(d.url) && !/[?&](q|query)=-?\d/.test(d.url)) return Promise.reject(new Error('구글지도에서 가게를 먼저 눌러 연 다음, 그 주소를 끌어다 놓아 주세요.'));
+  var loc = parseMapUrlLocal(d.url);
+  return (loc ? Promise.resolve(loc) : call('resolveMapLink', { url: d.url })).then(function (r) {
+    var nm = String(r.name || '').trim(); if (/^-?\d+[.°]/.test(nm)) nm = '';   // 이름이 좌표뿐인 자리
+    return { name: nm, lat: r.lat, lng: r.lng, uri: d.ll ? '' : d.url };
+  });
+}
+function mapDropSheet(it, p) {
+  var sh = sheet('<h3 style="margin:0 0 4px">📍 이 장소로 바꿀까요?</h3><div class="small muted">' + md(it.date) + '(' + wd(it.date) + ') ' + esc(it.time || '') + ' ' + esc(it.title) + '</div>' +
+    (nameOf(it) ? '<div class="small mt8">지금: ' + esc(nameOf(it)) + '</div>' : '') +
+    '<label class="lb">바꿀 장소 이름</label><input class="inp" id="md-nm" value="' + esc(p.name) + '" placeholder="예) 기사님 추천 마사지 (Thai Massage)">' +
+    '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(p, 17, 1)) + '" style="width:100%;height:220px;border:0;border-radius:10px;display:block;margin-top:8px"></iframe>' +
+    (String(it.memo || '').trim() ? '<label class="row mt10 fixrow"><input type="checkbox" id="md-mm" checked> <span>예전 메모 지우기 <span class="small muted">· 예전 장소에 맞춰 적은 글</span></span></label>' : '') +
+    '<p class="small err-msg" id="md-msg"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="md-x">취소</button><button class="btn pri" id="md-ok">✓ 바꾸기</button></div>');
+  el('#md-x', sh).onclick = closeSheet;
+  if (!p.name) el('#md-nm', sh).focus();
+  el('#md-ok', sh).onclick = function () {
+    var nm = el('#md-nm', sh).value.trim(), mm = el('#md-mm', sh), msg = el('#md-msg', sh);
+    if (!nm) { msg.textContent = '장소 이름을 적어 주세요.'; el('#md-nm', sh).focus(); return; }
+    var o = {}; ['id', 'date', 'time', 'title', 'type', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { o[k] = it[k]; });
+    o.place = nm; o.display = ''; o.lat = p.lat; o.lng = p.lng; o.gurl = p.uri || ''; if (mm && mm.checked) o.memo = '';
+    msg.textContent = '저장 중…'; var bf = S.D.items;
+    savePlace(o).then(function (r) { afterAdmin(r, '장소를 바꿨어요' + r.note); menuAfterSave(r, bf, it.id); }).catch(function (e) { msg.textContent = e.message; });
+  };
+}
+(function () {
+  var inner = false, over = null, tabT = null, tabOn = null;
+  var can = function (e) {
+    if (inner || !S.D || !S.me || !S.me.isAdmin || isRO() || !el('#tl') || el('.sheet-bg')) return false;
+    var t = Array.prototype.slice.call((e.dataTransfer || {}).types || []);
+    return t.indexOf('Files') < 0 && (t.indexOf('text/uri-list') >= 0 || t.indexOf('text/plain') >= 0);
+  };
+  var mark = function (li) { if (over === li) return; if (over) over.classList.remove('mapdrop'); over = li; if (li) li.classList.add('mapdrop'); };
+  var untab = function () { clearTimeout(tabT); if (tabOn) tabOn.classList.remove('drop'); tabOn = null; };
+  var clear = function () { mark(null); untab(); var b = el('.mapdrop-tip'); if (b) b.remove(); };
+  document.addEventListener('dragstart', function () { inner = true; });   // 앱 안에서 끄는 것은 상관없음
+  document.addEventListener('dragend', function () { inner = false; });
+  document.addEventListener('dragover', function (e) {
+    if (!can(e)) return;
+    e.preventDefault(); try { e.dataTransfer.dropEffect = /copy/i.test(e.dataTransfer.effectAllowed) || e.dataTransfer.effectAllowed === 'all' ? 'copy' : 'link'; } catch (x) {}
+    var li = e.target.closest && e.target.closest('#tl .it[data-id]'), tb = e.target.closest && e.target.closest('[data-tab]');
+    mark(li);
+    if (tb && !/^\d{4}-/.test(tb.dataset.tab)) tb = null;
+    if (tb !== tabOn) { untab(); if (tb && tb.dataset.tab !== S.tab) { tabOn = tb; tb.classList.add('drop'); tabT = setTimeout(function () { untab(); mark(null); tb.click(); }, 600); } }
+    var tip = el('.mapdrop-tip'); if (!tip) { tip = document.createElement('div'); tip.className = 'mapdrop-tip'; document.body.appendChild(tip); }
+    var it = li && S.D.items.filter(function (x) { return x.id === li.dataset.id; })[0];
+    tip.textContent = it ? '📍 ' + (it.time || '') + ' ' + it.title + ' — 이 일정의 장소로' : '📍 일정 카드 위에 놓으면 장소가 바뀌고, 빈 곳에 놓으면 새 일정';
+  });
+  document.addEventListener('dragleave', function (e) { if (!e.relatedTarget) clear(); });
+  document.addEventListener('drop', function (e) {
+    if (!can(e)) { clear(); return; }
+    e.preventDefault();
+    var li = e.target.closest && e.target.closest('#tl .it[data-id]'), id = li && li.dataset.id, d = mapDropInfo(e.dataTransfer), day = S.tab;
+    clear();
+    if (!d || d.bad) { toast(d ? d.bad : '구글지도 장소만 놓을 수 있어요.'); return; }
+    mapDropPlace(d).then(function (p) {
+      var it = id && S.D.items.filter(function (x) { return x.id === id; })[0];
+      if (it) mapDropSheet(it, p);
+      else editItem(null, { date: day, place: p.name, lat: p.lat, lng: p.lng, gurl: p.uri });
+    }).catch(function (er) { toast(er.message); });
+  });
+})();
 
 /* ─── 관리자: 드래그로 순서 바꾸기 ─── */
 var dragState = null;
