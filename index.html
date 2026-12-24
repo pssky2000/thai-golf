@@ -1371,7 +1371,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-293';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-294';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1414,7 +1414,7 @@ function callRaw(action, payload) {
     function done(r) {
       if (r && r.ok) return resolve(r.data);
       var msg = (r && r.error) || '알 수 없는 오류';
-      if (msg === 'AUTH') { logoutLocal(); return reject(new Error('다시 입장해 주세요.')); }
+      if (msg === 'AUTH') { logoutLocal(); if (S.D && el('#main')) { toast('입장 기간이 끝났어요. 다시 입장해 주세요.', null, 2500); setTimeout(function () { location.reload(); }, 1800); } return reject(new Error('다시 입장해 주세요.')); }
       reject(new Error(msg));
     }
     function fail(e) { reject(new Error('서버에 연결하지 못했습니다. (' + (e && e.message || e) + ')')); }
@@ -1603,6 +1603,7 @@ function start() {
 function renderLogin(selName) {
   var b = S.boot, pin = '';
   var last = selName || LS.get('trip_last_name', '');
+  if (b.members.indexOf(last) < 0) last = '';   // 이름이 바뀌었으면 다시 고르게 (옛 이름으로 PIN을 넣어 막히던 것)
   $app.innerHTML =
     '<div class="login">' +
       '<h1 class="title">' + esc(b.trip_title) + '</h1>' +
@@ -2939,6 +2940,7 @@ function golfAll() {   // 지도·목록에 쓸 골프장: [{ key, name, lat, ln
 /* 🚗 숙소 → 골프장 차 길 (2026-12-03 사용자: 거리는 직선 말고 차로 가는 거리, 차 길도 가늘게) — OSRM(일정 화면 차 거리와 같은 곳), 한 번 받으면 폰에 기억.
    S.groutes[숙소>골프장] = { km, min, line:[[lat,lng]…](우리 골프장만) } · 모자란 것만 차례로 받고 다 받으면 한 번 다시 그림 */
 S.groutes = LS.get('trip_groutes', {});
+Object.keys(S.groutes).forEach(function (k) { if (!S.groutes[k].km) delete S.groutes[k]; else delete S.groutes[k].fail; });   // 지난번에 못 받은 길은 앱을 새로 열 때 다시 물음
 function gKey(a, b) { return ll(a) + '>' + ll(b); }
 function golfRoutesLoad(list, hotel) {
   if (S.gRouteBusy || !hasLL(hotel)) return;
@@ -2964,7 +2966,7 @@ function gfDist(g) {   // '18.4km · 25분' (차 길) · 아직 없으면 ''
   return (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + 'km';
 }
 function viewGolfMap() {
-  if (!S.golf || (S.golf.at && Date.now() - S.golf.at > 864e5 * 7)) golfLoad();
+  if ((!S.golf || (S.golf.at && Date.now() - S.golf.at > 864e5 * 30)) && !(Date.now() - S.golfTry < 36e5)) { S.golfTry = Date.now(); golfLoad(); }   // 못 받거나 옛 목록이 와도 한 시간에 한 번만 (끝없이 다시 받던 것)
   var all = golfAll(), ours = all.filter(function (g) { return g.ours; }).sort(function (a, b) { return a.ours.days[0].date.localeCompare(b.ours.days[0].date); }),
       rest = all.filter(function (g) { return !g.ours && (g.km === null || g.km < 60); }).sort(function (a, b) { return ((a.road && a.road.km) || (a.km || 0) * 1.3) - ((b.road && b.road.km) || (b.km || 0) * 1.3); });
   golfRoutesLoad(ours.concat(rest), { lat: Number(S.D.settings.hotel_lat), lng: Number(S.D.settings.hotel_lng) });
@@ -3330,6 +3332,11 @@ function wrapCard() {
   return '<button class="card wrap-card" data-wrap><div class="row between"><b>🎉 여행 마무리</b><span class="muted small">' + (ready ? '보기' : '관리자 미리 보기') + ' ›</span></div>' +
     '<div class="small mt4">최종 순위 · 우승자 · 내기 · 지원 감사 · 경비 요약을 한 장으로</div></button>';   // 사진은 '사진 모아 보기'에서 (2026-12-03)
 }
+/* 마지막 라운드에 점수가 하나도 없는 사람(먼저 귀국) — 나머지 사람끼리 우승을 가림 */
+function leftEarly(n) {
+  var rs = rounds(), l = rs[rs.length - 1], x = l && scoreOf(l.round_id, n);
+  return !!l && l.date < localNow().date && !(x && (x.front !== '' || x.back !== '' || filled(parseHoles(x))));
+}
 function wrapStandings() {
   var rs = rounds(), names = memberNames();
   var rows = names.map(function (n) {
@@ -3338,7 +3345,7 @@ function wrapStandings() {
     return { n: n, per: per, cnt: done.length, sum: sum, avg: done.length ? sum / done.length : null, best: done.length ? Math.min.apply(null, done) : null };
   });
   rows.sort(function (a, b) { return b.cnt - a.cnt || a.sum - b.sum; });
-  var allDone = rs.length && rows.every(function (x) { return x.cnt === rs.length; });
+  var allDone = rs.length && rows[0].cnt === rs.length && rows.every(function (x) { return x.cnt === rs.length || leftEarly(x.n); });
   var roundWin = rs.map(function (r) {
     var best = null; names.forEach(function (n) { var t = totalOf(scoreOf(r.round_id, n)); if (t && t.done && (!best || t.t < best.t)) best = { n: n, t: t.t }; });
     var ties = best ? names.filter(function (n) { var t = totalOf(scoreOf(r.round_id, n)); return t && t.done && t.t === best.t; }) : [];
@@ -3354,9 +3361,9 @@ function wrapHtml() {
   // 우승
   if (lead) h += '<div class="winner wp-win"><div>' + (st.allDone ? '🏆 최종 우승' : '🏌️ 지금 1위 (' + lead.cnt + '/' + st.rs.length + '라운드)') + '</div><div class="nm">' + esc(lead.n) + '</div><div>' + lead.cnt + '라운드 합계 ' + lead.sum + '타 · 평균 ' + lead.avg.toFixed(1) + ' · 베스트 ' + lead.best + '</div></div>';
   // 순위표
-  h += '<div class="wp-sec"><b>🏅 전체 순위</b><table class="tbl wp-tbl"><tr><th></th><th>이름</th>' + st.rs.map(function (r) { return '<th>' + Number(r.date.slice(8)) + '일</th>'; }).join('') + '<th>합계</th></tr>' +
-    st.rows.map(function (x, i) { return '<tr' + (i === 0 && x.cnt ? ' class="first"' : '') + '><td>' + (x.cnt ? i + 1 : '-') + '</td><td>' + esc(x.n) + '</td>' + x.per.map(function (p) { return '<td>' + (p === null ? '-' : p) + '</td>'; }).join('') + '<td><b>' + (x.cnt ? x.sum : '-') + '</b></td></tr>'; }).join('') + '</table>' +
-    '<div class="wp-rw">' + st.roundWin.map(function (w) { return '<div>⛳ ' + md(w.r.date) + ' ' + esc(w.r.course) + ' — ' + (w.best ? '👑 <b>' + w.ties.map(esc).join(', ') + '</b> ' + w.best.t + '타' : '<span class="muted">기록 없음</span>') + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="wp-sec"><b>🏅 전체 순위</b>' + (!lead && tripOver() ? '' : '<table class="tbl wp-tbl"><tr><th></th><th>이름</th>' + st.rs.map(function (r) { return '<th>' + Number(r.date.slice(8)) + '일</th>'; }).join('') + '<th>합계</th></tr>' +
+    st.rows.map(function (x, i) { return '<tr' + (i === 0 && x.cnt ? ' class="first"' : '') + '><td>' + (x.cnt ? i + 1 : '-') + '</td><td>' + esc(x.n) + '</td>' + x.per.map(function (p) { return '<td>' + (p === null ? '-' : p) + '</td>'; }).join('') + '<td><b>' + (x.cnt ? x.sum : '-') + '</b></td></tr>'; }).join('') + '</table>') +
+    '<div class="wp-rw">' + roundLines(st.roundWin) + '</div></div>';
   // 내기
   var t = {}; names.forEach(function (n) { t[n] = { near: 0, long: 0, b: 0, e: 0, a: 0 }; });
   (S.D.awards || []).forEach(function (a) { if (t[a.member]) t[a.member][a.kind]++; });
@@ -3373,8 +3380,8 @@ function wrapHtml() {
   sups.forEach(function (e) { (by[e.payer] = by[e.payer] || []).push(e); });
   var payers = Object.keys(by);
   if (payers.length) h += '<div class="wp-sec thanks"><b>🙏 지원 감사</b>' + payers.map(function (p) {
-    var sum = by[p].reduce(function (a, e) { return a + e.thb; }, 0);
-    return '<div class="wp-thx"><div><b>' + esc(p) + '</b> 님 <span class="small muted">덕분에 잘 먹고 잘 놀았습니다!</span><div class="small">' + by[p].map(function (e) { return md(e.date) + ' ' + esc(e.title) + ' ' + baht(e.thb); }).join(' · ') + '</div></div><b class="wp-amt">' + baht(sum) + '</b></div>';
+    var amt = function (l) { var k = 0, t = 0; l.forEach(function (e) { if (e.won) k += e.won; else t += e.thb; }); return [k ? won(k) : '', t ? baht(t) : ''].filter(Boolean).join(' + '); };   // 원화로 낸 것은 원화로
+    return '<div class="wp-thx"><div><b>' + esc(p) + '</b> 님 <span class="small muted">덕분에 잘 먹고 잘 놀았습니다!</span><div class="small">' + by[p].map(function (e) { return md(e.date) + ' ' + esc(e.title) + ' ' + amt([e]); }).join(' · ') + '</div></div><b class="wp-amt">' + amt(by[p]) + '</b></div>';
   }).join('') + '</div>';
   // 경비 요약 (경비를 볼 수 있는 사람만)
   if (canMoney()) {
@@ -3862,7 +3869,7 @@ function viewDay(date) {
       '</div>'
     : '';
 
-  var adminTip = S.me.isAdmin ? '<p class="small muted" style="margin:6px 2px">✋ 관리자: 일정을 <b>꾹 누르면</b> 끌어서 순서를 바꿀 수 있고, 위 날짜 탭에 놓으면 다른 날로 옮겨집니다.<br>눌러서 열면 ✏️ 수정.</p>' : '';
+  var adminTip = S.me.isAdmin && !tripOver() ? '<p class="small muted" style="margin:6px 2px">✋ 관리자: 일정을 <b>꾹 누르면</b> 끌어서 순서를 바꿀 수 있고, 위 날짜 탭에 놓으면 다른 날로 옮겨집니다.<br>눌러서 열면 ✏️ 수정.</p>' : '';
   var addBtn = S.me.isAdmin ? '<button class="btn add-item" data-act="add">＋ 이 날에 일정 추가</button>' : '';
 
   // 알림 카드 순서: 골프 알림은 골프장 카드 위, 비행기 알림은 골프장 카드 아래(그날 골프가 먼저)·항공 카드 바로 위
@@ -3875,7 +3882,7 @@ function viewDay(date) {
   return top +
     '<div class="day-grid"><div class="map-col">' + map + '</div>' +
     '<div class="list-col">' + adminTip + '<ul class="tl" id="tl">' + list + '</ul>' +
-      addBtn + (its.length ? shareRow('day:' + date, dayMd(date) + ' 일정') + '<button type="button" class="btn w100 mt8 drv-dayb" data-drvmsg="day:' + date + '">🚐 기사님께 이날 일정 보내기 (태국어)</button>' : '') + '</div></div>' +
+      addBtn + (its.length ? shareRow('day:' + date, dayMd(date) + ' 일정') + (tripOver() ? '' : '<button type="button" class="btn w100 mt8 drv-dayb" data-drvmsg="day:' + date + '">🚐 기사님께 이날 일정 보내기 (태국어)</button>') : '') + '</div></div>' +
     photoCard(date, md(date) + '(' + wd(date) + ') 사진');
 }
 
@@ -3939,14 +3946,14 @@ function moveWalk(its, i, j) {
   return !!(a && hasLL(b) && walkMin(S.routes[ll(a) + '>' + ll(b)]));
 }
 /* 🚦 막힘 반영 차 시간 (구글 Routes API, 서버 trafficTime)
-   물어보는 출발 시각 = 도착할 일정 시각 − 막힘 없는 시간 (10분 단위로 당김). 지난 날짜는 다음 주 같은 요일·시각으로 물어봄
+   물어보는 출발 시각 = 도착할 일정 시각 − 막힘 없는 시간 (10분 단위로 당김). 지난 날짜는 묻지 않음
    답: { min, freeMin, km } · 못 받으면 null (화면은 막힘 없는 시간 그대로) */
 S.traffic = LS.get('trip_traffic', {});
 var trafficBusy = {};
 function trafficOf(a, b, r) {
   if (!b.date || !b.time || !S.token) return null;
   var qd = b.date, today = localNow().date;
-  if (qd < today) { var dd = new Date(qd + 'T00:00:00Z'); while (dd.toISOString().slice(0, 10) <= today) dd.setUTCDate(dd.getUTCDate() + 7); qd = dd.toISOString().slice(0, 10); }
+  if (qd < today) return null;   // 지난 날은 묻지 않음
   var arr = toMin(b.time); if (arr === null) return null;
   var tm = fromMin(Math.floor((arr - r.min) / 10) * 10);
   var key = ll(a) + '>' + ll(b) + '@' + qd + ' ' + tm + (isKoreaItem(b) ? ' kr' : ''), t = S.traffic[key];
@@ -4069,6 +4076,7 @@ document.addEventListener('click', function (e) {
 });
 
 /* 이동 거리 · 시간 */
+function gapMin(a, b) { var d = toMin(b) - toMin(a); return d < -720 ? d + 1440 : d; }   // 자정을 넘기는 일정(23:30 → 00:20)도 바르게
 function segHtml(its, i) {
   var a = null;
   for (var k = i - 1; k >= 0; k--) if (hasLL(its[k])) { a = its[k]; break; }
@@ -4084,23 +4092,24 @@ function segHtml(its, i) {
   if (wk) {   // 🚶 가까우면 걸어서 (차 시간은 작게)
     txt = '🚶 ' + r.km.toFixed(1) + 'km · 걸어서 약 ' + durText(wk) + ' <span class="muted">(차 약 ' + durText(r.min) + ')</span>';
     r = { km: r.km, min: wk };
-    if (prev.time && b.time) { slack = toMin(b.time) - toMin(prev.time); if (prev === a && slack < r.min) late = true; }
+    if (prev.time && b.time) { slack = gapMin(prev.time, b.time); if (prev === a && slack < r.min) late = true; }
   } else if (r) {
     txt = '🚗 ' + (r.km < 10 ? r.km.toFixed(1) : Math.round(r.km)) + 'km · 약 ' + durText(r.min);
     var tf = trafficOf(a, b, r);
     if (r.km <= 3) txt += ' <span class="muted">(걸어서 약 ' + durText(Math.round(r.km / 4.5 * 60)) + ')</span>';
     if (tf && tf.min - r.min >= 5) { txt += ' → <b class="tf">🚦 막히면 약 ' + durText(tf.min) + '</b>'; r = { km: r.km, min: tf.min }; }   // 5분 넘게 늘 때만
     if (prev.time && b.time) {
-      slack = toMin(b.time) - toMin(prev.time);
+      slack = gapMin(prev.time, b.time);
       if (prev === a && slack < r.min) late = true;
     }
   } else {
     txt = '🚗 거리 계산 중…';
     fetchRoute(a, b);
   }
-  var showRide = r && r.km && !wk && !byCar && a.type !== 'move' && prev.type !== 'move' && b.type !== 'move' && b.type !== 'flight' && !charterOn(its, i);   // 차를 따로 맞춘 구간(🚐 이동 일정·왕복 밴)은 빼고
+  var over = tripOver(); if (over) late = false;   // 여행이 끝나면 거리만 보이고 길 찾기·택시·시간 부족은 숨김
+  var showRide = !over && r && r.km && !wk && !byCar && a.type !== 'move' && prev.type !== 'move' && b.type !== 'move' && b.type !== 'flight' && !charterOn(its, i);   // 차를 따로 맞춘 구간(🚐 이동 일정·왕복 밴)은 빼고
   return '<li class="seg' + (late ? ' late' : '') + '"><span>' + txt + '</span>' +
-    (wk ? '<a class="live" target="_blank" href="' + esc(gmapDir(a, b).replace('travelmode=driving', 'travelmode=walking')) + '">🚶 걸어가는 길 보기</a>' : '<a class="live" target="_blank" href="' + esc(gmapDir(a, b)) + '">🚦 실시간 확인하기</a>') +
+    (over ? '' : wk ? '<a class="live" target="_blank" href="' + esc(gmapDir(a, b).replace('travelmode=driving', 'travelmode=walking')) + '">🚶 걸어가는 길 보기</a>' : '<a class="live" target="_blank" href="' + esc(gmapDir(a, b)) + '">🚦 실시간 확인하기</a>') +
     (late ? '<span>⚠️ 이동 ' + durText(r.min) + ' 필요, 여유 ' + durText(Math.max(0, slack)) + '</span>' +
       (S.me.isAdmin && !b.fixed ? ' <button class="btn sm" data-shift="' + esc(b.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏩ 뒤 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 미루기</button>' : '') +
       (S.me.isAdmin && !prev.fixed && prev.time ? ' <button class="btn sm" data-pull="' + esc(prev.id) + '" data-min="' + Math.ceil((r.min - slack) / 5) * 5 + '">⏪ 앞 일정 ' + Math.ceil((r.min - slack) / 5) * 5 + '분 당기기</button>' : '') : '') +
@@ -4192,6 +4201,10 @@ function shareOverallText() {
     var done = rs.map(function (r) { var t = totalOf(scoreOf(r.round_id, n)); return t && t.done ? t.t : null; }).filter(function (x) { return x !== null; });
     return { n: n, cnt: done.length, sum: done.reduce(function (a, b) { return a + b; }, 0) };
   }).sort(function (a, b) { return b.cnt - a.cnt || a.sum - b.sum; });
+  if (tripOver() && !rows.some(function (x) { return x.cnt; })) {   // 18홀을 다 적은 사람이 없으면 9홀 기록만
+    var box = document.createElement('div'); box.innerHTML = roundLines(wrapStandings().roundWin).replace(/<div/g, '\n<div');
+    return '🏅 스코어' + box.textContent.replace(/\n+/g, '\n');
+  }
   return '🏅 전체 순위 (' + rs.length + '라운드)\n' + rows.map(function (x, i) { return (x.cnt ? (i === 0 ? '👑 ' : (i + 1) + '. ') : '- ') + x.n + ' ' + (x.cnt ? x.sum + '타 · ' + x.cnt + '라운드 · 평균 ' + (x.sum / x.cnt).toFixed(1) : '기록 없음'); }).join('\n');
 }
 document.addEventListener('click', function (e) {
@@ -4508,19 +4521,19 @@ function openItem(id) {
     /* 머리: 날짜를 위로, 제목 아래 선으로 내용과 구분 (2026-11-21 사용자 요청) */
     // [✏️ 수정]은 날짜 줄 오른쪽 → 제목이 화면 폭을 다 씀 (2026-11-21 사용자: 제목 한 줄로). 그래도 길면 글씨를 줄여 한 줄에 (fitTitle)
     '<div class="row between" style="align-items:center;gap:8px"><span class="muted small">' + md(it.date) + '(' + wd(it.date) + ')</span>' +
-      (S.me.isAdmin ? '<button class="btn sm fnone" id="iedit">✏️ 수정</button>' : '<button class="btn sm fnone" id="ireq">✋ 수정 요청</button>') + '</div>' +
+      (S.me.isAdmin ? '<button class="btn sm fnone" id="iedit">✏️ 수정</button>' : '<button class="btn sm fnone" id="ireq"' + (isRO() || tripOver() ? ' style="display:none"' : '') + '>✋ 수정 요청</button>') + '</div>' +
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div>' + shareMini('item:' + id) + '</div>' : '<div class="pl-blk">' + shareMini('item:' + id) + '</div>') +
     (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + '<div data-mbox="' + esc(it.id) + '">' + menuRecHtml(it) + '</div>' + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
-    (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
+    (cm.length ? '' : '<button type="button" class="btn" id="copen" style="width:100%;margin-top:16px' + (isRO() ? ';display:none' : '') + '">💬 메모 · 댓글 남기기</button><div id="cbox" style="display:none">') +
     '<h4 style="margin:14px 0 4px">💬 메모 · 댓글</h4>' +
     (cm.length ? cm.map(function (c) {
       return '<div class="cmt"><b>' + esc(c.member) + '</b> <span class="muted small">' + esc(atLocal(c.at, 1)) + '</span>' +
         ((c.member === S.me.name || S.me.isAdmin) ? ' <button class="btn sm ghost" data-delc="' + esc(c.id) + '">지우기</button>' : '') + '<div>' + esc(c.text) + '</div></div>';
     }).join('') : '') +
-    '<div class="row mt8"><input class="inp" id="ctext" placeholder="모두에게 보이는 메모"><button class="btn pri" id="cadd">등록</button></div>' + (cm.length ? '' : '</div>') +
+    '<div class="row mt8"' + (isRO() ? ' style="display:none"' : '') + '><input class="inp" id="ctext" placeholder="모두에게 보이는 메모"><button class="btn pri" id="cadd">등록</button></div>' + (cm.length ? '' : '</div>') +
     exHtml +   // 일정 수정은 맨 위 [✏️ 수정], 일정 삭제는 수정 창 안 [🗑️ 삭제]
     '<div style="text-align:right;margin-top:14px"><button class="btn close-btn" id="iclose">✕ 닫기</button></div>';
   var sh = sheet(html);
@@ -5293,7 +5306,10 @@ function moveLocal(ids, id, date, time) {
   var snap = S.D.items.map(function (x) { return Object.assign({}, x); });
   S.D.items.forEach(function (x) {
     var k = ids.indexOf(x.id);
-    if (x.id === id) { x.date = date; x.time = time || x.time; }
+    if (x.id === id) {
+      if (time && x.time && x.end_time) x.end_time = fromMin((toMin(x.end_time) + toMin(time) - toMin(x.time) + 1440) % 1440);   // 끝 시각도 같은 만큼 (서버도 똑같이)
+      x.date = date; x.time = time || x.time;
+    }
     if (k >= 0) x.ord = (k + 1) * 10;
   });
   return snap;
@@ -5428,6 +5444,22 @@ function totalOf(sc) {
   // 합계 t = 전반 + 후반 + 추가 9홀(친 사람만). 완료(done)는 18홀 기준
   return { f: f, b: b, x: x, t: (f || 0) + (b || 0) + (x || 0), done: f !== null && b !== null && (sc.mode !== 'holes' || n18 === 18), holes: n18 };
 }
+/* 한쪽 9홀만 끝난 점수 { lb, t } — 18홀이 다 있으면 null (2026-12-24: 전반만 적은 날이 '기록 없음'으로 나오던 것) */
+function halfOf(sc) {
+  var t = totalOf(sc); if (!t || t.done) return null;
+  var h = sc.mode === 'holes' ? parseHoles(sc) : null, ok = function (v, a) { return v > 0 && (!h || filled(h.slice(a, a + 9)) === 9); };
+  return ok(t.f, 0) ? { lb: '전반', t: t.f } : ok(t.b, 9) ? { lb: '후반', t: t.b } : null;
+}
+/* 라운드별 한 줄: 18홀 1등, 9홀만 있으면 그 점수. 여행이 끝나면 점수 없는 날은 맨 아래 한 줄로 모음 */
+function roundLines(list) {
+  var none = [], h = list.map(function (w) {
+    var hs = memberNames().map(function (n) { var x = halfOf(scoreOf(w.r.round_id, n)); return x && { n: n, lb: x.lb, t: x.t }; }).filter(Boolean).sort(function (a, b) { return a.lb < b.lb ? 1 : a.lb > b.lb ? -1 : a.t - b.t; });
+    if (!w.best && !hs.length && tripOver()) { none.push(md(w.r.date)); return ''; }
+    return '<div>⛳ ' + md(w.r.date) + ' ' + esc(w.r.course) + ' — ' + (w.best ? '👑 <b>' + w.ties.map(esc).join(', ') + '</b> ' + w.best.t + '타' : hs.length ? '9홀만 기록' : '<span class="muted">기록 없음</span>') +
+      (hs.length ? '<div class="small" style="padding-left:20px">' + hs.map(function (x, i) { return (i && hs[i - 1].lb === x.lb ? '' : (i ? '· ' : '') + x.lb + ' ') + esc(x.n) + ' <b>' + x.t + '</b>'; }).join(' · ').replace(/· ·/g, '·') + '</div>' : '') + '</div>';
+  }).join('');
+  return h + (none.length ? '<div class="small muted mt6">점수를 적지 않은 날: ' + none.join(' · ') + '</div>' : '');
+}
 /* 추가 9홀(27홀 치는 날): 라운드 pars가 27개면 켜진 것 */
 function hasExtra(r) { return roundPars(r).length === 27; }
 function extraOptions(r) {
@@ -5544,7 +5576,7 @@ function segsOf(r) {
 }
 function segResults(r) {
   var names = memberNames();
-  var players = names.filter(function (n) { var x = scoreOf(r.round_id, n); return !(x && x.mode !== 'holes' && (x.front !== '' || x.back !== '')); });   // 전·후반 합계만 적은 사람은 뺌
+  var players = names.filter(function (n) { var x = scoreOf(r.round_id, n); return !(x && x.mode !== 'holes' && (x.front !== '' || x.back !== '')) && !(r.date < localNow().date && !(x && filled(parseHoles(x)))); });   // 전·후반 합계만 적은 사람, 지난 날에 하나도 안 적은 사람(먼저 귀국)은 뺌
   return segsOf(r).map(function (sg, i) {
     var rows = players.map(function (n) {
       var h = parseHoles(scoreOf(r.round_id, n) || {}), sum = 0, cnt = 0;
@@ -5718,20 +5750,16 @@ function overallHtml() {
   });
   var maxCnt = Math.max.apply(null, rows.map(function (x) { return x.cnt; }));
   rows.sort(function (a, b) { if (b.cnt !== a.cnt) return b.cnt - a.cnt; return a.sum - b.sum; });
-  var allDone = maxCnt === rs.length && rows.every(function (x) { return x.cnt === rs.length; });
+  var allDone = maxCnt === rs.length && rows.every(function (x) { return x.cnt === rs.length || leftEarly(x.n); });
   var winner = allDone && rows.length ? rows[0] : null;
   return (winner ? '<div class="winner" style="margin:12px 0"><div>🏆 최종 우승</div><div class="nm">' + esc(winner.n) + '</div><div>' + rs.length + '라운드 합계 ' + winner.sum + '타 · 평균 ' + winner.avg.toFixed(1) + '</div></div>' : '') +
-    '<div class="card"><b>🏅 전체 순위</b><table class="tbl wp-tbl"><tr><th></th><th>이름</th>' + rs.map(function (r) { return '<th>' + Number(r.date.slice(8)) + '일</th>'; }).join('') + '<th>합계</th><th>평균</th></tr>' +
+    '<div class="card"><b>🏅 전체 순위</b>' + (!maxCnt && tripOver() ? '' : '<table class="tbl wp-tbl"><tr><th></th><th>이름</th>' + rs.map(function (r) { return '<th>' + Number(r.date.slice(8)) + '일</th>'; }).join('') + '<th>합계</th><th>평균</th></tr>' +
     rows.map(function (x, i) {
       return '<tr' + (i === 0 && x.cnt ? ' class="first"' : '') + '><td>' + (x.cnt ? (i + 1) : '-') + '</td><td>' + esc(x.n) + '</td>' + x.per.map(function (p) { return '<td>' + (p === null ? '-' : p) + '</td>'; }).join('') +
         '<td><b>' + (x.cnt ? x.sum : '-') + '</b></td><td>' + (x.avg === null ? '-' : x.avg.toFixed(1)) + '</td></tr>';
-    }).join('') + '</table>' +
-    '<div class="small mt6">' + rs.map(function (r) {   // 라운드별 1등
-      var best = null; members.forEach(function (n) { var t = totalOf(scoreOf(r.round_id, n)); if (t && t.done && (!best || t.t < best.t)) best = { n: n, t: t.t }; });
-      var ties = best ? members.filter(function (n) { var t = totalOf(scoreOf(r.round_id, n)); return t && t.done && t.t === best.t; }) : [];
-      return '<div>⛳ ' + md(r.date) + ' ' + esc(r.course) + ' — ' + (best ? '👑 <b>' + ties.map(esc).join(', ') + '</b> ' + best.t + '타' : '<span class="muted">기록 없음</span>') + '</div>';
-    }).join('') + '</div><p class="small muted">끝난 라운드 수가 많은 사람 → 합계가 적은 사람 순. 라운드가 덜 끝난 사람은 아래쪽에 표시됩니다.' +
-      (rs.some(function (r) { return hasExtra(r) || S.D.scores.some(function (x) { var t = x.round_id === r.round_id && totalOf(x); return t && t.x !== null; }); }) ? ' <b>추가 9홀을 친 날은 그 점수도 합계에 들어갑니다</b>(안 친 사람은 그만큼 적게 나와요).' : '') + '</p></div>';
+    }).join('') + '</table>') +
+    '<div class="small mt6">' + roundLines(wrapStandings().roundWin) + '</div>' + (!maxCnt && tripOver() ? '' : '<p class="small muted">끝난 라운드 수가 많은 사람 → 합계가 적은 사람 순. 라운드가 덜 끝난 사람은 아래쪽에 표시됩니다.' +
+      (rs.some(function (r) { return hasExtra(r) || S.D.scores.some(function (x) { var t = x.round_id === r.round_id && totalOf(x); return t && t.x !== null; }); }) ? ' <b>추가 9홀을 친 날은 그 점수도 합계에 들어갑니다</b>(안 친 사람은 그만큼 적게 나와요).' : '') + '</p>') + '</div>';
 }
 
 /* 스코어 저장: 바꿀 때마다 자동 저장, 실패하면 폰에 보관 후 재전송 */
@@ -5749,14 +5777,17 @@ function queueSave(sc) {
   setSave('저장 대기…');
   clearTimeout(saveTimer); saveTimer = setTimeout(flushQueue, 700);
 }
+var qBusy = false;
 function flushQueue() {
-  if (!S.queue.length || !S.token) return;
-  var q = S.queue[0];
-  setSave('저장 중…');
+  if (!S.queue.length || !S.token || qBusy) return;
+  var q = S.queue[0], drop = function () { S.queue = S.queue.filter(function (x) { return x !== q; }); LS.set('trip_queue', S.queue); };   // 보내는 사이 새로 적은 점수는 남겨 둠
+  qBusy = true; setSave('저장 중…');
   call('saveScore', q).then(function () {
-    S.queue.shift(); LS.set('trip_queue', S.queue);
+    qBusy = false; drop();
     if (S.queue.length) flushQueue(); else setSave('저장됨 ✓');
-  }).catch(function () {
+  }).catch(function (e) {
+    qBusy = false;
+    if (/읽기 전용|찾을 수 없습니다|필요합니다/.test(e.message)) { drop(); setSave('저장 안 됨'); toast('점수를 저장하지 못했어요: ' + e.message, null, 5000); if (S.queue.length) flushQueue(); return; }   // 서버가 거절한 것은 다시 보내도 같음
     setSave('📶 연결 대기 중 (' + S.queue.length + '건 폰에 보관) — 연결되면 자동 전송');
     clearTimeout(saveTimer); saveTimer = setTimeout(flushQueue, 20000);
   });
@@ -6583,7 +6614,8 @@ function cashExchForm() {
   };
 }
 function cashMoveForm() {
-  var hs = cashByHolder().list, names = memberNames(), today = localNow().date, ds = dates();
+  var hs = cashByHolder().list, names = memberNames(), today = localNow().date, ds = dates().slice();
+  if (today > ds[ds.length - 1]) ds.push(today);   // 여행 뒤에 준 돈은 오늘 날짜로
   var st = { from: hs.some(function (h) { return h.name === S.me.name; }) ? S.me.name : (hs[0] && hs[0].name) || '', to: '' };
   var sh = sheet('<h3>🔁 공금 넘겨주기</h3><p class="small muted">맡고 있는 공금 일부를 다른 회원에게 줄 때 적어 두면, 사람별 남은 공금이 맞게 바뀝니다. (공금 총액은 그대로)</p>' +
     '<label class="lb">주는 사람</label><div class="grid4" id="mv-from">' + hs.map(function (h) { return '<button class="pick' + (h.name === st.from ? ' on' : '') + '" data-v="' + esc(h.name) + '">' + esc(h.name) + '<br><span class="small">' + baht(h.left) + '</span></button>'; }).join('') + '</div>' +
@@ -6718,12 +6750,12 @@ function viewSettle(c) {
   '<div class="small muted mt8">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
 
   // 확인 · 출력
-  html += '<div class="card"><b>✅ 정산 확인</b><p class="small muted">내용을 확인했으면 눌러 주세요. 4명 모두 누르면 정산 확정입니다. 이상한 지출은 그 지출을 눌러 메모를 남겨 주세요.</p>' +
+  if (S.D.moneyOpen) html += '<div class="card"><b>✅ 정산 확인</b><p class="small muted">내용을 확인했으면 눌러 주세요. ' + names.length + '명 모두 누르면 정산 확정입니다. 이상한 지출은 그 지출을 눌러 메모를 남겨 주세요.</p>' +
     '<div class="cf-chips" style="grid-template-columns:repeat(' + names.length + ',1fr)">' + names.map(function (n) { return '<span class="chip' + (settleOn('confirm', n, sig) ? '' : ' warn') + '">' + esc(n) + (settleOn('confirm', n, sig) ? ' ✓' : ' …') + '</span>'; }).join('') + '</div>' +
     (names.some(function (n) { return settleStale('confirm', n, sig); }) ? '<p class="small" style="color:var(--warn);margin:6px 0 0">⚠️ 확인한 뒤에 지출이 바뀌어서, 바뀌기 전에 확인한 사람은 다시 눌러야 합니다.</p>' : '') +
     '<button class="btn ' + (settleOn('confirm', S.me.name, sig) ? '' : 'pri ') + 'big-btn" data-mark="confirm" data-stamp="' + sig + '" data-on="' + (settleOn('confirm', S.me.name, sig) ? '' : '1') + '">' + (settleOn('confirm', S.me.name, sig) ? '확인 취소' : '확인했어요') + '</button>' +
-    (allOk ? '<p class="chip mt8">🎉 4명 모두 확인 — 정산 확정</p>' : '') + '</div>' +
-    '<div class="row wrap-row no-print"><button class="btn" data-act="exp-csv">📊 엑셀 받기</button><button class="btn" data-act="exp-print">🖨️ 인쇄 · PDF</button></div>';
+    (allOk ? '<p class="chip mt8">🎉 ' + names.length + '명 모두 확인 — 정산 확정</p>' : '') + '</div>';   // 회원이 경비 화면을 못 볼 때는 누를 사람이 없어 숨김
+  html += '<div class="row wrap-row no-print"><button class="btn" data-act="exp-csv">📊 엑셀 받기</button><button class="btn" data-act="exp-print">🖨️ 인쇄 · PDF</button></div>';
   return html;
 }
 
@@ -6920,9 +6952,9 @@ function expenseForm(e, preset) {
     else { st.inCur = 'KRW'; setCur('THB'); tIn.oninput(); }
     el('#x-rate-lb', sh).textContent = rateLb(); showRmode(); sync();
   };
-  tIn.oninput = function () { if (st.card) return cardInput(tIn, true); commaLive(tIn, true); setCur('THB'); var v = parseFloat(tIn.value.replace(/,/g, '')); kIn.value = isFinite(v) ? num(Math.round(v * st.rate)) : ''; tIn.classList.add('main'); kIn.classList.remove('main'); };
+  tIn.oninput = function () { st.touched = true; if (st.card) return cardInput(tIn, true); commaLive(tIn, true); setCur('THB'); var v = parseFloat(tIn.value.replace(/,/g, '')); kIn.value = isFinite(v) ? num(Math.round(v * st.rate)) : ''; tIn.classList.add('main'); kIn.classList.remove('main'); };
   function showRmode() { el('#x-rbox', sh).style.display = st.card ? 'none' : ''; el('#x-crate-box', sh).style.display = !st.card && st.rmode === 'custom' ? 'flex' : 'none'; }
-  function reRate() {   // 방식·환율이 바뀌면 지금 '주로 적은 쪽'을 그대로 두고 다른 쪽을 다시 계산
+  function reRate() { st.touched = true;   // 방식·환율이 바뀌면 지금 '주로 적은 쪽'을 그대로 두고 다른 쪽을 다시 계산
     st.rate = modeRate(); el('#x-rate-lb', sh).textContent = rateLb();
     if (kIn.classList.contains('main') && !tIn.classList.contains('main')) { var k = parseFloat(kIn.value.replace(/,/g, '')); tIn.value = isFinite(k) ? numDec(Math.round(k / st.rate * 100) / 100) : ''; }
     else { var t = parseFloat(tIn.value.replace(/,/g, '')); kIn.value = isFinite(t) ? num(Math.round(t * st.rate)) : ''; }
@@ -6941,7 +6973,7 @@ function expenseForm(e, preset) {
   };
   showRmode();
   if (!st.card && st.inCur !== 'KRW' && tIn.value) reRate();   // 예전에 오늘 은행 환율로 적은 원화도 정산 환율로 다시 보여 줌
-  kIn.oninput = function () { if (st.card) return cardInput(kIn, false); commaLive(kIn, false); setCur('KRW'); var v = parseFloat(kIn.value.replace(/,/g, '')); tIn.value = isFinite(v) ? numDec(Math.round(v / st.rate * 100) / 100) : ''; kIn.classList.add('main'); tIn.classList.remove('main'); };
+  kIn.oninput = function () { st.touched = true; if (st.card) return cardInput(kIn, false); commaLive(kIn, false); setCur('KRW'); var v = parseFloat(kIn.value.replace(/,/g, '')); tIn.value = isFinite(v) ? numDec(Math.round(v / st.rate * 100) / 100) : ''; kIn.classList.add('main'); tIn.classList.remove('main'); };
   function pickOne(id, key) {
     els('#' + id + ' .pick', sh).forEach(function (b) { b.onclick = function () { if (!canEdit) return; st[key] = b.dataset.v; st[key + 'Touched'] = true; els('#' + id + ' .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); sync(); }; });
   }
@@ -6961,7 +6993,7 @@ function expenseForm(e, preset) {
       : st.kind === '지원' ? '기록만 남고 정산에서는 빠집니다. 감사 보드에 이름이 올라갑니다. 🙏'
       : '지원한 금액만 빼고 나머지를 함께한 사람끼리 나눕니다.';
     el('#x-sup-box', sh).style.display = !cash && st.kind === '일부지원' ? '' : 'none';
-    el('#x-parts-box', sh).style.display = cash || st.kind === '지원' ? 'none' : '';
+    el('#x-parts-box', sh).style.display = (cash ? st.cat !== '개인 용돈' && st.parts.length === names.length : st.kind === '지원') ? 'none' : '';   // 공금 용돈은 받은 사람을 고를 수 있게 (먼저 귀국한 분)
   }
   sync();
   if (st.receipt) showReceipt(st.receipt, el('#x-rimg', sh), 'thumb');
@@ -6975,10 +7007,11 @@ function expenseForm(e, preset) {
         el('#x-rimg', sh).innerHTML = '<img class="rimg" src="' + dataUrl + '">';
         el('#x-rst', sh).textContent = '영수증 올리는 중…';
         var saved = false, done = false;
-        call('uploadReceipt', { dataUrl: dataUrl }).then(function (r) {
-          st.receipt = r.id; saved = true;
+        st.up = call('uploadReceipt', { dataUrl: dataUrl }).then(function (r) {
+          st.up = null; st.receipt = r.id; saved = true;
           if (!done) el('#x-rst', sh).textContent = '✓ 영수증 저장됨 · 금액 읽는 중… ' + Math.round((Date.now() - t0) / 1000) + '초';
-        }).catch(function (err) { el('#x-rst', sh).textContent = '영수증 저장 실패: ' + err.message; });
+        }).catch(function (err) { st.up = null; el('#x-rst', sh).textContent = '영수증 저장 실패: ' + err.message; throw err; });
+        st.up.catch(function () {});
         // 금액 읽기는 60초까지만 기다림 (지난 초를 보여 줌)
         var t0 = Date.now();
         var tick = setInterval(function () {
@@ -7031,7 +7064,8 @@ function expenseForm(e, preset) {
     var thb = parseFloat(tIn.value.replace(/,/g, '')), krw = parseFloat(kIn.value.replace(/,/g, ''));
     if (!(thb > 0)) { el('#x-msg', sh).textContent = '금액을 적어 주세요.'; return; }
     if (st.card && !(krw > 0)) { el('#x-msg', sh).textContent = '💳 통장(카드)에서 빠진 원화 금액을 적어 주세요.'; return; }
-    if (st.card) { st.inCur = 'KRW'; st.rate = Math.round(krw / thb * 10000) / 10000; }
+    if (!isNew && !st.touched && !st.card && st.rmode !== 'settle' && Number(e.krw) > 0) { thb = Number(String(e.thb).replace(/,/g, '')); krw = Number(String(e.krw).replace(/,/g, '')); st.inCur = 'KRW'; st.rate = Number(e.rate) || st.rate; }   // 금액을 안 건드렸으면 그때 원화 그대로 (메모만 고쳐도 오늘 환율로 바뀌던 것)
+    else if (st.card) { st.inCur = 'KRW'; st.rate = Math.round(krw / thb * 10000) / 10000; }
     else if (st.rmode === 'custom' && !st.customRate) { el('#x-msg', sh).textContent = '✏️ 직접 정할 환율을 적어 주세요 (1바트 = 몇 원).'; return; }
     else if (st.rmode !== 'settle') { st.inCur = 'KRW'; st.rate = modeRate(); if (!kIn.classList.contains('main') || tIn.classList.contains('main')) krw = Math.round(thb * st.rate); }   // 그 환율로 원화 고정
     else if (st.inCur !== 'KRW') { st.rate = settleRate(); krw = Math.round(thb * st.rate); }
@@ -7044,6 +7078,11 @@ function expenseForm(e, preset) {
       support_thb: st.kind === '일부지원' ? parseFloat(el('#x-sup', sh).value.replace(/,/g, '')) : '', participants: st.parts, memo: el('#x-memo', sh).value, receipt_id: st.receipt || '', cash_from: st.payer === '공금' ? (st.from || '') : '',
       rate_mode: st.card ? 'card' : st.rmode !== 'settle' ? st.rmode : '' };
     if (st.payer === '공금' && holders.length && !st.from) { el('#x-msg', sh).textContent = '누구 지갑의 공금에서 냈는지 골라 주세요.'; return; }
+    if (st.up) {   // 영수증이 다 올라간 뒤 저장 (먼저 저장하면 사진이 안 붙던 것)
+      el('#x-msg', sh).textContent = '영수증을 올리는 중이에요. 다 되면 저절로 저장해요…'; el('#x-ok', sh).disabled = true;
+      var again = function () { el('#x-ok', sh).disabled = false; if (document.body.contains(sh)) el('#x-ok', sh).onclick(); };
+      st.up.then(again, function () { el('#x-ok', sh).disabled = false; el('#x-msg', sh).textContent = '영수증을 못 올렸어요. 다시 [저장]을 누르면 영수증 없이 저장해요.'; }); return;
+    }
     if (st.payer === '공금' && st.from) LS.set('trip_cash_from', st.from);
     el('#x-msg', sh).textContent = '저장 중…';
     call('saveExpense', { expense: out }).then(function (r) {
@@ -7100,7 +7139,7 @@ function showReceipt(id, box, size, label) {
 function bindFull(box) {
   els('[data-full]', box).forEach(function (im) {
     im.onclick = function () {
-      var bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.style.alignItems = 'center';
+      var bg = document.createElement('div'); bg.className = 'sheet-bg full-pic'; bg.style.alignItems = 'center';
       bg.innerHTML = '<div style="max-width:96vw;max-height:92vh;overflow:auto;background:#000;border-radius:12px"><div id="fullimg" style="color:#fff;padding:20px">불러오는 중…</div></div>';
       bg.onclick = function () { bg.remove(); };
       document.body.appendChild(bg);
@@ -7115,11 +7154,12 @@ function bindFull(box) {
 var V_COURSE = [[/phoenix/i, '피닉스 골드'], [/siam|plantation/i, '시암 플랜테이션'], [/laem|chabang/i, '람차방'], [/bang\s*pa\s*kong/i, '방파콩']];
 var V_INFO = {};   // 폰 저장(saveCache)에 섞이지 않게 바우처 객체 밖에 기억
 function vInfo(v) {
-  var nm = String(v.name || v.title || ''), ck = v.id + '|' + nm + '|' + (S.me && S.me.name);
+  var nm = String(v.name || v.title || ''), old = String((S.D && S.D.settings || {}).old_names || ''), ck = v.id + '|' + nm + '|' + (S.me && S.me.name) + old;
   if (V_INFO[ck]) return V_INFO[ck];
   var raw = nm.replace(/\.[a-z0-9]+$/i, ''), sp = raw.replace(/_+/g, ' ');
   var dm = /(20\d\d)-(\d{1,2})-(\d{1,2})/.exec(raw), date = v.date || (dm ? dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2) : '');
   var owner = memberNames().filter(function (n) { return nm.indexOf(n) >= 0; })[0] || '';
+  if (!owner && old) try { var o = JSON.parse(old), k0 = Object.keys(o).filter(function (n) { return nm.indexOf(n) >= 0; })[0]; if (k0) owner = o[k0]; } catch (e) {}   // 파일 이름이 옛 이름이어도 주인을 알아봄
   var kind = '', title = sp.trim(), tg = /^(?:\d{4}\s+)?\[(차량|골프장|기타)\]\s*(.*)$/.exec(sp);
   if (tg) { kind = tg[1] === '차량' ? 'car' : tg[1] === '골프장' ? 'golf' : ''; title = tg[2].replace(/\s*\d{9,}$/, '').trim() || tg[1]; }   // 앱에서 넣은 것 (2026-12-24)
   else   if (/e-?ticket|항공권|이티켓|전자\s*티켓/i.test(nm)) { kind = 'flight'; title = '항공권' + (owner ? ' · ' + owner : '') + (v.date && flightDates().indexOf(v.date) < 0 ? ' (' + md(v.date) + ' 귀국)' : ''); }
@@ -7292,12 +7332,13 @@ function voucherUpForm(files) {
   if (!files.length) return;
   var adm = S.me.isAdmin, sh = sheet('<h3>📥 새 바우처 넣기</h3><div id="vu-l"><p class="small muted">파일을 읽는 중…</p></div><p class="small err-msg" id="vu-msg"></p>' +
     '<div class="row row-end"><button class="btn" data-close>취소</button><button class="btn pri" id="vu-ok" disabled>넣기</button></div>');
-  var rows = [];
+  var rows = [], fresh = [];   // fresh = 방금 이 창에서 넣은 것 (다음 파일이 이것을 옛것으로 보지 않게)
   var opt = function (v, t, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(t) + '</option>'; };
   // 알아낸 내용만 크게, 칸은 [고치기]를 누르거나 못 알아봤을 때만 펼침 (2026-12-24 사용자: 입력 창이 어수선하지 않게)
   var lab = function (v) { var i = vInfo(v); return (i.date ? md(i.date) + ' ' : '') + i.title; };
   var rowHtml = function (r, n) {
-    var g = r.g, rv = vRivals(g), KN = [['flight', '✈️ 항공권'], ['car', '🚐 차량'], ['golf', '⛳ 골프장'], ['etc', '📄 기타']], fl = g.kind === 'flight';
+    var taken = fresh.concat.apply(fresh, rows.slice(0, n).map(function (o) { return o.rep ? o.rep.split(',') : []; }));   // 가는 편·오는 편을 함께 넣을 때 둘 다 같은 옛것을 바꾸지 않게
+    var g = r.g, rv = vRivals(g).filter(function (x) { return !x.ids.some(function (id) { return taken.indexOf(id) >= 0; }); }), KN = [['flight', '✈️ 항공권'], ['car', '🚐 차량'], ['golf', '⛳ 골프장'], ['etc', '📄 기타']], fl = g.kind === 'flight';
     if (r.rep === undefined || (r.rep !== '' && !rv.some(function (x) { return x.ids.join() === r.rep; })) || (r.rep === '' && rv[0] && rv[0].same)) r.rep = rv.length ? rv[0].ids.join() : '';
     if (r.open === undefined) r.open = g.kind === 'etc' || (fl && !g.owner);
     var cur = rv.filter(function (x) { return x.ids.join() === r.rep; })[0];
@@ -7354,6 +7395,7 @@ function voucherUpForm(files) {
       if (!r) { closeSheet(); renderMain(); toast(early ? '항공권을 바꿨어요. ' + early + ' 귀국에 맞게 일정도 확인해 주세요.' : '바우처 ' + n0 + '개를 넣었어요. 일정에서 누르면 새것이 열려요.', null, 5000); return; }
       b.textContent = '넣는 중… (' + (n0 - rows.length + 1) + '/' + n0 + ')';
       return toUrl(r.f).then(function (u) { return call('addVoucher', { dataUrl: u, title: saveName(r), date: r.g.keep ? '' : r.g.date, replace: r.rep ? r.rep.split(',') : [] }); }).then(function (x) {
+        var had = (S.D.vouchers || []).map(function (v) { return v.id; }); x.vouchers.forEach(function (v) { if (had.indexOf(v.id) < 0) fresh.push(v.id); });
         S.D.vouchers = x.vouchers; saveCache(); if (r.g.kind === 'flight' && r.g.date) early = md(r.g.date); rows.shift(); return next();
       });
     };
@@ -8953,7 +8995,7 @@ function albumHtml() {
   // 스코어
   h += '<section class="al-page"><h2>⛳ 골프 스코어</h2><table class="al-tbl"><tr><th>순위</th><th>이름</th>' + st.rs.map(function (r) { return '<th>' + md(r.date) + '<br><small>' + esc(r.course) + '</small></th>'; }).join('') + '<th>합계</th><th>평균</th></tr>' +
     st.rows.map(function (x, i) { return '<tr><td>' + (x.cnt ? i + 1 : '-') + '</td><td>' + esc(x.n) + '</td>' + x.per.map(function (p) { return '<td>' + (p === null ? '-' : p) + '</td>'; }).join('') + '<td><b>' + (x.cnt ? x.sum : '-') + '</b></td><td>' + (x.avg === null ? '-' : x.avg.toFixed(1)) + '</td></tr>'; }).join('') + '</table>' +
-    '<div class="al-rw">' + st.roundWin.map(function (w) { return '<div>' + md(w.r.date) + ' ' + esc(w.r.course) + ' — ' + (w.best ? '👑 ' + w.ties.map(esc).join(', ') + ' ' + w.best.t + '타' : '기록 없음') + '</div>'; }).join('') + '</div>';
+    '<div class="al-rw">' + roundLines(st.roundWin) + '</div>';
   var aw = (S.D.awards || []).slice().sort(function (a, b) { return a.round_id < b.round_id ? -1 : 1; });
   if (aw.length) h += '<h3>🏆 내기</h3><div class="al-rw">' + aw.map(function (a) { var r = S.D.rounds.filter(function (x) { return x.round_id === a.round_id; })[0]; return '<div>' + (r ? md(r.date) + ' ' : '') + AW[a.kind][0] + ' ' + AW[a.kind][1] + ' ' + Number(a.hole) + '번 홀 — ' + esc(a.member) + '</div>'; }).join('') + '</div>';
   h += '</section>';
@@ -9307,9 +9349,15 @@ function bindMain() {
         confirmBox('홀별 기록을 지우고 전·후반 합계만 남길까요?', '바꾸기').then(function (y) { if (!y) return; sc.mode = 'half'; sc.holes = ''; LS.set('trip_mode', 'half'); queueSave(sc); renderMain(); });
         return;
       }
-      sc.mode = b.dataset.mode; LS.set('trip_mode', sc.mode);
-      if (sc.mode === 'holes') sc.holes = JSON.stringify(parseHoles(sc));
-      queueSave(sc); renderMain();
+      var go = function () {
+        sc.mode = b.dataset.mode; LS.set('trip_mode', sc.mode);
+        if (sc.mode === 'holes') sc.holes = JSON.stringify(parseHoles(sc));
+        queueSave(sc); renderMain();
+      };
+      if (b.dataset.mode === 'holes' && (Number(sc.front) || Number(sc.back)) && !filled(parseHoles(sc))) {   // 합계가 말없이 지워지던 것
+        confirmBox('적어 둔 합계(전반 ' + (sc.front || '-') + ' · 후반 ' + (sc.back || '-') + ')를 지우고 홀별로 새로 적을까요?', '바꾸기').then(function (y) { if (y) go(); }); return;
+      }
+      go();
     };
   });
   els('[data-half]', m).forEach(function (inp) {
@@ -9481,6 +9529,7 @@ function wxFromCache() {
 var wxAt = 0;
 function loadWx() {
   var s = S.D.settings;
+  if (tripOver()) return;   // 여행이 끝나면 새로 받지 않음
   if (Date.now() - wxAt < 10 * 60e3) return;
   wxAt = Date.now();
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + s.weather_lat + '&longitude=' + s.weather_lng +
@@ -9517,7 +9566,7 @@ function rerenderSoft() {
 
 /* ═════════ 주기적 새로고침 ═════════ */
 setInterval(function () {
-  if (!S.D || document.hidden || !S.token) return;
+  if (!S.D || document.hidden || !S.token || tripOver()) return;
   if (S.tab === 'score' || (/^\d{4}-/.test(S.tab) && S.D.rounds.some(function (r) { return r.date === localNow().date; }))) {
     call('scores').then(function (r) {
       if (S.queue.length) return;  // 내 미전송 기록이 있으면 덮어쓰지 않음
@@ -9525,15 +9574,23 @@ setInterval(function () {
     }).catch(function () {});
   }
 }, 15000);
+/* 새 자료를 받아, 바뀐 것이 있을 때만 다시 그림 (2026-12-24: 가만히 보고 있어도 1분마다 화면이 새로 그려지던 것) */
+function pullData() {
+  return call('data').then(function (d) {
+    if (S.queue.length) d.scores = S.D.scores;
+    var same = JSON.stringify(d) === JSON.stringify(S.D);
+    S.D = d; S.me = d.me; if (same) return;
+    saveCache(); rerenderSoft();
+  }).catch(function () {});
+}
+var pullN = 0;
 setInterval(function () {
   if (!S.D || document.hidden || !S.token || S.editMode) return;
-  call('data').then(function (d) {
-    if (S.queue.length) d.scores = S.D.scores;
-    S.D = d; S.me = d.me; saveCache(); rerenderSoft();
-  }).catch(function () {});
+  if (tripOver() && ++pullN % 10) return;   // 여행이 끝나면 10분에 한 번
+  pullData();
 }, 60000);
-setInterval(function () { if (S.D && /^\d{4}-/.test(S.tab)) rerenderSoft(); }, 60000);  // 다음 일정 남은 시간
-document.addEventListener('visibilitychange', function () { if (!document.hidden && S.D) { flushQueue(); setTimeout(resumeOrig, 1500); call('data').then(function (d) { if (S.queue.length) d.scores = S.D.scores; S.D = d; saveCache(); rerenderSoft(); }).catch(function () {}); } });
+setInterval(function () { if (S.D && /^\d{4}-/.test(S.tab) && !tripOver()) rerenderSoft(); }, 60000);  // 다음 일정 남은 시간
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.D && S.token) { flushQueue(); setTimeout(resumeOrig, 1500); pullData(); } });
 
 /* ═════════ 뒤로가기 ═════════ */
 /* 원칙 (2026-11-12 결정): 확인 없이 바로 나감. 뒤로가기는 열린 창만 닫고, 창이 없으면 다른 앱처럼 그대로 꺼짐
@@ -9565,6 +9622,7 @@ if (BACK_OK) window.addEventListener('popstate', function () {
     return;
   }
   if (el('.picker')) { closePicker(); if (el('.sheet-bg')) openSheetEntry(); return; }   // 타수 고르기 창만 닫기
+  if (el('.full-pic')) { el('.full-pic').remove(); if (el('.sheet-bg')) openSheetEntry(); return; }   // 크게 본 사진만 닫고 적던 창은 그대로
   if (el('.sheet-bg')) { var ret = sheetRet(); removeSheets(); if (ret) ret(); return; }   // 뒤로가기 → 창만 닫기 (앞 창이 있으면 그리로)
   if (history.state && (history.state.tripTrap || history.state.tripSheet)) history.back();   // 남은 빈 칸은 건너뜀
 });
