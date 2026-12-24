@@ -1322,7 +1322,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-278';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-279';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4093,7 +4093,8 @@ function shareItemText(id) {
 function shareSettleText() {
   var c = calcSettle();
   return '🤝 정산 결과 (฿1 = ' + c.rate + '원)\n현지 총 지출 ' + baht(c.total) + ' (' + wonShort(c.total * c.rate) + ')\n\n💸 이렇게 보내면 끝\n' +
-    (c.transfers.length ? c.transfers.map(function (t) { return t.from + ' → ' + t.to + '  ' + won(t.krw); }).join('\n') : '주고받을 돈이 없어요 👍');
+    (c.transfers.length ? c.transfers.map(function (t) { return t.from + ' → ' + t.to + '  ' + won(t.krw); }).join('\n') : '주고받을 돈이 없어요 👍') +
+    (payouts().length ? '\n\n🤝 남은 공금에서 드린 돈\n' + payouts().map(function (m) { return payTo(m) + '  ' + baht(m.thb); }).join('\n') : '');
 }
 function shareRoundText(rid) {
   var r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0]; if (!r) return '';
@@ -5898,11 +5899,17 @@ function cashByHolder() {
   return { list: hs.map(function (h) { return { name: h.name, start: h.start, used: used[h.name], moved: moved[h.name], left: h.start + moved[h.name] - used[h.name] }; }), none: none };
 }
 
+/* 🤝 정산 지급 (2026-12-24): 남은 공금 바트를 정산으로 회원에게 준 기록 = 공금이동 중 to='정산:이름'. 지출이 아니라서 총 경비·환전 평균은 그대로, 남은 바트만 줄어듦 */
+function payTo(m) { var x = /^정산:(.+)$/.exec(String(m.to || '')); return x ? x[1] : ''; }
+function payouts() { return (S.D.cashMoves || []).filter(payTo); }
+/* 개인 돈으로 낸 지출을 정산에서 이미 갚음 = 정산확인 탭의 'done:지출id'. 금액이 나중에 바뀌면 다시 정산 대상이 됨 */
+function expDone(e) { return settleOn('done:' + e.id, e.payer, String(Math.round(Number(e.krw) || 0))); }
+
 /* 정산 계산 (바트 기준) */
 function calcSettle() {
   var names = memberNames(), paid = {}, owed = {}, enjoyed = {}, support = {};
   names.forEach(function (n) { paid[n] = 0; owed[n] = 0; enjoyed[n] = 0; support[n] = 0; });
-  var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, supportTotal = 0, byCat = {}, byDay = {}, byPhase = { pre: 0, mid: 0, post: 0 };
+  var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, open = 0, supportTotal = 0, byCat = {}, byDay = {}, byPhase = { pre: 0, mid: 0, post: 0 };
   var bt = { byCat: {}, byPhase: { pre: 0, mid: 0, post: 0 }, common: 0, bank: 0, personal: 0, support: 0 };   // 실제 바트(영수증) — 보여 주기만
   (S.D.expenses || []).forEach(function (e) {
     var thb = expThb(e), sup = e.kind === '지원' ? thb : e.kind === '일부지원' ? expSup(e) : 0;
@@ -5917,6 +5924,8 @@ function calcSettle() {
     if (sup) { support[e.payer] = (support[e.payer] || 0) + sup; supportTotal += sup; }
     if (shared > 0) {
       personalShared += shared;
+      if (expDone(e)) return;   // 이미 갚은 돈: 주고받을 돈에서 뺌
+      open += shared;
       paid[e.payer] = (paid[e.payer] || 0) + shared;
       parts.forEach(function (n) { if (owed[n] !== undefined) owed[n] += shared / parts.length; });
     }
@@ -5937,8 +5946,8 @@ function calcSettle() {
   // 회원별 받을(+)/보낼(−) 원 = 송금 목록에서 받는 돈 − 보내는 돈 (100원 반올림 차이가 송금 목록과 어긋나지 않게)
   var net = {}; names.forEach(function (n) { net[n] = 0; });
   transfers.forEach(function (t) { net[t.from] -= t.krw; net[t.to] += t.krw; });
-  var cash0 = Number(S.D.settings.common_cash_thb || 0), exThb = sumOf(exchanges(), 'thb'), cash = cash0 + exThb;
-  return { names: names, paid: paid, owed: owed, bal: bal, enjoyed: enjoyed, support: support, total: total, common: common, cashUsed: cashUsed, cashLeft: cash - cashUsed, cash: cash, cash0: cash0, exThb: exThb, net: net,
+  var cash0 = Number(S.D.settings.common_cash_thb || 0), exThb = sumOf(exchanges(), 'thb'), cash = cash0 + exThb, paidOut = sumOf(payouts(), 'thb');
+  return { names: names, paid: paid, owed: owed, bal: bal, enjoyed: enjoyed, support: support, total: total, common: common, cashUsed: cashUsed, cashLeft: cash - cashUsed - paidOut, paidOut: paidOut, open: open, cash: cash, cash0: cash0, exThb: exThb, net: net,
     personalShared: personalShared, supportTotal: supportTotal, bank: bank, byCat: byCat, byDay: byDay, byPhase: byPhase, transfers: transfers, rate: rate, bt: bt };
 }
 /* 정산 표시: 누를 때의 금액(stamp)과 지금 금액이 같아야 ✓. 지출이 바뀌어 금액이 달라지면 stale(다시 눌러야 함) */
@@ -5994,6 +6003,7 @@ function viewMoney() {
     '<div class="card cash"><b class="nowrap">💰 공금 남은 돈</b>' +
     '<div class="cbox"><div class="ctop"><span class="lab">💵 남은 바트 현금</span><b class="big">' + baht(c.cashLeft) + '</b></div>' +
       '<div class="ctop mt2"><span></span><span>쓴돈 <span class="spent">' + baht(c.cashUsed) + '</span></span></div>' +
+      (c.paidOut ? '<div class="ctop"><span></span><span>정산 지급 <span class="spent">' + baht(c.paidOut) + '</span></span></div>' : '') +
       '<div class="bar-bg mt8"><div class="bar-fg" style="width:' + pct + '%"></div></div>' +
       walletLine() + '</div>' +
     '<div class="cbox"><div class="ctop"><span class="lab">🏦 회비 통장</span><b class="big">' + won(fs.balance) + '</b></div>' +
@@ -6161,8 +6171,9 @@ function walletLine() {
     /* 이름 아래 작은 글씨 = 여행 중 바뀐 것만 (2026-12-09 사용자: 환전은 환전 기록에 있으니 맡은 돈에 합쳐서 보면 됨)
        예) 맡은 돈 ฿40,000 − 씀 ฿3,000 · 받음 · 넘김 */
     var ex = exchanges().filter(function (m) { return m.to === h.name; }).reduce(function (a, m) { return a + (Number(String(m.thb).replace(/,/g, '')) || 0); }, 0);
-    var base = h.start + ex, mv = h.moved - ex;
-    var how = (mv || h.used) ? '맡은 돈 ' + baht(base) + (mv > 0 ? ' + 받음 ' + baht(mv) : '') + (mv < 0 ? ' − 넘김 ' + baht(-mv) : '') + (h.used ? ' − 씀 ' + baht(h.used) : '') : '';
+    var po = sumOf(payouts().filter(function (m) { return m.from === h.name; }), 'thb');
+    var base = h.start + ex, mv = h.moved - ex + po;
+    var how = (mv || h.used || po) ? '맡은 돈 ' + baht(base) + (mv > 0 ? ' + 받음 ' + baht(mv) : '') + (mv < 0 ? ' − 넘김 ' + baht(-mv) : '') + (h.used ? ' − 씀 ' + baht(h.used) : '') + (po ? ' − 정산 지급 ' + baht(po) : '') : '';
     return '<div class="wrow"><span>' + esc(h.name) + (how ? '<br><span class="small muted">' + how + '</span>' : '') + '</span><b>' + baht(h.left) + '</b></div>';
   }).join('') +
     (w.none ? '<div class="wrow"><span class="small warn-t">지갑을 안 고른 지출 (눌러서 "누구 지갑"을 골라 주세요)</span><b class="warn-t">−' + baht(w.none) + '</b></div>' : '') +
@@ -6176,6 +6187,7 @@ function movesHtml() {
     mv.filter(function (m) { return m.from !== '회비'; }).map(function (m) {
       var canDel = m.by === S.me.name || S.me.isAdmin, ex = m.from === '회비';
       return '<div class="small mt4">' + (ex ? '💱 ' + md(m.date) + ' 회비 환전 → ' + esc(m.to) + ' <b>' + baht(m.thb) + '</b> <span class="muted">(' + won(m.krw) + ')</span>'
+        : payTo(m) ? '🤝 ' + md(m.date) + ' 정산 지급 → ' + esc(payTo(m)) + ' <b>' + baht(m.thb) + '</b>'
         : '🔁 ' + md(m.date) + ' ' + esc(m.from) + ' → ' + esc(m.to) + ' <b>' + baht(m.thb) + '</b>') + (m.memo ? ' <span class="muted">' + esc(m.memo) + '</span>' : '') +
         (canDel ? ' <a href="#" data-mvdel="' + esc(m.id) + '">✕</a>' : '') + '</div>';
     }).join('');
@@ -6290,7 +6302,7 @@ function viewExpenseList() {
     var on = sel && sel.indexOf(e.id) >= 0, dis = sel && !canDelExp(e);
     html += '<div class="exp' + (on ? ' sel' : '') + (dis ? ' dis' : '') + '" data-exp="' + esc(e.id) + '">' + (sel ? '<div class="ck">' + (on ? '✅' : dis ? '🔒' : '⬜') + '</div>' : '') + '<div class="ic">' + catIcon(e.category) + '</div>' +
       '<div class="body"><div class="ttl">' + esc(e.title || e.category) + (e.receipt_id ? ' 🧾' : '') + (e.rate_mode === 'card' ? ' 💳' : '') + '</div>' +
-      '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer)) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
+      '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer) + (expDone(e) ? ' · ✓ 정산함' : '')) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
       /* 원화 크게·바트 작게 (2026-12-03 사용자 A9, 오사카 앱과 같게). 원화는 정산에 들어가는 값과 같게 */
       '<div class="amt"><b>' + headTag(e) + won((expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) / headN(e)) + '</b>' + (expBt(e) ? '<div class="small muted">' + baht(expBt(e) / headN(e)) + '</div>' : '') + '</div></div>';   // 원화로만 낸 돈은 바트 줄 없음 (2026-12-03)
   });
@@ -6301,7 +6313,8 @@ function viewSettle(c) {
   var names = c.names, sig = settleSig(c), confirmed = names.filter(function (n) { return settleOn('confirm', n, sig); });
   var allOk = confirmed.length === names.length;
   var maxCat = Math.max.apply(null, Object.keys(c.byCat).map(function (k) { return c.byCat[k]; }).concat([1]));
-  var nobody = !c.transfers.length && !c.personalShared && !c.supportTotal;   // 회원이 따로 낸 돈이 없음 → 송금·회원별 빈 칸을 한 줄로 (오사카 앱에서 옮김 2026-12-03)
+  var settled = c.personalShared > 0 && !c.open;   // 회원이 낸 공동경비를 모두 갚음
+  var nobody = !c.transfers.length && !c.open && (settled || !c.supportTotal);   // 회원이 따로 낸 돈이 없음 → 송금·회원별 빈 칸을 한 줄로 (오사카 앱에서 옮김 2026-12-03)
   var html =
     '<p class="small muted" style="margin:0 2px 6px">현지에서 쓴 돈(지출 기록)만 계산합니다. 회비 통장 돈은 들어가지 않아요.</p>' +
     // 현지 총 지출 = 공금 사용 + 회원이 낸 공동경비 + 지원(쏨)  — 세 칸을 더하면 늘 총 지출과 같음
@@ -6314,7 +6327,8 @@ function viewSettle(c) {
     '<div class="row between" style="margin:6px 2px 0;flex-wrap:wrap"><span>정산 환율 <b>฿1 = ' + c.rate + '원</b></span>' + (S.me.isAdmin ? '<button class="btn sm" data-act="settle-rate">✏️ 환율 바꾸기</button>' : '') + '</div>' +
     (nobody ? '' : '<p class="small muted">회원끼리 주고받을 돈은 <b>각자 카드·현금으로 낸 공동경비</b>만 계산합니다. 공금으로 낸 돈은 이미 다 같이 낸 돈이라 빠집니다.</p>') + repayCard(c);
 
-  if (nobody) html += '<div class="card"><b>💸 회원끼리 주고받을 돈</b><p style="margin:6px 0 0">없어요 👍 <span class="small muted">회원이 따로 낸 공동경비가 없어요.</span></p>' + shareRow('settle', '정산 결과 · 누가 누구에게') + '</div>';
+  if (nobody) html += '<div class="card"><b>💸 회원끼리 주고받을 돈</b><p style="margin:6px 0 0">없어요 👍 <span class="small muted">' + (settled ? '회원이 낸 공동경비는 모두 정산했어요.' : '회원이 따로 낸 공동경비가 없어요.') + '</span></p>' +
+    payouts().map(function (m) { return '<div class="kv"><span>🤝 <b>' + esc(payTo(m)) + '</b>' + (m.memo ? '<br><span class="small muted">' + esc(m.memo) + '</span>' : '') + '</span><b class="nowrap">' + baht(m.thb) + '</b></div>'; }).join('') + shareRow('settle', '정산 결과 · 누가 누구에게') + '</div>';
   else {
   // 송금 안내
   html += '<div class="card"><b>💸 이렇게 보내면 끝</b>';
@@ -7528,7 +7542,7 @@ function feeBankForm2() {
 function repayList() {
   var by = {}, ids = [];
   (S.D.expenses || []).forEach(function (e) {
-    if (e.payer === '공금' || e.payer === '통장' || (e.kind !== '공동' && e.kind !== '일부지원')) return;
+    if (e.payer === '공금' || e.payer === '통장' || (e.kind !== '공동' && e.kind !== '일부지원') || expDone(e)) return;
     var thb = expThb(e), sh = e.kind === '일부지원' ? thb - expSup(e) : thb;
     if (!(sh > 0)) return;
     by[e.payer] = by[e.payer] || { amt: 0, n: 0 }; by[e.payer].amt += sh; by[e.payer].n++; ids.push(e.id);
@@ -7682,14 +7696,15 @@ function reportTables() {
     ['  🏠 여행 뒤', R(c.byPhase.post), YB(bp.post)],
     ['  공금으로 낸 돈', R(c.common), YB(c.bt.common - c.bt.bank)],
     ['  회비 통장으로 낸 돈', R(c.bank), YB(c.bt.bank)],
-    ['  개인이 낸 공동경비 (정산 대상)', R(c.personalShared), YB(c.bt.personal)],
+    ['  개인이 낸 공동경비 (' + (c.personalShared > 0 && !c.open ? '정산 끝' : '정산 대상') + ')', R(c.personalShared), YB(c.bt.personal)],
     ['  지원 (정산에서 빠짐)', R(c.supportTotal), YB(c.bt.support)],
     ['공금 처음', R(c.cash0), Y(c.cash0)],
     ['공금 추가 환전', R(c.exThb), Y(c.exThb)],
+  ].concat(c.paidOut ? [['정산으로 지급한 바트', -R(c.paidOut), -Y(c.paidOut)]] : []).concat([
     ['공금 남은 바트', R(c.cashLeft), Y(c.cashLeft)],
     ['회비 통장 잔고', F.balance, ''],
     ['회비 예상 잔액 (통장 + 남은 바트를 ' + (sell !== rate ? '현금 팔 때 환율(' + Y(sell) + '원)' : '정산 환율') + '로 환산)', F.balance + Math.round(c.cashLeft * sell), '']
-  ], note: '정산 환율 ฿1 = ' + rate + '원 · 정산 확인 ' + names.filter(function (n) { return settleOn('confirm', n, sig); }).length + '/' + names.length + '명' });
+  ]), note: '정산 환율 ฿1 = ' + rate + '원 · 정산 확인 ' + names.filter(function (n) { return settleOn('confirm', n, sig); }).length + '/' + names.length + '명' });
   T.push({ id: 'tr', title: '이렇게 보내면 끝 (송금)', head: ['보내는 사람', '받는 사람', '금액(원)', '보냈어요', '받았어요'],
     rows: c.transfers.length ? c.transfers.map(function (t) { var k = t.from + '>' + t.to; return [t.from, t.to, t.krw, mark('sent:' + k, t.krw), mark('recv:' + k, t.krw)]; }) : [['주고받을 돈이 없습니다', '', '', '', '']] });
   T.push({ id: 'mem', title: '회원별', head: ['이름', '낸 공동경비(원)', '나눠 낼 몫(원)', '차액(원)', '받을(+)/보낼(−) 돈(원)', '지원한 돈(원)', '누린 금액(원)', '정산 확인'],
@@ -7712,8 +7727,8 @@ function reportTables() {
   T.push({ id: 'wal', title: '공금 지갑 (누가 갖고 있나)', head: ['이름', '처음(바트)', '받음·줌(바트)', '쓴 돈(바트)', '남음(바트)'],
     rows: w.list.map(function (h) { return [h.name, h.start, h.moved, h.used, h.left]; }).concat(w.none ? [['지갑 안 고른 공금 지출', '', '', w.none, -w.none]] : []).concat([['합계', '', '', '', c.cashLeft]]), total: true });
   var mv = (S.D.cashMoves || []).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
-  if (mv.length) T.push({ id: 'mv', title: '공금 기록 (넘겨주기 · 추가 환전)', head: ['날짜', '구분', '주는 쪽', '받는 사람', '바트', '원(통장에서)', '메모'],
-    rows: mv.map(function (m) { var ex = m.from === '회비'; return [m.date, ex ? '추가 환전' : '넘겨주기', ex ? '회비 통장' : m.from, m.to, Number(String(m.thb).replace(/,/g, '')) || 0, ex ? Number(String(m.krw).replace(/,/g, '')) || 0 : '', m.memo]; }) });
+  if (mv.length) T.push({ id: 'mv', title: '공금 기록 (넘겨주기 · 추가 환전' + (c.paidOut ? ' · 정산 지급' : '') + ')', head: ['날짜', '구분', '주는 쪽', '받는 사람', '바트', '원(통장에서)', '메모'],
+    rows: mv.map(function (m) { var ex = m.from === '회비'; return [m.date, ex ? '추가 환전' : payTo(m) ? '정산 지급' : '넘겨주기', ex ? '회비 통장' : m.from, payTo(m) || m.to, Number(String(m.thb).replace(/,/g, '')) || 0, ex ? Number(String(m.krw).replace(/,/g, '')) || 0 : '', m.memo]; }) });
   T.push({ id: 'fee', title: '회비 통장', head: ['구분', '원'], rows: [['총 납부', F.paidTotal], ['이자 등', F.interest], ['사용 (추가 환전 포함)', -F.useTotal], ['통장 잔고', F.balance]], total: true,
     note: (s.fee_asof ? s.fee_asof + ' 통장 확인 기준' : '') });
   T.push({ id: 'feeu', title: '회비 사용 내역', head: ['날짜', '내용', '원', '처리', '메모'],
