@@ -1346,7 +1346,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-289';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.24-290';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4328,11 +4328,29 @@ function menuPicLoad(r, done) {
 function menuKey(s) { return String(s || '').toLowerCase().replace(/[\s·.,()（）'’"&\-_/|]/g, '').slice(0, 80); }   // 서버 menuKey_와 같게
 function menuCntKey(it) { return it.id + '|' + menuKey(it.place || it.display); }
 /* 지금 장소에 맞는 추천 메뉴 (없으면 null) */
+/* 설명(d)이 생기기 전에 AI가 찾아 저장한 메뉴에 붙일 설명·사진 (2026-12-24 사용자: 옆창 앱과 같게). 새로 찾은 메뉴는 AI가 d를 줌 */
+var MENU_D = {
+  '돼지국밥': { d: '돼지뼈를 푹 우린 국물에 밥과 돼지고기를 넣은 부산식 국밥' },
+  '순대국밥': { d: '돼지뼈 국물에 순대와 머릿고기를 넣고 밥을 말아 먹는 국밥', w: 'ko:순댓국' },
+  '술국': { d: '순대·내장·고기를 넉넉히 넣고 얼큰하게 끓인 안주용 국' },
+  '순대볶음': { d: '순대를 채소·매콤한 양념과 함께 철판에 볶은 요리' },
+  '족발': { d: '돼지 다리를 간장과 향신료에 졸여 얇게 썬 쫄깃한 고기', w: 'en:Jokbal' },
+  '무카타': { d: '가운데 불판에 고기를 굽고 둘레 육수에 채소를 끓여 먹는 태국식 삼겹살', w: 'en:Mu kratha' },
+  '무카타 뷔페': { d: '가운데 불판에 고기를 굽고 둘레 육수에 채소를 끓여 먹는 태국식 삼겹살, 마음껏 가져다 먹음', w: 'en:Mu kratha' },
+  '해산물 구이': { d: '새우·오징어·조개를 숯불에 구워 매콤새콤한 소스에 찍어 먹음' },
+  '새우 구이': { d: '새우를 껍질째 숯불에 구워 매콤새콤한 소스에 찍어 먹음' },
+  '데친 꼬막': { d: '꼬막을 살짝 데쳐 매콤새콤한 해산물 소스에 찍어 먹음', w: 'ko:꼬막' },
+  '찜쭘': { d: '작은 항아리에 허브 육수를 끓여 고기·채소를 데쳐 먹음', w: 'en:Chim chum' }
+};
+function menuFill(r) {
+  r.items.forEach(function (m) { var x = MENU_D[String(m.ko || '').trim()]; if (x && !m.d) { m.d = x.d; if (x.w && !m.w) m.w = x.w; } });
+  return r;
+}
 function menuOf(it) {
   if (it.type !== 'meal') return null;
   var pl = String(it.place || it.display || ''), k = menuKey(pl); if (!k) return null;
   var d = (S.D.menus || []).filter(function (r) { return r.key === k; })[0];
-  if (d) { try { var o = JSON.parse(d.json); if (o.items && o.items.length) return o; } catch (e) {} }
+  if (d) { try { var o = JSON.parse(d.json); if (o.items && o.items.length) return menuFill(o); } catch (e) {} }
   for (var id in MENU_REC) if (MENU_REC[id].at.test(pl)) return MENU_REC[id];
   return null;
 }
@@ -4375,11 +4393,11 @@ function menuRecHtml(it) {
     r.items.map(function (m, i) {
       var pic = menuPicOf(m), see = 'https://www.google.com/search?udm=2&q=' + encodeURIComponent(String(m.ko).replace(/[()]/g, ' ') + ' ' + (m.en || m.th || ''));
       return '<div class="mr"><span class="no">' + (i + 1) + '</span><span class="nm"><b>' + esc(m.ko) + '</b>' + (m.price ? ' <span class="pr">' + esc(m.price) + '</span>' : '') +
-        '<span class="th">' + esc(m.th) + '</span>' + (m.d ? '<span class="ds">' + esc(m.d) + '</span>' : '') + (m.tip ? '<small>👍 ' + esc(m.tip) + '</small>' : '') + '</span>' +
+        (m.th ? '<span class="th">' + esc(m.th) + '</span>' : '') + (m.d ? '<span class="ds">' + esc(m.d) + '</span>' : '') + (m.tip ? '<small>👍 ' + esc(m.tip) + '</small>' : '') + '</span>' +
         (!m.d && MENU_OWN(m) ? '' : '<a class="mpic' + (pic ? '' : ' none') + '" target="_blank" rel="noopener noreferrer" href="' + esc(see) + '">' + (pic ? '<img alt="' + esc(m.ko) + ' 사진" loading="lazy" referrerpolicy="no-referrer" src="' + esc(pic) + '">' : '📷<br>사진 찾기') + '</a>') + '</div>';   // '곱빼기로'처럼 음식이 아닌 줄은 사진 칸 없음
     }).join('') +
     (r.tips && r.tips.length ? '<div class="tips">' + r.tips.map(function (t) { return '<div>💡 ' + esc(t) + '</div>'; }).join('') + '</div>' : '') +
-    '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 태국어 메뉴 이름 크게 보기</button>' +
+    (r.items.some(function (m) { return m.th; }) ? '<button type="button" class="btn pri w100 mt8" id="mr-go">🙋 태국어 메뉴 이름 크게 보기</button>' : '') +
     '<div class="small muted mt6">📷 사진은 음식 보기용이에요(위키백과). 이 식당 음식과 다를 수 있고, 누르면 사진을 더 볼 수 있어요.</div>' +
     (r.src ? '<div class="small muted mt6">출처: ' + esc(r.src) + ' (값·메뉴는 ' + (r.ai ? '틀리거나 ' : '') + '바뀔 수 있어요)</div>' : '') +
     (r.ai && menuCan(it) ? '<button type="button" class="btn sm mt8" data-mfind="1">🔄 다시 찾기</button>' : '') + '</div>';
@@ -4397,7 +4415,7 @@ function menuOrder(it) {   // 태국어 이름을 크게 — 직원에게 가리
   var draw = function () {
     return '<div class="row between" style="align-items:center"><h3 style="margin:0">🙋 메뉴 이름</h3><button class="btn close-btn sm" id="mo-x">← 메뉴로</button></div>' +
       '<div class="mo-th">เมนูแนะนำ</div>' +
-      r.items.map(function (m) { return '<div class="mo-r"><div><div class="t">' + esc(m.th) + '</div><div class="k">' + esc(m.ko) + ' · 🗣️ ' + esc(THKO(m.th)) + '</div></div></div>'; }).join('') +
+      r.items.filter(function (m) { return m.th; }).map(function (m) { return '<div class="mo-r"><div><div class="t">' + esc(m.th) + '</div><div class="k">' + esc(m.ko) + ' · 🗣️ ' + esc(THKO(m.th)) + '</div></div></div>'; }).join('') +
       (noCor ? '<div class="mo-r cor"><div><div class="t">ไม่ใส่ผักชี</div><div class="k">고수 빼 주세요 · 🗣️ 마이싸이팍치</div></div></div>' : '') +
       '<label class="mo-ck"><input type="checkbox" id="mo-cor"' + (noCor ? ' checked' : '') + '> 고수 빼 달라는 말도 보이기</label>' +
       '<div class="small muted mt8">먹고 싶은 메뉴를 손가락으로 가리켜 직원에게 보여 주세요.</div>';
