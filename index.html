@@ -1242,6 +1242,7 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .auto{background:var(--auto)!important}
 .holes input.auto{background:var(--auto)}
 .holes input.mismatch,.sum-bad{outline:2px solid var(--bad)}
+.holes input.calc{outline:2px dashed var(--warn,#ffb454);outline-offset:-2px}
 .rimg{max-width:100%;max-height:220px;border-radius:10px;margin-top:8px;cursor:zoom-in}
 .rc-box{border:1px dashed var(--pri);border-radius:14px;padding:10px;margin:6px 0 2px;background:var(--pri-soft)}
 .rc-row{display:flex;gap:10px;align-items:center;margin-top:8px}
@@ -1378,7 +1379,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-298';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-299';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -5818,8 +5819,6 @@ function cardSure(res) {
     return half(0, 9, p.out) && half(9, 18, p.in) && any;
   });
 }
-/* 빠른 AI(lite)와 꼼꼼한 AI(flash)에 동시에 물어봄 (2026-12-25 사용자: 너무 오래 걸림)
-   빠른 답의 합계가 카드와 맞으면 바로 씀 → 안 맞으면 꼼꼼한 답을 기다리되 25초가 지나면 빠른 답이라도 보여 줌 → 70초면 그만 */
 /* 읽은 카드를 그 라운드에 맞춤 (2026-12-25): ① 인쇄된 파로 코스 찾기(27홀) ② 전반·후반 순서 ③ 타수/± 판단을 합계로 다시 확인 */
 function fitCard(res, r) {
   if (!res || !(res.players || []).length || !Array.isArray(res.tables) || !Array.isArray(res.half)) return res;
@@ -5892,8 +5891,24 @@ function rereadBad(res, crop) {
   });
   return Promise.race([Promise.all(jobs), new Promise(function (ok) { setTimeout(ok, 25000); })]).then(function () { return res; });
 }
+/* 한 칸만 못 읽었고 합계가 적혀 있으면 합계로 계산해 채움 (_calc = 계산한 칸, 화면에 알림) (2026-12-25) */
+function fillOne(res) {
+  ((res && res.players) || []).forEach(function (p) {
+    [0, 1].forEach(function (h) {
+      var raw = holes18(p.raw || []), no = [], w = h ? p.in : p.out; if (raw.length !== 18 || w === null || w === undefined || w === '') return;
+      for (var k = h * 9; k < h * 9 + 9; k++) if (raw[k] === null || raw[k] === undefined || raw[k] === '') no.push(k);
+      if (no.length !== 1) return;
+      var rel = res.notation === 'relative', ps = (res.pars || []).length === 18 ? sumN(res.pars.map(Number), h * 9, h * 9 + 9) : null;
+      if (rel && Number(w) >= 27 && ps === null) return;
+      var v = Number(w) - (rel && Number(w) >= 27 ? ps : 0) - sumN(raw, h * 9, h * 9 + 9);
+      if (v !== v || (rel ? v < -2 || v > 8 : v < 1 || v > 13)) return;
+      raw[no[0]] = v; p.raw = raw; p._calc = (p._calc || []).concat(no[0]);
+    });
+  });
+  return res;
+}
 /* 빠른 AI(lite)와 꼼꼼한 AI(flash)에 함께 물음. 합계가 맞는 답이 오면 바로 끝, 아니면 두 답을 견주고 틀린 표만 다시 읽음 */
-function readCard(dataUrl, r, crop, say) {
+function readCard(dataUrl, r, crop, say, noTurn) {   // 답의 _turn = 사진이 누워 있거나 거꾸로라 돌려야 하는 각도
   return new Promise(function (res) {
     var fin = false, left = 2, got = {}, late = false, errs = [];
     var end = function (x) { if (!fin) { fin = true; clearTimeout(t1); clearTimeout(t2); res(x); } };
@@ -5902,7 +5917,7 @@ function readCard(dataUrl, r, crop, say) {
       if (fin) return; fin = true; clearTimeout(t1); clearTimeout(t2);
       x = fillBad(x, other);
       if (!badHalves(x).length || !x.tables) return res(x);
-      say('합계가 안 맞는 쪽만 한 번 더 읽는 중…'); rereadBad(x, crop).then(res);
+      say('합계가 안 맞는 쪽만 한 번 더 읽는 중…'); rereadBad(x, crop).then(fillOne).then(res);
     };
     var t1 = setTimeout(function () { late = true; if (got.lite) end(got.lite); }, 25000);
     var t2 = setTimeout(function () { end(got.lite || { _err: '지금 구글 AI가 붐벼서 읽지 못했어요. 잠시 뒤 다시 해 주세요.' }); }, 70000);
@@ -5910,6 +5925,7 @@ function readCard(dataUrl, r, crop, say) {
       call('recognize', { kind: 'scorecard', dataUrl: dataUrl, tier: k }).then(function (x) {
         if (fin || !has(x.result)) return;
         var y = got[k] = fitCard(x.result, r);
+        if (!noTurn && y.turn && !cardSure(y)) return end({ _turn: y.turn });
         if (late || cardSure(y)) end(y); else if (k === 'flash') fix(y, got.lite); else say('숫자를 한 번 더 확인하는 중…');
       }, function (e) { errs.push(e.message); }).then(function () { if (--left === 0 && !fin) { if (got.lite) fix(got.lite); else end({ _err: errs.indexOf('NO_KEY') >= 0 ? 'NO_KEY' : errs[errs.length - 1] || '' }); } });
     });
@@ -5952,15 +5968,26 @@ function scanScorecards(files, turns) {   // turns = 직접 돌린 각도(다시
   Promise.all(files.map(function (file, k) {
     var say = function (t) { var e = el('#sc-st', sh); if (e) e.textContent = t; };
     if (!turns) say('사진 방향을 보는 중…');
-    return (turns ? Promise.resolve(turns[k]) : cardTurn(file)).then(function (tn) { used[k] = tn; return shrinkImage(file, 2000, 0.85, tn); }).then(function (dataUrl) {
-      shots[k] = dataUrl; say('');
-      var box = el('#sc-img', sh);
-      if (box) box.insertAdjacentHTML('beforeend', '<div><img src="' + dataUrl + '"><span>' + (k + 1) + '</span></div>');
-      return shrinkImage(file, 1600, 0.8, used[k]).then(function (small) {   // AI에는 조금 작은 사진 → 보내는 시간이 줄어듦
-        var rd = readCard(small, r, function (b) { return shrinkImage(file, 1600, 0.88, used[k], b); }, say);
-        ups[k] = turns ? Promise.resolve('') : call('uploadReceipt', { dataUrl: dataUrl, kind: 'scorecard' }).then(function (x) { return x.id; }, function () { upFail++; return ''; });
-        return rd;
+    var show = function (tn) {   // 바로 세운 사진(보여 주기·보관용)
+      used[k] = tn;
+      return shrinkImage(file, 2000, 0.85, tn).then(function (u) {
+        shots[k] = u; var box = el('#sc-img', sh), old = box && el('[data-sk="' + k + '"]', box), h = '<img src="' + u + '"><span>' + (k + 1) + '</span>';
+        if (old) old.innerHTML = h; else if (box) box.insertAdjacentHTML('beforeend', '<div data-sk="' + k + '">' + h + '</div>');
       });
+    };
+    var read = function (last) {
+      return shrinkImage(file, 1600, 0.8, used[k]).then(function (small) {   // AI에는 조금 작은 사진 → 보내는 시간이 줄어듦
+        return readCard(small, r, function (b) { return shrinkImage(file, 1600, 0.88, used[k], b); }, say, last);
+      }).then(function (x) {
+        if (!x || !x._turn) return x;
+        say('사진이 돌아가 있어 바로 세워서 다시 읽는 중…');
+        return show((used[k] + x._turn) % 360).then(function () { return read(true); });
+      });
+    };
+    return (turns ? Promise.resolve(turns[k]) : cardTurn(file)).then(show).then(function () {
+      say(''); var rd = read(!!turns);
+      ups[k] = turns ? Promise.resolve('') : rd.catch(function () {}).then(function () { return call('uploadReceipt', { dataUrl: shots[k], kind: 'scorecard' }); }).then(function (x) { return x.id; }, function () { upFail++; return ''; });   // 방향이 정해진 뒤 올림 → 보관 사진도 바로 섬
+      return rd;
     }).then(function (res) {
       done++;
       return { res: res || {}, pars: Array.isArray(res && res.pars) && res.pars.length === 18 ? res.pars : null, k: k };
@@ -5976,6 +6003,7 @@ function scanScorecards(files, turns) {   // turns = 직접 돌린 각도(다시
       if (S.tab === 'score' && !el('.sheet-bg') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMain();   // 카드 장수 새로 보이기
     });
     if (!document.body.contains(sh) && el('.sheet-bg')) return;   // 읽는 동안 다른 창을 열었으면 그 창을 덮지 않음
+    list.forEach(function (x) { if (!x.res._err) fillOne(x.res); });
     var ok = list.filter(function (x) { return !x.res._err && (x.res.players || []).length; });
     var fails = list.filter(function (x) { return ok.indexOf(x) < 0; });
     if (!ok.length) {
@@ -6042,9 +6070,10 @@ function reviewScorecard(res, r, shot, again) {
       '<select class="inp' + (p._guess ? ' plm-auto' : '') + '" data-plm style="width:auto;min-height:40px">' + ['<option value="">(회원 선택)</option>'].concat(names.map(function (n) { return '<option' + (n === mem ? ' selected' : '') + '>' + esc(n) + '</option>'; })).join('') + '</select></div>' +
       '<div class="holes">' + h.map(function (v, k) {
         var shown = v === null || v === undefined ? '' : (Number(v) > 0 && st.mode === 'relative' ? '+' + v : String(v));
-        return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="3" class="' + (shown !== '' ? 'auto' : '') + '" data-ph="' + k + '" value="' + shown + '"></div>' +
+        return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="3" class="' + (shown !== '' ? 'auto' : '') + ((p._calc || []).indexOf(k) >= 0 ? ' calc' : '') + '" data-ph="' + k + '" value="' + shown + '"></div>' +
           (k === 8 ? sumCell('전반', 'data-psum="f"') : k === 17 ? sumCell('후반', 'data-psum="b"') : '');
       }).join('') + '</div>' +
+      (p._calc ? '<p class="small warn-t mt6">🧮 ' + p._calc.map(function (k) { return (k + 1) + '번'; }).join(', ') + ' 홀은 잘 안 보여 카드 합계로 계산해 넣었어요(점선 칸). 맞는지 봐 주세요.</p>' : '') +
       '<div class="small mt6" data-pchk></div></div>';
   });
   html += '<p class="small err-msg" id="rv-msg"></p><div class="row row-end"><button class="btn" id="rv-x">취소</button><button class="btn pri" id="rv-ok">이대로 저장</button></div>';
