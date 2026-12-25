@@ -1002,6 +1002,11 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .tq-chk .r span{color:var(--ink)}
 .fab-set{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
 .fab-set>span{white-space:nowrap;font-size:calc(14px*var(--fs))}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 2px;border:0;background:none;color:var(--ink);font:inherit;font-size:calc(15px*var(--fs));text-align:left;cursor:pointer}   /* 켜고 끄기는 폰 설정과 같은 스위치. 줄 어디를 눌러도 됨 (2026-12-25 사용자) */
+.sw-row+.sw-row{border-top:1px solid var(--line)}
+.sw{flex:none;position:relative;width:52px;height:30px;border-radius:15px;background:#7d8782;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.sw-row[aria-checked=true] .sw{background:var(--pri)}.sw-row[aria-checked=true] .sw::after{transform:translateX(22px)}
 .fab-set .seg-tabs{flex:0 0 64%;margin:0}
 .fab-set .seg-tabs button{font-size:min(calc(14px*var(--fs)),4vw);white-space:nowrap}   /* 모든 줄 같은 폭이라 단추 칸이 세로로 맞음 ('모두 보기'가 다 보이게 55→62%) */
 .vc-mic{display:block;margin:6px auto 4px;width:84px;height:84px;border-radius:50%;border:0;background:var(--pri);color:#fff;font-size:40px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
@@ -1389,7 +1394,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-304';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-305';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -9615,27 +9620,17 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
         return '<button class="' + ((LS.get('trip_theme', 'auto') || 'auto') === x[0] ? 'on' : '') + '" data-theme="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>' +
       '<div class="small muted mt10">떠 있는 단추 ' + (fabRail() ? '(스크롤: 위아래로 밀어 넘겨요)' : '(꾹 눌러 끌면 자리를 옮길 수 있어요)') + '</div>' +
-      '<div class="fab-set"><span>단추 모양</span><div class="seg-tabs">' + [['free', '모두 보기'], ['rail', '스크롤']].map(function (x) {
+      '<div class="fab-set"><span>단추 모양</span><div class="seg-tabs" style="grid-template-columns:1fr 1fr">' + [['free', '모두 보기'], ['rail', '스크롤']].map(function (x) {
         return '<button class="' + (LS.get('trip_fab_mode', 'rail') === x[0] ? 'on' : '') + '" data-fabmode="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="fab-set"><span>🎤 말로 하기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_mic', fabDef()) === x[0] ? 'on' : '') + '" data-mic="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="fab-set"><span>📷 사진 찍기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_cam', fabDef()) === x[0] ? 'on' : '') + '" data-cam="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="fab-set"><span>🌐 번역</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_tr', fabDef()) === x[0] ? 'on' : '') + '" data-trf="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div></div>' +
+      swRow('🎤 말로 하기', micOn(), 'mic', 'on', 'off') +
+      swRow('📷 사진 찍기', camOn(), 'cam', 'on', 'off') +
+      swRow('🌐 번역', trOn(), 'trf', 'on', 'off') +
       '<div class="fab-set"><span class="muted">　여는 앱</span><div class="seg-tabs" style="display:grid;grid-template-columns:1fr 1fr">' + [['quick', '바로 번역'], ['google', '구글'], ['papago', '파파고'], ['ask', '매번 묻기']].map(function (x) {
         return '<button class="' + (trApp() === x[0] ? 'on' : '') + '" data-trapp="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div></div>' +
-      '<div class="fab-set"><span>🚕 그랩·볼트</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_taxi', fabDef()) === x[0] ? 'on' : '') + '" data-taxif="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div></div>' +
-      '<div class="fab-set"><span>🧮 계산기</span><div class="seg-tabs">' + [['on', '보이기'], ['off', '숨기기']].map(function (x) {
-        return '<button class="' + (LS.get('trip_calc', fabDef()) === x[0] ? 'on' : '') + '" data-calcf="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div></div>' +
+      swRow('🚕 그랩·볼트', taxiOn(), 'taxif', 'on', 'off') +
+      swRow('🧮 계산기', calcOn(), 'calcf', 'on', 'off') +
       '<button class="btn sm mt6" data-act="fab-reset">단추 처음 자리로</button></div>';
   return html;
 }
@@ -9825,6 +9820,10 @@ function unlockDevice(name) {
   });
 }
 /* 🤝 부관리자: 한 명만. 누르면 정하기, 다시 누르면 빼기 (관리자 본인에게만 보임) */
+/* 켜고 끄는 줄: attr에는 누르면 될 값(지금의 반대)이 들어감 */
+function swRow(label, on, attr, onVal, offVal) {
+  return '<button type="button" class="sw-row" role="switch" aria-checked="' + !!on + '" data-' + attr + '="' + (on ? offVal : onVal) + '"><span>' + label + '</span><span class="sw" aria-hidden="true"></span></button>';
+}
 function subAdminCard() {
   var ms = S.D.members.filter(function (m) { return m.role !== 'admin'; }), sub = ms.filter(function (m) { return m.role === 'sub'; })[0];
   return '<div class="card"><b>🤝 부관리자</b><p class="small muted">내가 바로 못 할 때 대신해 줄 한 명을 정해요. 그분은 자기 PIN으로 그대로 들어와요.</p>' +
@@ -9856,8 +9855,8 @@ function adminHtml() {
     (myPlacesOn() ? '<div class="card"><b>' + esc(myPlacesTitle()) + ' 보여 줄 사람</b><p class="small muted">이름을 누르면 그 사람 앱에 ' + esc(myPlacesTitle()) + ' 메뉴가 생겨요(보기만, 장소 넣기·빼기는 관리자만). 다시 누르면 숨겨요.</p>' +
       '<div class="w-ok">' + S.D.members.filter(function (m) { return m.role !== 'admin'; }).map(function (m) { return '<button class="btn sm' + (m.whisky_ok ? ' on' : '') + '" data-wok="' + esc(m.name) + '">' + (m.whisky_ok ? '✓ ' : '') + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '') +   // 내 장소 지도가 켜져 있을 때만 (2026-12-03)
     (chief ? subAdminCard() : '') +
-    (!chief ? '' : '<div class="card"><b>💰 경비 화면을 회원에게</b><p class="small muted">지출·정산·회비·공금 화면을 회원도 볼지 정합니다. 숨기면 회원 폰에는 경비 메뉴가 없고, 자료도 보내지 않습니다.</p>' +
-      '<div class="seg-tabs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr"><button class="' + (S.D.moneyOpen ? 'on' : '') + '" data-money="1">👀 보이기</button><button class="' + (S.D.moneyOpen ? '' : 'on') + '" data-money="0">🙈 숨기기</button></div>' +
+    (!chief ? '' : '<div class="card"><b>💰 경비 화면을 회원에게</b><p class="small muted">지출·정산·회비·공금 화면을 회원도 볼지 정합니다. 끄면 회원 폰에는 경비 메뉴가 없고, 자료도 보내지 않습니다.</p>' +
+      swRow('<b>회원에게 보이기</b>', S.D.moneyOpen, 'money', '1', '0') +
       '<p class="small muted" style="margin:6px 0 0">지금: <b>' + (S.D.moneyOpen ? '회원도 봅니다' : '관리자만 봅니다') + '</b></p></div>') +
     '<div class="card"><b>✏️ 회원 이름 바꾸기</b><p class="small muted">점수·지출·회비·정산 기록의 이름도 함께 바뀝니다. 바꾼 회원은 임시 PIN으로 다시 입장합니다(입장해 있는 폰은 그대로).</p>' +
       '<div class="row mt6"><select class="inp f1" id="rn-from">' + able.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select>' +
