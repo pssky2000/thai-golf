@@ -1389,7 +1389,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-303';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-304';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1732,6 +1732,7 @@ function loadAll() {
 }
 
 /* 경비 탭을 볼 수 있는지 (관리자, 또는 설정에서 회원에게도 연 경우) */
+function isChief() { return !!(S.me && S.me.isAdmin && S.me.isChief !== false); }   // 관리자 본인 (부관리자는 false, 2026-12-25)
 function canMoney() { return !!(S.me && (S.me.isAdmin || (S.D && S.D.moneyOpen))); }
 /* 🗺️ 내 장소 지도: 설정 myplaces_on이 TRUE이고, 관리자이거나 허락받은 회원(서버가 whiskyOk로 알려 줌)일 때만 (오사카 앱에서 옮김 2026-12-03, 기본 꺼짐) */
 function myPlacesOn() { var s = S.D && S.D.settings; return !!(s && String(s.myplaces_on).toUpperCase() === 'TRUE'); }
@@ -2720,7 +2721,7 @@ function render() {
       /* 제목 한 줄 → D-day/여행 끝 글 → 이름 · 글씨 단추 (오사카 앱에서 옮김 2026-12-03) */
       '<header class="top"><h1 class="title">' + esc(s.trip_title) + '</h1>' +
         '<div class="dday">' + esc(ddTxt) + '</div>' +
-        '<div class="row between small muted top-sub"><span>' + esc(S.me.name) + ' 님' + (S.me.isAdmin ? ' · 관리자' : '') + ' <span id="sync" class="save-st"></span></span>' +
+        '<div class="row between small muted top-sub"><span>' + esc(S.me.name) + ' 님' + (S.me.isAdmin ? (isChief() ? ' · 관리자' : ' · 부관리자') : '') + ' <span id="sync" class="save-st"></span></span>' +
         '<button class="btn sm" data-fs title="글씨 크기 바꾸기">글씨 ' + fsLabel() + '</button></div>' +
         (isRO() ? '<div class="ro-bar">🔒 여행이 끝나 읽기 전용이에요. 보기만 할 수 있어요.</div>' : '') + '</header>' +
       (isDay
@@ -9550,7 +9551,7 @@ function viewInfo(only) {   // only = 'call' → 아래 메뉴 📞 연락처 (�
   var tabs = only ? '' : '<div class="seg-tabs folder ' + (list.length === 6 ? 'six' : list.length === 5 ? 'five' : 'four') + (tab === 'admin' ? ' adm-on' : '') + '">' + list.map(function (t) {
     return '<button class="' + (tab === t[0] ? 'on' : '') + (t[0] === 'admin' ? ' adm' : '') + (t[0] === 'admin' && wait ? ' has-dot' : '') + '" data-itab="' + t[0] + '">' + t[1] + (t[0] === 'admin' && wait ? '<span class="req-dot" title="기다리는 요청 ' + wait + '건">' + wait + '</span>' : '') + '</button>';
   }).join('') + '</div>';
-  if (tab === 'admin') return tabs + '<div class="admin-box mt8"><div class="adm-title">🛠️ 관리자만 보이는 화면</div>' + adminHtml() + '</div>';
+  if (tab === 'admin') return tabs + '<div class="admin-box mt8"><div class="adm-title">🛠️ ' + (isChief() ? '관리자만 보이는 화면' : '부관리자 화면') + '</div>' + adminHtml() + '</div>';
   if (tab === 'thai') return tabs + thaiHtml();
   if (tab === 'voucher') return tabs + vouchersHtml();
   var hotelHtml =
@@ -9823,9 +9824,30 @@ function unlockDevice(name) {
     call('unlockDevice', { name: name }).then(function (r) { S.D.devices = S.D.devices || {}; S.D.devices[name] = { phone: 0, pc: 0 }; saveCache(); renderMain(); toast(name + ' 님 기기를 풀었어요.'); }).catch(function (e) { toast(e.message); });
   });
 }
+/* 🤝 부관리자: 한 명만. 누르면 정하기, 다시 누르면 빼기 (관리자 본인에게만 보임) */
+function subAdminCard() {
+  var ms = S.D.members.filter(function (m) { return m.role !== 'admin'; }), sub = ms.filter(function (m) { return m.role === 'sub'; })[0];
+  return '<div class="card"><b>🤝 부관리자</b><p class="small muted">내가 바로 못 할 때 대신해 줄 한 명을 정해요. 그분은 자기 PIN으로 그대로 들어와요.</p>' +
+    '<div class="w-ok">' + ms.map(function (m) { return '<button class="btn sm' + (m.role === 'sub' ? ' on' : '') + '" data-sub="' + esc(m.name) + '">' + (m.role === 'sub' ? '✓ ' : '') + esc(m.name) + '</button>'; }).join('') + '</div>' +
+    '<p class="small muted" style="margin:8px 0 0">지금: <b>' + (sub ? esc(sub.name) + ' 님' : '없음') + '</b>' + (sub ? ' · 이름을 다시 누르면 빼요' : '') + '</p></div>';
+}
+function subAdminTap(name) {
+  var ms = S.D.members, m = ms.filter(function (x) { return x.name === name; })[0], on = !(m && m.role === 'sub'), was = ms.filter(function (x) { return x.role === 'sub' && x.name !== name; })[0];
+  var ask = on ? sheet('<h3>🤝 ' + esc(name) + ' 님을 부관리자로</h3>' + (was ? '<p class="small">지금 부관리자 <b>' + esc(was.name) + '</b> 님은 회원으로 돌아가요.</p>' : '') +
+      '<p style="margin:8px 0 2px"><b>할 수 있어요</b></p><p class="small" style="margin:0">일정·차량 고치기, 경비·회비·바우처 보기와 고치기, 회원 PIN 초기화·기기 풀기</p>' +
+      '<p style="margin:10px 0 2px"><b>할 수 없어요</b></p><p class="small" style="margin:0">부관리자 정하기, 여행 종료·보관, 경비를 회원에게 보이기, 내 PIN·이름·기기 바꾸기</p>' +
+      (S.D.moneyOpen ? '' : '<p class="small muted" style="margin:10px 0 0">경비를 회원에게 숨겨 두었어도 부관리자에게는 보여요.</p>') +
+      '<div class="row row-end mt10"><button class="btn" data-close>취소</button><button class="btn pri" data-yes>정하기</button></div>') : null;
+  var run = function () {
+    call('setSubAdmin', { name: name, on: on }).then(function (r) { S.D.members = r.members; saveCache(); renderMain(); toast(name + ' 님을 ' + (on ? '부관리자로 정했어요. 그분이 앱을 다시 열면 바뀌어요.' : '부관리자에서 뺐어요.')); }).catch(function (e) { toast(e.message); });
+  };
+  if (ask) { el('[data-close]', ask).onclick = closeSheet; el('[data-yes]', ask).onclick = function () { closeSheet(); run(); }; }
+  else confirmBox(name + ' 님을 부관리자에서 뺄까요? 바로 회원 권한만 남아요.', '빼기').then(function (y) { if (y) run(); });
+}
 function adminHtml() {
+  var chief = isChief(), able = S.D.members.filter(function (m) { return chief || m.role !== 'admin'; });   // 부관리자에게는 관리자 본인의 PIN·이름을 안 보임
   var reqs = pcReqs().filter(function (r) { return r.status === '대기'; });
-  return baselineCard() + archiveCard() + (reqs.length ? '<div class="card"><b>💻 PC 입장 요청 (' + reqs.length + '건)</b>' + reqs.map(function (r) {
+  return (chief ? baselineCard() + archiveCard() : '') + (reqs.length ? '<div class="card"><b>💻 PC 입장 요청 (' + reqs.length + '건)</b>' + reqs.map(function (r) {
       return '<div style="border-top:1px solid var(--line);padding:8px 0;margin-top:6px"><div><b>' + esc(r.member) + '</b> 님이 PC로 들어오고 싶어 해요 <span class="small muted">' + esc(atLocal(r.at, 1)) + '</span></div>' +
         '<div class="row mt6"><button class="btn sm pri" data-act="pcok" data-nm="' + esc(r.member) + '" data-on="1">💻 PC 허락</button><button class="btn sm" data-res="' + esc(r.id) + '" data-st="반려">안 함</button></div></div>';
     }).join('') + '</div>' : '') +
@@ -9833,16 +9855,17 @@ function adminHtml() {
     '<div class="card"><b>📜 변경 기록</b><div id="logbox"><button class="btn sm" data-act="log">불러오기</button></div></div>' +
     (myPlacesOn() ? '<div class="card"><b>' + esc(myPlacesTitle()) + ' 보여 줄 사람</b><p class="small muted">이름을 누르면 그 사람 앱에 ' + esc(myPlacesTitle()) + ' 메뉴가 생겨요(보기만, 장소 넣기·빼기는 관리자만). 다시 누르면 숨겨요.</p>' +
       '<div class="w-ok">' + S.D.members.filter(function (m) { return m.role !== 'admin'; }).map(function (m) { return '<button class="btn sm' + (m.whisky_ok ? ' on' : '') + '" data-wok="' + esc(m.name) + '">' + (m.whisky_ok ? '✓ ' : '') + esc(m.name) + '</button>'; }).join('') + '</div></div>' : '') +   // 내 장소 지도가 켜져 있을 때만 (2026-12-03)
-    '<div class="card"><b>💰 경비 화면을 회원에게</b><p class="small muted">지출·정산·회비·공금 화면을 회원도 볼지 정합니다. 숨기면 회원 폰에는 경비 메뉴가 없고, 자료도 보내지 않습니다.</p>' +
+    (chief ? subAdminCard() : '') +
+    (!chief ? '' : '<div class="card"><b>💰 경비 화면을 회원에게</b><p class="small muted">지출·정산·회비·공금 화면을 회원도 볼지 정합니다. 숨기면 회원 폰에는 경비 메뉴가 없고, 자료도 보내지 않습니다.</p>' +
       '<div class="seg-tabs" style="margin-top:6px;display:grid;grid-template-columns:1fr 1fr"><button class="' + (S.D.moneyOpen ? 'on' : '') + '" data-money="1">👀 보이기</button><button class="' + (S.D.moneyOpen ? '' : 'on') + '" data-money="0">🙈 숨기기</button></div>' +
-      '<p class="small muted" style="margin:6px 0 0">지금: <b>' + (S.D.moneyOpen ? '회원도 봅니다' : '관리자만 봅니다') + '</b></p></div>' +
+      '<p class="small muted" style="margin:6px 0 0">지금: <b>' + (S.D.moneyOpen ? '회원도 봅니다' : '관리자만 봅니다') + '</b></p></div>') +
     '<div class="card"><b>✏️ 회원 이름 바꾸기</b><p class="small muted">점수·지출·회비·정산 기록의 이름도 함께 바뀝니다. 바꾼 회원은 임시 PIN으로 다시 입장합니다(입장해 있는 폰은 그대로).</p>' +
-      '<div class="row mt6"><select class="inp f1" id="rn-from">' + S.D.members.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select>' +
+      '<div class="row mt6"><select class="inp f1" id="rn-from">' + able.map(function (m) { return '<option>' + esc(m.name) + '</option>'; }).join('') + '</select>' +
       '<span>→</span><input class="inp f1 mw0" id="rn-to" placeholder="새 이름"></div>' +
       '<button class="btn sm pri mt8" data-act="rename">이름 바꾸기</button></div>' +
     deviceCard() +
-    '<div class="card"><b>🔑 PIN 초기화</b><p class="small muted">PIN을 잊은 회원의 PIN을 임시 번호로 바꿉니다. 회원은 다음 입장 때 새 PIN을 정합니다.</p><div style="display:grid;grid-template-columns:repeat(' + Math.min(S.D.members.length, 4) + ',1fr);gap:6px">' +
-      S.D.members.map(function (m) { return '<button class="btn sm" style="padding-left:0;padding-right:0" data-reset="' + esc(m.name) + '">' + esc(m.name) + '</button>'; }).join('') + '</div></div>';
+    '<div class="card"><b>🔑 PIN 초기화</b><p class="small muted">PIN을 잊은 회원의 PIN을 임시 번호로 바꿉니다. 회원은 다음 입장 때 새 PIN을 정합니다.</p><div style="display:grid;grid-template-columns:repeat(' + Math.min(able.length, 4) + ',1fr);gap:6px">' +
+      able.map(function (m) { return '<button class="btn sm" style="padding-left:0;padding-right:0" data-reset="' + esc(m.name) + '">' + esc(m.name) + '</button>'; }).join('') + '</div></div>';
 }
 
 /* ═════════ 이벤트 연결 ═════════ */
@@ -10141,6 +10164,7 @@ function bindMain() {
       call('setWhiskyOk', { name: nm, on: on }).then(function (r) { S.D.members = r.members; saveCache(); renderMain(); toast(nm + ' 님에게 ' + myPlacesTitle() + '를 ' + (on ? '보여 줘요.' : '숨겼어요.')); }).catch(function (e) { toast(e.message); });
     };
   });
+  els('[data-sub]', m).forEach(function (b) { b.onclick = function () { subAdminTap(b.dataset.sub); }; });
   els('[data-money]', m).forEach(function (b) {
     b.onclick = function () {
       var open = b.dataset.money === '1';
