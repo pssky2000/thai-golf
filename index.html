@@ -908,7 +908,7 @@ label.drv-cadd{display:block;text-align:center;cursor:pointer;box-sizing:border-
 .calc-seg{grid-template-columns:1fr 1fr!important;margin:0}.seg-tabs.calc-seg button{font-size:min(calc(14px*var(--fs)),4.4vw);font-weight:800;white-space:normal;word-break:keep-all;line-height:1.25}.calc-seg .cr-t{font-weight:400;opacity:.85}.calc-seg .cr-n{font-size:1.18em;font-weight:900}   /* 글씨는 가늘게, 숫자는 굵게 (2026-12-06 사용자) */
 .mic-fab{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mic-fab.fab-drag{transform:scale(1.15);box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.92}
-.fab-rail{position:fixed;right:10px;z-index:41;height:206px;width:66px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 0;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:33px}
+.fab-rail{position:fixed;right:10px;z-index:41;height:auto;max-height:206px;width:66px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:4px 0;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;border-radius:33px}
 .fab-rail::-webkit-scrollbar{display:none}
 .mic-fab,.fab-rail{transition:opacity .15s}
 html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   /* 화면을 손으로 넘기는 동안 떠 있는 단추를 흐리게 → 뒤 내용이 보임, 손 떼면 다시 (2026-11-22) */
@@ -1378,7 +1378,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.24-296';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-297';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1693,14 +1693,27 @@ function settleFirst() {
 }
 
 /* ═════════ 데이터 ═════════ */
+/* 다시 그려도 보던 자리 그대로: 그리는 동안 화면 길이가 잠깐 짧아져 맨 위로 튀지 않게 길이를 붙잡아 둠 */
+function keepView(draw) {
+  var y = window.scrollY, b = document.body.style;
+  b.minHeight = document.documentElement.scrollHeight + 'px';
+  try { draw(); } finally { b.minHeight = ''; }
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+}
 function loadAll() {
   return call('data').then(function (d) {
     if (S.queue.length && S.D) d.scores = S.D.scores;
-    S.D = d; S.me = d.me; saveCache(); setTimeout(resumeOrig, 1500); setTimeout(voucherShareIn, 300);
+    /* 켠 뒤 서버 답이 오면 화면을 통째로 다시 그려서, 보던 자리가 맨 위로 튀었음 (2026-12-25 사용자: 켜고 약간 보다가 한 번 튐)
+       → 자료가 그대로면 다시 그리지 않고, 바뀌었으면 다시 그린 뒤 보던 자리로 */
+    var shown = !!el('#main'), same = shown && S.D && JSON.stringify(d) === JSON.stringify(S.D);
+    if (!same) { S.D = d; S.me = d.me; saveCache(); }
+    setTimeout(resumeOrig, 1500); setTimeout(voucherShareIn, 300);
     if (!S.boot) S.boot = { trip_title: d.settings.trip_title, start_date: d.settings.start_date, end_date: d.settings.end_date, pin_len: Number(d.settings.pin_len || 4), members: d.members.map(function (m) { return m.name; }) };
     if (!S.tab) S.tab = defaultTab();
     if (!S.fx) fxFromCache();
-    if (el('#main') && (el('.sheet-bg') || dragState || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)))) { /* 입력 중이면 화면은 그대로 */ }
+    if (same) { /* 바뀐 것 없음 */ }
+    else if (el('#main') && (el('.sheet-bg') || dragState || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)))) { /* 입력 중이면 화면은 그대로 */ }
+    else if (shown) keepView(render);
     else render();
     flushQueue();
     loadFx(); loadWx(); loadFxHist();
@@ -3095,9 +3108,9 @@ function gfSelect(id, fromMap) {
   }
   if (gPins[id]) gPins[id](true);
 }
-function renderMain() {
+var mainWas = {};   // 마지막으로 그린 본문 (환율·날씨가 와도 달라진 것이 없으면 다시 안 그리려고)
+function renderMain(ifNew) {
   var m = el('#main'); if (!m) return;
-  closePicker();
   var h;
   if (S.tab === 'all') h = viewAll();
   else if (S.tab === 'score') h = viewScore();
@@ -3107,7 +3120,11 @@ function renderMain() {
   else if (S.tab === 'golfmap') h = viewGolfMap();
   else if (S.tab === 'money') h = canMoney() ? viewMoney().replace(/(\d)원/g, '$1 원').replace(/฿(?=[\d−-])/g, '฿ ').replace(/(\d)만원/g, '$1 만원') : viewAll();   // 경비 화면 금액은 숫자와 '원' 사이 한 칸 (사용자 2026-11-22, 바트도 '฿ 60,500'처럼 한 칸(줄이 바뀌어도 안 떨어지는 빈칸), '1080만원'처럼 줄인 금액은 그대로)
   else h = viewDay(S.tab);
-  m.innerHTML = bahtSign(h);
+  h = bahtSign(h);
+  if (ifNew === true && mainWas.m === m && mainWas.d === S.D && mainWas.h === h) return;
+  mainWas = { m: m, d: S.D, h: h };
+  closePicker();
+  m.innerHTML = h;
   bindMain();
   els('[data-carimg]', m).forEach(function (b) { showReceipt(b.dataset.carimg, b, 'thumb', '차량 사진'); });   // 🚐 기사님 차량 사진
 }
@@ -3241,7 +3258,7 @@ function loadFxHist() {
       LS.set('trip_fxh', { v: 3, at: Date.now(), key: from + to, src: src, pts: pts });
     })
     .catch(function () { S.fxh = (c && c.pts) || false; S.fxSrc = c && c.src; })
-    .then(function () { loadFxHist.busy = 0; if (S.tab === 'all' || (S.tab === 'money' && (S.fx && S.fx.sell) !== sell0)) rerenderSoft(); });   // 경비 화면도 새 환율이 오면 바로 (회비 예상 잔액)
+    .then(function () { loadFxHist.busy = 0; if (S.tab === 'all' || (S.tab === 'money' && (S.fx && S.fx.sell) !== sell0)) rerenderSoft(true); });   // 경비 화면도 새 환율이 오면 바로 (회비 예상 잔액)
 }
 function bindFxChart(m) {
   els('[data-fxr]', m).forEach(function (b) { b.onclick = function () { S.fxRange = b.dataset.fxr; LS.set('trip_fx_range', S.fxRange); renderMain(); }; });
@@ -5784,40 +5801,83 @@ function refreshTotals(sc) {
 function sumHoles(h, a, b) { var s = 0, any = false; for (var i = a; i < b; i++) if (h[i] !== '' && h[i] !== undefined) { s += Number(h[i]); any = true; } return any ? s : ''; }
 
 /* ═════════ 스코어카드 사진 인식 ═════════ */
-/* 스코어카드 사진 1~8장: 동시에 올리고 읽은 뒤, 확인 화면 하나에 모든 줄을 모음 */
+/* 읽은 숫자가 카드에 적힌 전반·후반 합과 모두 맞으면 믿을 만함 */
+function cardSure(res) {
+  var ps = (res && res.players) || [], pv = Array.isArray(res && res.pars) && res.pars.length === 18 ? res.pars.map(Number) : null;
+  if (!ps.length) return false;
+  return ps.every(function (p) {
+    if (!Array.isArray(p.raw)) return false;
+    var raw = holes18(p.raw), any = false; if (raw.length !== 18) return false;
+    var half = function (a, z, want) {
+      var n = raw.slice(a, z).filter(function (v) { return v !== null && v !== undefined && v !== ''; }).length;
+      if (!n) return true;                              // 안 친 반
+      if (n < 9 || want === null || want === undefined || want === '') return false;
+      any = true; var t = sumN(raw, a, z); want = Number(want);
+      return res.notation === 'relative' ? want === t || (!!pv && want === t + sumN(pv, a, z)) : want === t;
+    };
+    return half(0, 9, p.out) && half(9, 18, p.in) && any;
+  });
+}
+/* 빠른 AI(lite)와 꼼꼼한 AI(flash)에 동시에 물어봄 (2026-12-25 사용자: 너무 오래 걸림)
+   빠른 답의 합계가 카드와 맞으면 바로 씀 → 안 맞으면 꼼꼼한 답을 기다리되 25초가 지나면 빠른 답이라도 보여 줌 → 70초면 그만 */
+function readCard(dataUrl, onWait) {
+  return new Promise(function (res) {
+    var fin = false, left = 2, lite = null, late = false, errs = [];
+    var end = function (x) { if (!fin) { fin = true; clearTimeout(t1); clearTimeout(t2); res(x); } };
+    var has = function (x) { return x && (x.players || []).length; };
+    var t1 = setTimeout(function () { late = true; if (lite) end(lite); }, 25000);
+    var t2 = setTimeout(function () { end({ _err: '지금 구글 AI가 붐벼서 읽지 못했어요. 잠시 뒤 다시 해 주세요.' }); }, 70000);
+    ['lite', 'flash'].forEach(function (k) {
+      call('recognize', { kind: 'scorecard', dataUrl: dataUrl, tier: k }).then(function (x) {
+        if (!has(x.result)) return;
+        if (k === 'flash' || late || cardSure(x.result)) end(x.result); else { lite = x.result; if (onWait) onWait(); }
+      }, function (e) { errs.push(e.message); }).then(function () { if (--left === 0) end(lite || { _err: errs.indexOf('NO_KEY') >= 0 ? 'NO_KEY' : errs[errs.length - 1] || '' }); });
+    });
+  });
+}
+/* 스코어카드 사진 1~8장: 동시에 읽어 확인 화면 하나에 모든 줄을 모음. 사진 올리기는 뒤에서 (다 올라가길 기다리지 않음) */
 function scanScorecards(files) {
   var rid = S.scoreRound, r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0];
   var n = files.length;
-  var sh = sheet('<h3>📋 스코어카드 ' + (n > 1 ? n + '장 ' : '') + '읽는 중… <span id="sc-sec" class="small muted"></span></h3><p class="small muted">' + (n > 1 ? '여러 장을 한꺼번에 읽습니다. ' : '') + '20~40초 걸릴 수 있습니다. 창을 닫지 말아 주세요.</p>' +
+  var sh = sheet('<h3>📋 스코어카드 ' + (n > 1 ? n + '장 ' : '') + '읽는 중… <span id="sc-sec" class="small muted"></span></h3><p class="small muted">' + (n > 1 ? '여러 장을 한꺼번에 읽습니다. ' : '') + '보통 10~30초 걸려요. 창을 닫지 말아 주세요.</p>' +
     '<div class="scan-thumbs" id="sc-img"></div><p class="small" id="sc-st"></p>');
   var t0 = Date.now(), done = 0;
   var tick = setInterval(function () { var e = el('#sc-sec', sh); if (!e || !document.body.contains(sh)) return clearInterval(tick); e.textContent = Math.round((Date.now() - t0) / 1000) + '초' + (n > 1 ? ' · ' + done + '/' + n + '장 끝' : ''); }, 1000);
-  var shots = [];
+  var shots = [], upFail = 0;
+  var ups = files.map(function () { return null; });
   Promise.all(files.map(function (file, k) {
     return shrinkImage(file, 2000, 0.85).then(function (dataUrl) {
       shots[k] = dataUrl;
       var box = el('#sc-img', sh);
       if (box) box.insertAdjacentHTML('beforeend', '<div><img src="' + dataUrl + '"><span>' + (k + 1) + '</span></div>');
-      var up = call('uploadReceipt', { dataUrl: dataUrl, kind: 'scorecard' });
-      var rec = call('recognize', { kind: 'scorecard', dataUrl: dataUrl }).then(function (x) { return x.result; }, function (e) { return { _err: e.message }; });
-      return Promise.all([up, rec]);
-    }).then(function (both) {
+      return shrinkImage(file, 1600, 0.8).then(function (small) {   // AI에는 조금 작은 사진 → 보내는 시간이 줄어듦
+        var rd = readCard(small, function () { var e = el('#sc-st', sh); if (e) e.textContent = '숫자를 한 번 더 확인하는 중…'; });
+        ups[k] = call('uploadReceipt', { dataUrl: dataUrl, kind: 'scorecard' }).then(function (x) { return x.id; }, function () { upFail++; return ''; });
+        return rd;
+      });
+    }).then(function (res) {
       done++;
-      var res = both[1] || {};
-      var pars = Array.isArray(res.pars) && res.pars.length === 18 ? res.pars : null;
-      return { id: both[0].id, res: res, pars: pars, k: k };
+      return { res: res || {}, pars: Array.isArray(res && res.pars) && res.pars.length === 18 ? res.pars : null, k: k };
     }, function (e) { done++; return { res: { _err: e.message }, k: k }; });
   })).then(function (list) {
     clearInterval(tick);
-    // 사진은 라운드에 붙임(차례로 — 같은 줄을 동시에 고치지 않게)
-    list.filter(function (x) { return x.id; }).reduce(function (pr, x) {
-      return pr.then(function () { return call('addCard', { round_id: rid, id: x.id, pars: x.pars }).then(function (y) { S.D.rounds = y.rounds; saveCache(); }).catch(function () {}); });
-    }, Promise.resolve());
+    // 사진은 라운드에 붙임(차례로 — 같은 줄을 동시에 고치지 않게). 화면은 기다리지 않음
+    list.reduce(function (pr, x) {
+      return pr.then(function () { return ups[x.k]; }).then(function (id) { return id && call('addCard', { round_id: rid, id: id, pars: x.pars }).then(function (y) { S.D.rounds = y.rounds; saveCache(); }, function () { upFail++; }); });
+    }, Promise.resolve()).then(function () {
+      if (upFail) toast('스코어카드 사진 ' + upFail + '장은 올리지 못했어요. 점수는 그대로 저장할 수 있어요.', null, 5000);
+      var a = document.activeElement;
+      if (S.tab === 'score' && !el('.sheet-bg') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMain();   // 카드 장수 새로 보이기
+    });
+    if (!document.body.contains(sh) && el('.sheet-bg')) return;   // 읽는 동안 다른 창을 열었으면 그 창을 덮지 않음
     var ok = list.filter(function (x) { return !x.res._err && (x.res.players || []).length; });
     var fails = list.filter(function (x) { return ok.indexOf(x) < 0; });
     if (!ok.length) {
       var e0 = (fails[0] && fails[0].res._err) || '';
-      el('#sc-st', sh).textContent = e0 === 'NO_KEY' ? '사진은 저장했지만 자동 인식이 아직 설정 전입니다. 점수는 직접 입력해 주세요.' : '사진은 저장했지만 점수를 읽지 못했습니다' + (e0 ? ': ' + e0 : '. 카드 전체가 나오게 다시 찍어 주세요.');
+      if (!document.body.contains(sh)) { toast('스코어카드 점수를 읽지 못했어요.'); return; }
+      el('h3', sh).textContent = '📋 점수를 읽지 못했어요';
+      el('p', sh).textContent = (e0 === 'NO_KEY' ? '자동 인식이 아직 설정 전이에요. 점수는 직접 입력해 주세요.' : e0 || '카드 전체가 나오게 다시 찍어 주세요.') + ' 찍은 사진은 따로 보관돼요.';
+      el('#sc-st', sh).innerHTML = '<button class="btn w100 mt10" data-close>✕ 닫기</button>'; el('[data-close]', sh).onclick = closeSheet;
       return;
     }
     // 여러 장 합치기: 줄마다 몇 번째 사진인지 표시, 파·적는 방식은 처음 읽힌 값
@@ -7563,7 +7623,7 @@ function photosOf(date, rid) {
   var r = rid ? S.D.rounds.filter(function (x) { return x.round_id === rid; })[0] : null;
   return (S.D.photos || []).filter(function (p) { return p.date === date && (!r || inRound(p, r)); }).sort(function (a, b) { return photoTime(a).localeCompare(photoTime(b)); });
 }
-/* 스코어 탭에 보일 골프장 사진: 스코어 탭에서 올렸거나, 위치가 골프장 2.5km 안이거나, (위치가 없으면) 티오프 1시간 전 ~ 6시간 반 뒤에 찍은 것 */
+/* 스코어 탭에 보일 골프장 사진: 스코어 탭에서 올렸거나, 위치가 골프장 2.5km 안이거나, (위치가 없으면) 티오프 1시간 전 ~ 골프장을 떠날 때(golfEnd)까지 찍은 것 */
 function inRound(p, r) {
   if (p.tag === 'golf') return true;
   var g = S.D.items.filter(function (it) { return it.round_id === r.round_id && it.type === 'golf'; })[0];
@@ -7572,7 +7632,20 @@ function inRound(p, r) {
   if (p.lat && p.lng && g.lat && g.lng && isFinite(plat) && isFinite(glat)) return haversine({ lat: plat, lng: plng }, { lat: glat, lng: glng }) <= 2.5;
   var t = photoTime(p); if (t.slice(0, 10) !== r.date || !g.time) return false;
   var m = toMin(t.slice(11, 16)), tee = toMin(g.time);
-  return m >= tee - 60 && m <= tee + 390;
+  return m >= tee - 60 && m <= golfEnd(g, tee);
+}
+/* 골프장을 떠난 시각: 티오프 뒤 첫 '이동' 일정, 또는 1km 넘게 떨어진 다음 일정 시작 − 가는 시간(직선거리 ×1.25, 시속 45km로 어림). 없으면 티오프 6시간 반 뒤
+   (2026-12-25 사용자: 12/19처럼 티오프가 늦은 날 저녁 식당 사진까지 골프장 사진으로 보임) */
+function golfEnd(g, tee) {
+  var end = tee + 390;
+  S.D.items.forEach(function (x) {
+    if (x.date !== g.date || x.id === g.id || !x.time) return;
+    var t = toMin(x.time); if (t <= tee) return;
+    var far = x.lat && x.lng && g.lat && g.lng ? haversine({ lat: Number(x.lat), lng: Number(x.lng) }, { lat: Number(g.lat), lng: Number(g.lng) }) : 0;
+    if (x.type !== 'move' && !(far > 1)) return;
+    end = Math.min(end, Math.max(tee, far > 1 ? t - Math.round(far * 1.25 / 45 * 60) : t));
+  });
+  return end;
 }
 /* 여행지 시각 'YYYY-MM-DD HH:mm' */
 function tzStamp(ms) {
@@ -9693,7 +9766,7 @@ function loadFx() {
         .then(function (d) { var v = d.rates && d.rates[to.toUpperCase()]; if (!isFinite(v)) throw 0; return { rate: v, date: d.date }; });
     })
     .catch(function () { return { rate: Number(s.fallback_rate), date: '정산 환율', fallback: true }; })
-    .then(function (fx) { if (S.fx && S.fx.src === 'kr') return; S.fx = fx; if (el('#fxa') || S.tab === 'all' || S.tab === 'info') rerenderSoft(); });   // 우리나라 값을 이미 받았으면 그대로
+    .then(function (fx) { if (S.fx && S.fx.src === 'kr') return; S.fx = fx; if (el('#fxa') || S.tab === 'all' || S.tab === 'info') rerenderSoft(true); });   // 우리나라 값을 이미 받았으면 그대로
 }
 /* 날씨: 폰에 6시간 기억해 두고 앱을 열면 바로 보여 줌. 받은 지 10분 안이면 다시 받지 않음 (2026-12-09) */
 function wxSave() { LS.set('trip_wx', { at: Date.now(), wx: S.wx || null, kr: S.wxKr || null }); }
@@ -9718,7 +9791,7 @@ function loadWx() {
         out[t] = { code: d.weather_code[i], max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], rain: d.precipitation_probability_max[i], uv: d.uv_index_max[i] };
       });
       S.wx = out; wxSave();
-      if (/^\d{4}-/.test(S.tab)) rerenderSoft();
+      if (/^\d{4}-/.test(S.tab)) rerenderSoft(true);
     }).catch(function () { wxAt = 0; if (!S.wx) S.wx = {}; });
   // 한국(인천공항·청주) — 가는 날·오는 날 카드용
   fetch('https://api.open-meteo.com/v1/forecast?latitude=' + WX_KR.map(function (p) { return p[2]; }).join(',') + '&longitude=' + WX_KR.map(function (p) { return p[3]; }).join(',') +
@@ -9731,14 +9804,14 @@ function loadWx() {
         return out;
       });
       wxSave();
-      if (/^\d{4}-/.test(S.tab)) rerenderSoft();
+      if (/^\d{4}-/.test(S.tab)) rerenderSoft(true);
     }).catch(function () { wxAt = 0; if (!S.wxKr) S.wxKr = []; });
 }
-function rerenderSoft() {
+function rerenderSoft(ifNew) {   // ifNew: 환율·날씨처럼 곁가지 값이 왔을 때 — 화면이 달라질 때만 그림
   if (el('.sheet-bg') || dragState) return;
   var a = document.activeElement;
   if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
-  renderMain();
+  keepView(function () { renderMain(ifNew); });
 }
 
 /* ═════════ 주기적 새로고침 ═════════ */
@@ -9756,7 +9829,8 @@ function pullData() {
   return call('data').then(function (d) {
     if (S.queue.length) d.scores = S.D.scores;
     var same = JSON.stringify(d) === JSON.stringify(S.D);
-    S.D = d; S.me = d.me; if (same) return;
+    if (same) return;   // 같으면 지금 자료를 그대로 둠 (화면 단추들이 쥐고 있는 자료와 어긋나지 않게)
+    S.D = d; S.me = d.me;
     saveCache(); rerenderSoft();
   }).catch(function () {});
 }
@@ -9766,7 +9840,7 @@ setInterval(function () {
   if (tripOver() && ++pullN % 10) return;   // 여행이 끝나면 10분에 한 번
   pullData();
 }, 60000);
-setInterval(function () { if (S.D && /^\d{4}-/.test(S.tab) && !tripOver()) rerenderSoft(); }, 60000);  // 다음 일정 남은 시간
+setInterval(function () { if (S.D && /^\d{4}-/.test(S.tab) && !tripOver()) rerenderSoft(true); }, 60000);  // 다음 일정 남은 시간
 document.addEventListener('visibilitychange', function () { if (!document.hidden && S.D && S.token) { flushQueue(); setTimeout(resumeOrig, 1500); pullData(); } });
 
 /* ═════════ 뒤로가기 ═════════ */
