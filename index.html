@@ -1394,7 +1394,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-305';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-306';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1723,7 +1723,7 @@ function loadAll() {
        → 자료가 그대로면 다시 그리지 않고, 바뀌었으면 다시 그린 뒤 보던 자리로 */
     var shown = !!el('#main'), same = shown && S.D && JSON.stringify(d) === JSON.stringify(S.D);
     if (!same) { S.D = d; S.me = d.me; saveCache(); }
-    setTimeout(resumeOrig, 1500); setTimeout(voucherShareIn, 300);
+    setTimeout(resumeOrig, 1500); setTimeout(voucherShareIn, 300); setTimeout(prefetchPics, 800);
     if (!S.boot) S.boot = { trip_title: d.settings.trip_title, start_date: d.settings.start_date, end_date: d.settings.end_date, pin_len: Number(d.settings.pin_len || 4), members: d.members.map(function (m) { return m.name; }) };
     if (!S.tab) S.tab = defaultTab();
     if (!S.fx) fxFromCache();
@@ -6599,6 +6599,7 @@ function saveTurn(rid, tv) {
     Object.keys(tv).forEach(function (id) { els('[data-mycard="' + id + '"]').forEach(function (b) { drawMyCards(b.parentNode); }); });
   });
 }
+var ROT = {};   // 돌려 세운 카드 사진을 기억해 다시 그릴 때 바로 보임
 var TURN_ASKED = {};   // 앱을 켠 동안 사진마다 한 번만 물음
 function checkTurn(id, src) {
   if (TURN_ASKED[id] || isRO()) return; TURN_ASKED[id] = 1;
@@ -6616,8 +6617,8 @@ function drawMyCards(m) {
   els('[data-pend] img', m).forEach(function (im) { im.onclick = function () { bigPic(im.src); }; });
   els('[data-mycard]', m).forEach(function (b) {
     var id = b.dataset.mycard, key = id + ':full', put = function (u) {
-      var t = storedTurn(id);
-      rotUrl(u, t || 0).then(function (v) { b.innerHTML = '<img src="' + v + '" alt="찍어 둔 카드">'; b.onclick = function () { bigPic(v); }; });
+      var t = storedTurn(id), rk = id + ':' + (t || 0), show = function (v) { b.innerHTML = '<img src="' + v + '" alt="찍어 둔 카드">'; b.onclick = function () { bigPic(v); }; };
+      if (!t) show(u); else if (ROT[rk]) show(ROT[rk]); else rotUrl(u, t).then(function (v) { ROT[rk] = v; show(v); });
       if (t === null) checkTurn(id, u);
     };
     if (receiptCache[key]) return put(receiptCache[key]);
@@ -7653,8 +7654,26 @@ function picLoad(id, size) {
   var key = id + ':' + size, full = receiptCache[id + ':full']; if (receiptCache[key] || full) return Promise.resolve(receiptCache[key] || full);
   if (picBusy[key]) return picBusy[key];
   return picBusy[key] = pget('rcp:' + key).then(function (v) { return v || (size === 'thumb' ? pget('rcp:' + id + ':full') : null); }).then(function (v) {
-    return v || callRaw('getReceipt', { id: id, size: size }).then(function (r) { pput('rcp:' + key, r.dataUrl); return r.dataUrl; });
+    return v || callRaw('getReceipt', { id: id, size: size }).then(function (r) { if (S.token) pput('rcp:' + key, r.dataUrl); return r.dataUrl; });   // 받는 사이 나갔으면 폰에 안 남김
   }).then(function (u) { delete picBusy[key]; receiptCache[key] = u; return u; }, function (e) { delete picBusy[key]; throw e; });
+}
+/* 앱을 켜면 카드·영수증·차량 사진을 뒤에서 미리 받아 둠 → 처음 누를 때도 바로 보임 (2026-12-25 사용자: 빨라졌지만 체감은 그렇지 않음)
+ * 카드 먼저, 영수증은 최근 것부터 한 번에 2장씩. 큰 사진 하나만 받아 작은 자리에도 씀. 폰 데이터(LTE·5G)면 영수증은 작은 것만. 이미 폰에 있으면 서버에 안 물음 */
+var PRE_RUN = false;
+function prefetchPics() {
+  if (PRE_RUN || !S.D || !S.token) return;
+  var small = onCellular(), seen = {}, q = [], fail = 0, left = 2, tk = S.token;
+  var add = function (id, size) { if (id && !seen[id] && !GONE[id]) { seen[id] = 1; q.push([id, size]); } };
+  (S.D.rounds || []).forEach(function (r) { String(r.cards || '').split(',').forEach(function (id) { add(id, 'full'); }); });
+  (S.D.contacts || []).forEach(function (c) { add(c.car_photo, small ? 'thumb' : 'full'); });
+  (S.D.expenses || []).slice().sort(function (a, b) { return String(b.date) < String(a.date) ? -1 : 1; }).forEach(function (e) { add(e.receipt_id, small ? 'thumb' : 'full'); });
+  if (!q.length) return;
+  PRE_RUN = true;
+  var next = function () {
+    var j = fail < 3 && S.token === tk ? q.shift() : null; if (!j) { if (!--left) PRE_RUN = false; return; }
+    picLoad(j[0], j[1]).then(function () { fail = 0; }, function () { fail++; }).then(next);   // 잇달아 3번 안 되면(인터넷 끊김) 그만
+  };
+  next(); next();
 }
 function picClear() { pdb().then(function (db) { if (!db) return; try { var s = db.transaction('p', 'readwrite').objectStore('p'); s.delete(IDBKeyRange.bound('rcp:', 'rcp:\uffff')); } catch (e) {} }); }
 function showReceipt(id, box, size, label) {
