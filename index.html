@@ -328,18 +328,21 @@ a.wxd-naver{display:flex;flex-wrap:wrap;justify-content:center;align-items:cente
 .vc-ex[open] summary::after{content:' ⌄'}
 .vc-g{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin-top:8px}
 .vc-g>span{font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub);white-space:nowrap;padding-top:6px}
-.qx{margin:16px 0 0}   /* 카톡·메모 단추와 같은 폭·높이(56px) (2026-12-13 사용자) */
+.qx{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}   /* 카톡·메모 단추와 같은 폭·높이(56px) (2026-12-13 사용자) */
 .qx-l{font-size:calc(13px*var(--fs));font-weight:700;color:var(--sub);margin:0 0 6px 4px}
-.qx-f{display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:14px;background:var(--bg);border:2px solid var(--line);transition:border-color .15s}
-.qx-f:focus-within{border-color:var(--pri)}
-.qx-f input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(22px*var(--fs));font-weight:800;padding:0}
-.qx-f input::placeholder{color:var(--sub);opacity:.5}
-.qx-cur{display:flex;flex:none;background:rgba(127,127,127,.18);border-radius:10px;padding:3px}
-.qx-cur button{border:0;background:transparent;color:var(--sub);font:inherit;font-weight:800;font-size:calc(15px*var(--fs));padding:6px 12px;border-radius:8px;cursor:pointer}
-.qx-cur button.on{background:var(--pri);color:#fff}
-.qx-go{display:flex;justify-content:flex-end;align-items:center;width:100%;height:56px;box-sizing:border-box;margin-top:10px;padding:0 18px;border:0;border-radius:12px;background:var(--pri-soft);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.qx-go b{font-size:1.1em;font-weight:800}
-.qx-go small{font-size:calc(13px*var(--fs));color:var(--sub);font-weight:500}
+.qx-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.qx-h .qx-l{margin:0}
+.qx-f{display:flex;align-items:center;gap:8px;height:56px;box-sizing:border-box;padding:0 6px 0 16px;border-radius:12px;background:var(--bg);border:2px solid var(--qc)}   /* 금액과 [적기]를 한 칸에 (2026-12-25 사용자: 어색하고 예쁘지 않음) */
+.qx-f input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:calc(20px*var(--fs));font-weight:700;padding:0}
+.qx-f input::placeholder{color:var(--sub);font-weight:400;font-size:calc(16px*var(--fs));opacity:.8}
+.qx-cur{display:flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qx-cur button{border:0;background:transparent;color:var(--sub);font:inherit;font-weight:700;font-size:calc(14px*var(--fs));min-width:46px;min-height:36px;padding:4px 12px;cursor:pointer}
+.qx-cur button.on{background:var(--qc);color:var(--qi)}
+/* 바트 = 초록, 원 = 주황. 고른 돈이 단추·칸 테두리·앞 글자·아래 글에 모두 보임 (2026-12-25 사용자: 모르고 금액만 적을 수 있음) */
+.qx{--qc:var(--pri);--qi:var(--pri-ink)}.qx.krw{--qc:var(--warn);--qi:var(--warn-ink)}
+.qx-u{flex:none;font-weight:800;font-size:calc(20px*var(--fs));color:var(--qc)}
+.qx-say{margin:8px 0 0 4px;font-size:calc(14px*var(--fs));color:var(--sub)}.qx-say b{color:var(--qc)}
+.qx-go{flex:none;height:44px;padding:0 20px;border:0;border-radius:9px;background:var(--qc);color:var(--qi);font:inherit;font-weight:700;cursor:pointer}
+.car-ed{margin-left:8px;vertical-align:middle}
 .ex-rc{margin:10px 0 0;padding:12px 12px 10px;border-radius:6px;background:rgba(255,213,79,.07);border:1px solid rgba(255,213,79,.35);border-top:4px solid #f9a825}
 .ex-rc .hd{font-weight:800;padding-bottom:6px;border-bottom:1.5px dashed rgba(255,213,79,.45)}
 .ex-rc .hd span{font-weight:500;color:var(--sub);font-size:.85em;margin-left:4px}
@@ -1386,7 +1389,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-302';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-303';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1439,7 +1442,7 @@ function callRaw(action, payload) {
     }
     // text/plain 이면 브라우저가 사전 확인 요청 없이 바로 보냄 → 구글이 돌려준 JSON을 받음
     fetch(EXEC_URL, {
-      method: 'POST', redirect: 'follow',
+      method: 'POST', redirect: 'follow', keepalive: /^(delete|remove)/.test(action),   // 지우고 바로 앱을 닫아도 끝까지 보냄
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ action: action, payload: payload || {}, token: S.token })
     }).then(function (res) {
@@ -1686,7 +1689,7 @@ function setFs(v) { LS.set('trip_fs2', v); document.documentElement.style.setPro
 function fsLabel() { return FS_NAME[curFs()]; }
 setFs(curFs());
 
-function logoutLocal() { S.token = null; LS.del('trip_token'); LS.del('trip_cache'); }
+function logoutLocal() { S.token = null; LS.del('trip_token'); LS.del('trip_cache'); picClear(); }
 function saveCache() { if (S.D) LS.set('trip_cache', S.D); }
 var syncMsg = '';
 function setSync(t) { syncMsg = t; updateSync(); }
@@ -3609,11 +3612,11 @@ document.addEventListener('click', function (e) {
 // 자세히 보기 메모: 링크는 지우지 않고 누를 수 있게 (2026-12-05 사용자: 주차 예약 링크)
 /* 메모 줄 꾸밈 (2026-12-09 사용자: 차량 번호는 잘 보이게, 나머지는 정리해서)
    '★ …' 줄 = 눈에 띄는 칸(★는 안 보임) · '[제목]' 줄 = 굵은 소제목 */
-function memoLinkHtml(t) {
+function memoLinkHtml(t, carEd) {   // carEd = 🚗 차량 줄 옆에 [고치기] (관리자)
   var s = String(t || '').replace(/\s*@-?\d+\.\d+,\s*-?\d+\.\d+/g, '').trim();
   return s.split('\n').map(function (ln) {
     var hi = /^\s*★\s*(.*)$/.exec(ln), hd = /^\s*\[([^\]]+)\]\s*$/.exec(ln);
-    if (hi) return '<span class="memo-hi">' + memoLine(hi[1]) + '</span>';
+    if (hi) return '<span class="memo-hi">' + memoLine(hi[1]) + '</span>' + (carEd && /^🚗/.test(hi[1]) ? '<button type="button" class="btn sm car-ed" data-car>✏️ 고치기</button>' : '');
     if (hd) return '<b class="memo-hd">' + esc(hd[1]) + '</b>';
     return memoLine(ln);
   }).join('\n');
@@ -3632,6 +3635,70 @@ function memoLine(s) {
     last = m.index + u.length;
   }
   return out + esc(s.slice(last));
+}
+/* 🚗 우리 차 (2026-12-25 사용자: 다음 여행에서 차량을 고칠 수 있나 · 예약 문자나 바우처를 올리면 저절로 채워지게)
+   일정 메모의 '★ 🚗 번호판 · 차종 · 색' 줄. 같은 차가 적힌 일정은 한 번에 바뀜(서버 saveCar) */
+function carLine(memo) { var hit = String(memo || '').split('\n').map(function (l) { return /^\s*★\s*🚗\s*(.*)$/.exec(l); }).filter(Boolean)[0]; return hit ? hit[1].trim() : null; }
+function carSheet(it, given) {   // given = 다른 앱에서 [공유]로 받은 글
+  var old = carLine(it.memo), a = (old || '').split(/\s*·\s*/), same = old === null ? [] : S.D.items.filter(function (x) { return x.id !== it.id && carLine(x.memo) === old; });
+  var fld = function (id, lb, v, ph, mx) { return '<label class="lb" for="' + id + '">' + lb + '</label><input class="inp" id="' + id + '" maxlength="' + mx + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(v || '') + '">'; };
+  var sh = sheet('<h3>🚗 ' + (old === null ? '차량 적기' : '차량 고치기') + '</h3>' +
+    '<div class="fbox" style="margin-top:0"><div class="fbt">예약 문자·바우처로 채우기</div>' +
+      '<button type="button" class="btn pri w100" id="cr-paste">📋 복사한 글 붙여넣기</button>' +
+      '<label class="btn w100 mt8" style="display:flex;align-items:center;justify-content:center;box-sizing:border-box">📷 문자 화면·바우처 사진 고르기<input type="file" accept="image/*" id="cr-pic" hidden></label>' +
+      '<div id="cr-tb"' + (given ? '' : ' style="display:none"') + '><textarea class="inp mt8" id="cr-tx" rows="3" aria-label="예약 문자" placeholder="여기를 꾹 눌러 붙여넣으세요">' + esc(given || '') + '</textarea><button type="button" class="btn w100 mt8" id="cr-go">이 글 읽기</button></div>' +
+      '<p class="small muted mt6" id="cr-st" style="margin-bottom:0">문자나 카톡에서 예약 글을 꾹 눌러 [복사]한 뒤 위 단추를 누르세요. 차 정보만 읽고 글과 사진은 저장하지 않아요.</p></div>' +
+    fld('cr-no', '번호판', a[0], '예: 12가 3456', 24) + fld('cr-md', '차종', a[1], '예: 쏘렌토', 24) + fld('cr-cl', '색', a.slice(2).join(' · '), '예: 흰색', 24) +
+    (same.length ? '<p class="small muted mt8">같은 차가 적힌 ' + same.map(function (x) { return md(x.date) + ' ' + esc(x.title); }).join(', ') + '도 함께 바뀌어요.</p>' : '') +
+    '<p class="small err-msg" id="cr-msg"></p><div class="row between mt8">' + (old === null ? '<span></span>' : '<button type="button" class="btn bad" id="cr-del">차량 빼기</button>') +
+    '<div class="row"><button type="button" class="btn" id="cr-x">취소</button><button type="button" class="btn pri" id="cr-ok">저장</button></div></div>');
+  var st = el('#cr-st', sh), busy = false, F = [['cr-no', 'plate', '번호판'], ['cr-md', 'model', '차종'], ['cr-cl', 'color', '색']];
+  var read = function (p) {
+    if (busy) return; busy = true; st.textContent = '차 정보를 읽는 중… (10초쯤)';
+    p.then(function (q) { q.kind = 'carinfo'; return call('recognize', q); }).then(function (x) {
+      var r = x.result || {}, got = F.filter(function (f) { return String(r[f[1]] || '').trim(); });
+      if (!got.length) { st.textContent = '차 정보를 찾지 못했어요. 아래 칸에 직접 적어 주세요.'; return; }
+      var other = r.plate && String(r.plate).replace(/\s/g, '') !== el('#cr-no', sh).value.replace(/\s/g, ''), none = [];
+      F.forEach(function (f) {
+        var i = el('#' + f[0], sh), v = String(r[f[1]] || '').replace(/[·\r\n]+/g, ' ').trim().slice(0, 24);
+        if (v) { i.value = v; i.classList.add('auto'); } else { if (other) i.value = ''; i.classList.remove('auto'); if (!i.value) none.push(f[2]); }   // 다른 차인데 옛 차의 차종·색이 남지 않게
+      });
+      st.innerHTML = '✓ <b style="background:var(--auto);padding:0 4px;border-radius:4px">노란 칸</b>을 채웠어요. 맞는지 보고 [저장]을 눌러 주세요.' + (none.length ? ' 적혀 있지 않아 비운 칸: ' + none.join('·') : '');
+    }).catch(function (e) { st.textContent = e.message === 'NO_KEY' ? '자동으로 읽기는 아직 설정 전이에요. 아래 칸에 직접 적어 주세요.' : e.message; }).then(function () { busy = false; });
+  };
+  el('#cr-go', sh).onclick = function () { var v = el('#cr-tx', sh).value.trim(); if (!v) { st.textContent = '예약 문자를 먼저 붙여넣어 주세요.'; return; } read(Promise.resolve({ text: v })); };
+  el('#cr-tx', sh).addEventListener('paste', function () { setTimeout(function () { el('#cr-go', sh).click(); }, 50); });
+  el('#cr-paste', sh).onclick = function () {
+    var hand = function (m) { el('#cr-tb', sh).style.display = ''; st.textContent = m; el('#cr-tx', sh).focus(); };
+    if (!navigator.clipboard || !navigator.clipboard.readText) return hand('위 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.');
+    navigator.clipboard.readText().then(function (t) {
+      t = String(t || '').trim(); if (!t) return hand('복사한 글이 없어요. 문자에서 글을 꾹 눌러 [복사]한 뒤 다시 눌러 주세요.');
+      el('#cr-tb', sh).style.display = ''; el('#cr-tx', sh).value = t; el('#cr-go', sh).click();
+    }, function () { hand('폰이 막아서 바로 못 가져왔어요. 위 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.'); });
+  };
+  if (given) setTimeout(function () { el('#cr-go', sh).click(); }, 50);
+  el('#cr-pic', sh).onchange = function () { var f = this.files && this.files[0]; this.value = ''; if (f) read(shrinkImage(f, 1600, 0.85).then(function (u) { return { dataUrl: u }; })); };
+  el('#cr-x', sh).onclick = closeSheet;
+  var send = function (text, msg) { call('saveCar', { id: it.id, text: text }).then(function (r) { afterAdmin(r, msg + (r.n > 1 ? ' (일정 ' + r.n + '개)' : '')); }).catch(function (e) { el('#cr-msg', sh).textContent = e.message; }); };
+  el('#cr-ok', sh).onclick = function () {
+    var v = F.map(function (f) { return el('#' + f[0], sh).value.replace(/·/g, ' ').trim(); }); if (F.length && a.length > 3) v[2] = el('#cr-cl', sh).value.trim();
+    if (!v[0]) { el('#cr-msg', sh).textContent = '번호판을 적어 주세요.'; return; }
+    if (!v[1] && v[2]) { el('#cr-msg', sh).textContent = '차종도 적어 주세요.'; return; }
+    send(v.filter(Boolean).join(' · '), '차량을 저장했어요');
+  };
+  if (el('#cr-del', sh)) el('#cr-del', sh).onclick = function () { if (!this.dataset.sure) { this.dataset.sure = '1'; this.textContent = '정말 뺄까요?'; return; } send('', '차량을 뺐어요'); };
+}
+/* 문자·카톡의 [공유] → 골프여행으로 온 글: 이미 적힌 차가 있으면 그 일정, 없으면 어느 일정인지 고름 */
+function carFromShare(text) {
+  if (!S.me.isAdmin) { toast('차량은 관리자만 고칠 수 있어요.'); return; }
+  var its = S.D.items.slice().sort(function (a, b) { return a.date + a.time < b.date + b.time ? -1 : 1; }), has = its.filter(function (x) { return carLine(x.memo) !== null; }), cars = {};
+  has.forEach(function (x) { cars[carLine(x.memo)] = 1; });
+  if (Object.keys(cars).length === 1) return carSheet(has[0], text);
+  var list = has.length ? has : its.filter(function (x) { return x.type === 'move' && !altMemo(x); });
+  if (!list.length) { toast('차량을 적을 이동 일정이 없어요. 일정을 먼저 넣어 주세요.'); return; }
+  var sh = sheet('<h3>🚗 어느 일정의 차인가요?</h3>' + list.map(function (x) { return '<button type="button" class="btn w100 mt8" style="text-align:left" data-cs="' + esc(x.id) + '">' + md(x.date) + ' ' + esc(x.time) + ' ' + esc(x.title) + '</button>'; }).join('') + '<div class="row row-end mt10"><button type="button" class="btn" data-close>취소</button></div>');
+  el('[data-close]', sh).onclick = closeSheet;
+  els('[data-cs]', sh).forEach(function (b) { b.onclick = function () { carSheet(list.filter(function (x) { return x.id === b.dataset.cs; })[0], text); }; });
 }
 function altMemo(it) { return /^\(\d+순위\)/.test(it.memo || '') && !!nameOf(it); }
 function altParts(it) {   // '(2순위) 이름 (주소) @lat,lng https://…' → { name, addr, lat, lng, url }
@@ -3946,8 +4013,8 @@ function itemHtml(it, letter, stay) {
       (nameOf(it) ? '<div class="plc">📍 ' + esc(nameOf(it)) + '</div>' : '') +
       (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '') +   // 2순위 장소는 1순위 바로 아래 (2026-12-09 사용자)
       (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
-      (it.memo && !altMemo(it) ? '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>' : '') +
-      (it.memo ? memoClean(it.memo).split('\n').slice(1).filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
+      (it.memo && !altMemo(it) ? (/^\s*★/.test(memoClean(it.memo)) ? '' : '<div class="memo">' + esc(memoClean(it.memo).split('\n')[0]) + '</div>') : '') +
+      (it.memo ? memoClean(it.memo).split('\n').filter(function (l) { return /^\s*★/.test(l); }).map(function (l) { return '<div class="memo"><span class="memo-hi">' + esc(l.replace(/^\s*★\s*/, '')) + '</span></div>'; }).join('') : '') +   // ★ 줄(차량 번호 등)은 목록 카드에도 (2026-12-09 사용자)
       '<div data-mhint="' + esc(it.id) + '">' + menuHint(it) + '</div>' +   // 눌러서 일정 창에서 보기 (2026-12-13)
       itemSpent(it) +   // 💸 이 일정에서 쓴 돈 (2026-12-12 사용자)
       (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +   // 메모를 🚩 출발 칸 위로 (2026-12-09 사용자)
@@ -4535,6 +4602,8 @@ function openItem(id) {
   // 이 일정에서 적은 지출 (경비를 볼 수 있는 사람만)
   var exs = canMoney() ? (S.D.expenses || []).filter(function (e) { return e.item_id === id; }) : [];
   /* 💰 지출 (2026-11-20 다시 짬): 적은 지출은 줄로 보이고 줄을 누르면 고치기·삭제 창, [＋ 지출 적기]는 바로 적는 창 */
+  var qxHtml = '<div class="qx"><div class="qx-h"><span class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</span><span class="qx-cur"><button type="button" data-qxc="THB">฿ 바트</button><button type="button" data-qxc="KRW">₩ 원</button></span></div>' +
+    '<div class="qx-f"><span class="qx-u" id="qx-u"></span><input id="qx-amt" inputmode="decimal" placeholder="금액" aria-label="쓴 금액" autocomplete="off"><button type="button" class="qx-go" id="iexp">적기</button></div><div class="qx-say" id="qx-say" aria-live="polite"></div></div>';
   var exHtml = !canMoney() ? '' : exs.length
     ? '<div class="ex-rc"><div class="hd">🧾 이 일정에서 쓴 돈 <span>' + exs.length + '건</span></div>' +   // 영수증 모양 (2026-12-12 사용자: 바우처와 비슷해 경비 같지 않음, 바트면 원화도)
       exs.map(function (e) {
@@ -4546,8 +4615,8 @@ function openItem(id) {
       (function () { var th = 0, w = 0; exs.forEach(function (e) { th += Number(e.thb) || 0; w += Number(e.krw) || (Number(e.thb) || 0) * settleRate(); });
         return '<div class="tot"><span>합계' + (exs.some(function (e) { return headN(e) > 1; }) ? ' <small class="muted" style="font-weight:400">용돈은 모두 더함</small>' : '') + '</span><span class="am"><b>' + baht(th) + '</b><small>≈ ' + won(w) + '</small></span><span class="go"></span></div>'; })() +
       '<div class="small muted mt6">줄을 누르면 고치거나 지울 수 있어요.</div>' +
-      '</div>' + '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>'
-    : '<div class="qx"><div class="qx-l">💰 ' + (exs.length ? '더 쓴 돈' : '여기서 쓴 돈') + '</div><label class="qx-f"><input id="qx-amt" inputmode="decimal" placeholder="0" autocomplete="off"><span class="qx-cur"><button type="button" data-qxc="THB">฿</button><button type="button" data-qxc="KRW">원</button></span></label><button type="button" class="qx-go" id="iexp"><b>다음 ›</b></button></div>';   // 일정 창에서 금액 바로 → [확인] → 금액 채운 지출 창 (2026-12-13 사용자)
+      '</div>' + qxHtml
+    : qxHtml;   // 일정 창에서 금액 바로 → [확인] → 금액 채운 지출 창 (2026-12-13 사용자)
   var html =
     /* 머리: 날짜를 위로, 제목 아래 선으로 내용과 구분 (2026-11-21 사용자 요청) */
     // [✏️ 수정]은 날짜 줄 오른쪽 → 제목이 화면 폭을 다 씀 (2026-11-21 사용자: 제목 한 줄로). 그래도 길면 글씨를 줄여 한 줄에 (fitTitle)
@@ -4556,7 +4625,7 @@ function openItem(id) {
     '<div class="it-head"><h3 class="it-title">' + icon(it.type) + ' ' + esc(it.time) + ' ' + esc(it.title) + (it.fixed ? ' 🔒' : '') + '</h3></div>' +
     (nameOf(it) ? '<div class="pl-blk"><span class="pin">📍</span><div><b>' + esc(nameOf(it)) + '</b>' + placeSub(it) +
       (altMemo(it) ? '<div class="mt8"><b>' + esc(altParts(it).name) + '</b>' + (altParts(it).addr ? '<br><span class="small muted">' + esc(altParts(it).addr) + '</span>' : '') + '</div>' : '') + '</div>' + shareMini('item:' + id) + '</div>' : '<div class="pl-blk">' + shareMini('item:' + id) + '</div>') +
-    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo) + '</p>' : '') + '<div data-mbox="' + esc(it.id) + '">' + menuRecHtml(it) + '</div>' + links + routeCard(it) +
+    (it.memo && !altMemo(it) ? '<p class="small memo-p">' + memoLinkHtml(it.memo, S.me.isAdmin) + '</p>' : '') + (S.me.isAdmin && it.type === 'move' && !altMemo(it) && carLine(it.memo) === null ? '<div class="fchips"><button type="button" class="fchip" data-car>🚗 차량 적기</button></div>' : '') + '<div data-mbox="' + esc(it.id) + '">' + menuRecHtml(it) + '</div>' + links + routeCard(it) +
     (it.updated_at ? '<p class="small muted">마지막 수정: ' + esc(atLocal(it.updated_at)) + ' ' + esc(it.updated_by) + '</p>' : '') +
     exHtml +   // 일정 수정은 맨 위 [✏️ 수정], 일정 삭제는 수정 창 안 [🗑️ 삭제]
     '<div style="text-align:right;margin-top:14px"><button class="btn close-btn" id="iclose">✕ 닫기</button></div>';
@@ -4592,10 +4661,15 @@ function openItem(id) {
   };
   iSatPaint(); drawImap();
   els('[data-isat]', sh).forEach(function (b) { b.onclick = function () { if ((b.dataset.isat === '1') === iSat()) return; LS.set('trip_isat', b.dataset.isat); iSatPaint(); drawImap(); }; });
-  var qxCur = LS.get('trip_qx_cur', 'THB') === 'KRW' ? 'KRW' : 'THB';
-  var qxSet = function (c) { qxCur = c; LS.set('trip_qx_cur', c); els('[data-qxc]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.qxc === c); }); var a = el('#qx-amt', sh); if (a) a.placeholder = '0'; };
+  var qxCur = hasLL(it) ? (inKorea(it) ? 'KRW' : 'THB') : LS.get('trip_qx_cur', 'THB') === 'KRW' ? 'KRW' : 'THB';   // 한국 장소면 원, 태국이면 바트로 시작 (마지막에 고른 것이 남아 실수하기 쉬웠음)
+  var qxSay = function () {
+    var i = el('#qx-amt', sh), o = el('#qx-say', sh); if (!i || !o) return;
+    var n = Number(i.value.replace(/,/g, '')) || 0, k = qxCur === 'KRW';
+    o.innerHTML = n ? '<b>' + (k ? num(Math.round(n)) + '원' : numDec(n) + '바트') + '</b> · 약 ' + (k ? numDec(Math.round(n / settleRate() * 10) / 10) + '바트' : num(Math.round(n * settleRate())) + '원') : '<b>' + (k ? '원' : '바트') + '</b>' + (k ? '으로' : '로') + ' 적어요';
+  };
+  var qxSet = function (c) { qxCur = c; if (!hasLL(it)) LS.set('trip_qx_cur', c); els('[data-qxc]', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.qxc === c); }); var a = el('#qx-amt', sh); if (a) { a.placeholder = '금액'; if (c === 'KRW' && a.value) { a.value = String(Math.round(Number(a.value.replace(/,/g, '')) || 0) || ''); commaLive(a, false); } a.closest('.qx').classList.toggle('krw', c === 'KRW'); el('#qx-u', sh).textContent = c === 'KRW' ? '₩' : '฿'; qxSay(); } };
   els('[data-qxc]', sh).forEach(function (b) { b.onclick = function () { qxSet(b.dataset.qxc); }; });
-  if (el('#qx-amt', sh)) { qxSet(qxCur); el('#qx-amt', sh).oninput = function () { commaLive(this, qxCur === 'THB'); }; el('#qx-amt', sh).onkeydown = function (e) { if (e.key === 'Enter') el('#iexp', sh).click(); }; }
+  if (el('#qx-amt', sh)) { qxSet(qxCur); el('#qx-amt', sh).oninput = function () { commaLive(this, qxCur === 'THB'); qxSay(); }; el('#qx-amt', sh).onkeydown = function (e) { if (e.key === 'Enter') el('#iexp', sh).click(); }; }
   if (el('#iexp', sh)) el('#iexp', sh).onclick = function () {
     var cat = it.type === 'meal' ? '식사' : it.type === 'massage' ? '마사지' : it.type === 'golf' ? '골프' : it.type === 'shop' ? '쇼핑' : it.type === 'move' ? '교통' : '기타';
     var amt = el('#qx-amt', sh) ? el('#qx-amt', sh).value.replace(/,/g, '').trim() : '', cur = qxCur;
@@ -4614,6 +4688,7 @@ function openItem(id) {
   };
   var backHere = function () { nextSheetRet = function () { openItem(id); }; };   // 수정·삭제 창을 닫으면 이 창으로
   if (el('#iplace', sh)) el('#iplace', sh).onclick = function () { backHere(); placeLinkSheet(it); };
+  els('[data-car]', sh).forEach(function (b) { b.onclick = function () { backHere(); carSheet(it); }; });
   if (S.me.isAdmin) el('#iedit', sh).onclick = function () { backHere(); editItem(it); };
 }
 
@@ -5414,7 +5489,7 @@ function setRoundPars(rid, pars, after, msg) {
   var r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0]; if (!r) return;
   var old = r.pars;
   r.pars = pars.join(','); saveCache(); after(); if (msg) toast(msg);
-  call('addCard', { round_id: rid, id: '', pars: pars, force: true }).then(function (x) { S.D.rounds = x.rounds; saveCache(); })
+  call('addCard', { round_id: rid, id: '', pars: pars, force: true }).then(function (x) { setRounds(x.rounds); saveCache(); })
     .catch(function (e) { r.pars = old; saveCache(); after(); toast('저장하지 못해 되돌렸습니다: ' + e.message); });
 }
 function bindNotes(root, rid, after) {
@@ -5533,7 +5608,7 @@ function viewScore() {
               : i === 26 ? sumCell('추가', 'id="hx"', tt.x, hasP ? '(P' + (sumN(pars, 18, 27) || '-') + ')' : undefined) : '');
         }).join('') + '</div>' + extraBar(r) +
         '<div class="row" style="margin-top:12px;gap:14px;align-items:baseline"><span class="muted">합계' + (NH === 27 ? ' (27홀)' : '') + '</span><span><span class="sum" id="sum">' + (tt.f !== null || tt.b !== null || tt.x !== null ? tt.t : '-') + '</span> <span class="muted" id="sumrel">' + (relTotal(holes, pars) ? '(' + relTotal(holes, pars) + ')' : '') + '</span></span></div>') +
-    (myCards(r, who).length ? '<div class="mt10"><span class="small muted">📋 찍어 둔 카드 (누르면 크게)</span>' + myCards(r, who).map(function (id) { return '<div class="cstrip" data-mycard="' + esc(id) + '"></div>'; }).join('') + '</div>' : '') +
+    myCardsHtml(r, who) +
     '<div class="row between mt8"><span class="save-st muted" id="sst">' + esc(S.saveState) + '</span>' +
       '<div class="row" style="white-space:nowrap;justify-content:flex-end;flex-wrap:wrap;flex:1 1 0;min-width:0">' + (tt.f !== null || tt.b !== null || tt.x !== null || filled(holes) ? '<button class="btn sm bad" data-act="score-clear">🗑️ 지우기</button>' : '') +
       (who !== S.me.name ? '<button class="btn sm" data-for="">내 스코어로 돌아가기</button>' : '') + '</div></div></div>';
@@ -5611,7 +5686,7 @@ function restSegHtml(r) {   // (이름 주의: segHtml은 일정 사이 이동 �
 function saveBreaks(rid, b, cb) {
   var r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0], old = r ? r.breaks : '';
   if (r) r.breaks = b.join(',');   // 화면 먼저
-  call('saveBreaks', { round_id: rid, breaks: b }).then(function (res) { S.D.rounds = res.rounds; saveCache(); if (cb) cb(); })
+  call('saveBreaks', { round_id: rid, breaks: b }).then(function (res) { setRounds(res.rounds); saveCache(); if (cb) cb(); })
     .catch(function (e) { if (r) r.breaks = old; toast(e.message); if (cb) cb(); });
 }
 function breaksForm(rid, after) {
@@ -5717,7 +5792,7 @@ function bindAwards(root) {
 
 /* 순위표에서 이름을 누르면 위에 그 사람 점수 보기 (2026-12-25 사용자). 보기만 — 고치려면 [대신 입력] */
 function viewCard(r, who, pars) {
-  var sc = scoreOf(r.round_id, who), t = totalOf(sc), any = t && (t.f !== null || t.b !== null || t.x !== null), h = sc && sc.mode === 'holes' ? parseHoles(sc) : [], cards = myCards(r, who);
+  var sc = scoreOf(r.round_id, who), t = totalOf(sc), any = t && (t.f !== null || t.b !== null || t.x !== null), h = sc && sc.mode === 'holes' ? parseHoles(sc) : [];
   var nine = function (a, lb, sum) {
     if (a && !h.slice(a, a + 9).some(function (v) { return v; })) return '';
     var hp = function (v) { return '<br><b class="hp">' + (v ? 'P' + v : '-') + '</b>'; };
@@ -5731,7 +5806,7 @@ function viewCard(r, who, pars) {
     (!any ? '<p class="muted mt10">이날 적은 점수가 없어요.</p>'
       : (filled(h) ? nine(0, '전반', t.f) + nine(9, '후반', t.b) + (h.length > 18 ? nine(18, '추가', t.x) : '') : '<p class="mt10">전반 <b>' + (t.f === null ? '-' : t.f) + '</b> · 후반 <b>' + (t.b === null ? '-' : t.b) + '</b>' + (t.x !== null ? ' · 추가 <b>' + t.x + '</b>' : '') + '</p>') +
         '<div class="row" style="margin-top:12px;gap:14px;align-items:baseline"><span class="muted">합계</span><span><span class="sum">' + t.t + '</span> <span class="muted">' + (rel ? '(' + rel + ')' : '') + '</span></span></div>') +
-    (cards.length ? '<div class="mt10"><span class="small muted">📋 찍어 둔 카드 (누르면 크게)</span>' + cards.map(function (id) { return '<div class="cstrip" data-mycard="' + esc(id) + '"></div>'; }).join('') + '</div>' : '') +
+    myCardsHtml(r, who) +
     (isRO() || who === S.me.name ? '' : '<div class="row row-end mt8"><button class="btn sm" data-for="' + esc(who) + '">대신 입력</button></div>') + '</div>';
 }
 function scoreTables(r) {
@@ -6026,6 +6101,10 @@ function turnSheet(files, turns) {
   els('[data-tb]', sh).forEach(function (b) { b.onclick = function () { var k = Number(b.dataset.tb); tv[k] = (tv[k] + 90) % 360; draw(k); }; });
   el('#tn-ok', sh).onclick = function () { closeSheet(); scanScorecards(files, tv); };
 }
+function upCard(file, shot, base) {
+  file._base = base;
+  return call('uploadReceipt', { dataUrl: shot, kind: 'scorecard' }).then(function (x) { picKeep(x.id, shot); return x; });
+}
 function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다시 읽기, 사진은 이미 올라가 있어 또 올리지 않음), same = 사진 그대로 다시(방향은 한 번 더 확인)
   var rid = S.scoreRound, r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0];
   var n = files.length;
@@ -6041,7 +6120,7 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
     var show = function (tn) {   // 바로 세운 사진(보여 주기·보관용)
       used[k] = tn;
       return shrinkImage(file, 2000, 0.85, tn).then(function (u) {
-        shots[k] = u; var box = el('#sc-img', sh), old = box && el('[data-sk="' + k + '"]', box), h = '<img src="' + u + '"><span>' + (k + 1) + '</span>';
+        shots[k] = file._shot = u; var box = el('#sc-img', sh), old = box && el('[data-sk="' + k + '"]', box), h = '<img src="' + u + '"><span>' + (k + 1) + '</span>';
         if (old) old.innerHTML = h; else if (box) box.insertAdjacentHTML('beforeend', '<div data-sk="' + k + '">' + h + '</div>');
       });
     };
@@ -6057,8 +6136,8 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
     };
     return (turns ? Promise.resolve(turns[k]) : cardTurn(file)).then(show).then(function () {
       say(''); var rd = read(!!turns && !same);
-      ups[k] = turns ? Promise.resolve('') : rd.catch(function () {}).then(function () { file._base = used[k]; return call('uploadReceipt', { dataUrl: shots[k], kind: 'scorecard' }); }).then(function (x) { return x.id; }, function () { upFail++; return ''; });
-      if (!turns) file._up = ups[k];   // 방향이 정해진 뒤 올림 → 보관 사진도 바로 섬
+      ups[k] = turns ? Promise.resolve('') : upCard(file, shots[k], used[k]).then(function (x) { return x.id; }, function () { upFail++; return ''; });
+      if (!turns) file._up = ups[k];   // 읽는 동안 함께 올림(2026-12-25: 다 읽고 올리니 늦음). 나중에 방향이 바뀌면 card_turn으로 세움
       return rd;
     }).then(function (res) {
       done++;
@@ -6067,18 +6146,21 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
   })).then(function (list) {
     clearInterval(tick);
     // 사진은 라운드에 붙임(차례로 — 같은 줄을 동시에 고치지 않게). 화면은 기다리지 않음
-    list.reduce(function (pr, x) {
+    var att = list.reduce(function (pr, x) {
       return pr.then(function () { return ups[x.k]; }).then(function (id) { 
         var tv = {};
         if (!id && turns && files[x.k]._up) return files[x.k]._up.then(function (old) {   // 돌려서 다시 읽었으면 이미 올린 사진도 그만큼 돌려 보이게
           if (old) { tv[old] = ((used[x.k] || 0) - (files[x.k]._base || 0) + 360) % 360; return saveTurn(rid, tv); }
         });
-        if (id && x.res.turn === 0) tv[id] = 0;   // 읽으면서 바로 선 것을 확인한 사진
-        return id && call('addCard', { round_id: rid, id: id, pars: x.pars, turn: tv }).then(function (y) { S.D.rounds = y.rounds; saveCache(); }, function () { upFail++; }); });
-    }, Promise.resolve()).then(function () {
+        var dt = ((used[x.k] || 0) - (files[x.k]._base || 0) + 360) % 360;
+        if (id && dt) tv[id] = dt; else if (id && x.res.turn === 0) tv[id] = 0;   // 읽으면서 바로 선 것을 확인한 사진
+        return id && call('addCard', { round_id: rid, id: id, pars: x.pars, turn: tv }).then(function (y) { setRounds(y.rounds); saveCache(); }, function () { upFail++; }); });
+    }, Promise.resolve());
+    files.forEach(function (f) { f._att = att; });
+    att.then(function () {
       if (upFail) toast('스코어카드 사진 ' + upFail + '장은 올리지 못했어요. 점수는 그대로 저장할 수 있어요.', null, 5000);
       var a = document.activeElement;
-      if (S.tab === 'score' && !el('.sheet-bg') && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMain();   // 카드 장수 새로 보이기
+      if (S.tab === 'score' && !(el('.picker') && !el('.sheet-bg')) && !(a && el('#main').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMainBehind();   // 카드 장수 새로 보이기
     });
     if (!document.body.contains(sh) && el('.sheet-bg')) return;   // 읽는 동안 다른 창을 열었으면 그 창을 덮지 않음
     list.forEach(function (x) { if (!x.res._err) fillOne(x.res); });
@@ -6279,9 +6361,9 @@ function reviewScorecard(res, r, shot, again, files, used, pics) {
       if (!y) return;
       var pv = parVals();
       if (pv.filter(Boolean).length === 18 && (st.parsEdited || newCourse || savedPars.length !== 18)) {
-        call('addCard', { round_id: r.round_id, id: '', pars: pv.concat(savedAll.slice(18, 27)), force: true }).then(function (x) { S.D.rounds = x.rounds; saveCache(); }).catch(function () {});
+        call('addCard', { round_id: r.round_id, id: '', pars: pv.concat(savedAll.slice(18, 27)), force: true }).then(function (x) { setRounds(x.rounds); saveCache(); }).catch(function () {});
       }
-      call('saveScores', { list: list }).then(function (x) { S.D.scores = x.scores; saveCache(); closeSheet(); renderMain(); toast(list.length + '명 점수를 저장했습니다.'); markCards(r.round_id, files, whose); })
+      call('saveScores', { list: list }).then(function (x) { S.D.scores = x.scores; saveCache(); closeSheet(); markCards(r.round_id, files, whose); renderMain(); toast(list.length + '명 점수를 저장했습니다.'); })
         .catch(function (e) { toast(e.message); });
     });
   };
@@ -6465,12 +6547,25 @@ function groupEntry(rid) {
 function sumCell(label, attr, v, sub) { return '<div class="h sum"><span>' + label + (sub !== undefined ? '<br>' + sub : '') + '</span><output ' + attr + '>' + (v === null || v === undefined || v === '' ? '-' : v) + '</output></div>'; }
 function sumN(a, s, e) { var t = 0, any = false; for (var i = s; i < e; i++) if (a[i] !== null && a[i] !== undefined && a[i] !== '') { t += Number(a[i]); any = true; } return any ? t : null; }
 /* 저장할 때 고른 회원을 그 카드 사진의 주인으로 적음 (2026-12-25 사용자: 사진만 봐서는 누구 것인지 모름) */
+var PEND = [], GONE = {};   // PEND = 올리는 중인 카드 사진, GONE = 방금 지운 것(늦게 온 옛 답에 다시 나타나지 않게)
+function setRounds(rs) {
+  S.D.rounds = rs.map(function (r) { var ids = String(r.cards || '').split(','), k = ids.filter(function (id) { return !GONE[id]; }); if (k.length !== ids.length) r.cards = k.join(','); return r; });
+}
+function myCardsHtml(r, who) {
+  var ids = myCards(r, who), pd = PEND.filter(function (p) { return p.rid === r.round_id && p.who.indexOf(who) >= 0; });
+  return ids.length || pd.length ? '<div class="mt10"><span class="small muted">📋 찍어 둔 카드 (누르면 크게)</span>' + ids.map(function (id) { return '<div class="cstrip" data-mycard="' + esc(id) + '"></div>'; }).join('') +
+    pd.map(function (p) { return '<div class="cstrip" data-pend><img src="' + p.url + '" alt="찍어 둔 카드"></div><span class="small muted">⏳ 사진 올리는 중…</span>'; }).join('') + '</div>' : '';
+}
 function markCards(rid, files, whose) {
   var ks = Object.keys(whose).filter(function (k) { return files && files[k] && files[k]._up; });
-  Promise.all(ks.map(function (k) { return files[k]._up; })).then(function (ids) {
+  var mine = ks.map(function (k) { return { rid: rid, who: whose[k], url: files[k]._shot }; });
+  PEND = PEND.concat(mine);   // 서버에 붙기 전이라도 내 스코어에 바로 보임
+  var clear = function () { PEND = PEND.filter(function (p) { return mine.indexOf(p) < 0; }); var a = document.activeElement; if (ks.length && S.tab === 'score' && !(el('.picker') && !el('.sheet-bg')) && !(a && el('#main').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) renderMainBehind(); };
+  Promise.all(ks.map(function (k) { return Promise.resolve(files[k]._att).then(function () { return files[k]._up; }); })).then(function (ids) {
+    if (ids.some(function (id) { return !id; })) toast('카드 사진을 올리지 못했어요. 점수는 저장됐어요.', null, 5000);
     var who = {}, any = false; ids.forEach(function (id, i) { if (id) { who[id] = whose[ks[i]]; any = true; } });
-    return any && call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { S.D.rounds = x.rounds; saveCache(); });
-  }).catch(function () {});
+    return any && call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { setRounds(x.rounds); saveCache(); });
+  }).catch(function () {}).then(clear);
 }
 /* 돌아간 채 찍힌 카드도 바로 보이게 (2026-12-25 사용자). 드라이브 사진은 그대로 두고, 볼 때만 라운드의 card_turn 각도만큼 돌림
  * 아직 모르는 사진은 처음 볼 때 한 번 AI에게 홀 번호 자리를 물어 세우고, 세운 사진으로 한 번 더 확인된 것만 저장 */
@@ -6494,7 +6589,7 @@ function rotUrl(src, deg, max) {
 }
 function saveTurn(rid, tv) {
   return call('addCard', { round_id: rid, id: '', turn: tv }).then(function (x) {
-    S.D.rounds = x.rounds; saveCache();
+    setRounds(x.rounds); saveCache();
     Object.keys(tv).forEach(function (id) { els('[data-mycard="' + id + '"]').forEach(function (b) { drawMyCards(b.parentNode); }); });
   });
 }
@@ -6512,6 +6607,7 @@ function checkTurn(id, src) {
 }
 function myCards(r, who) { return String(r.cards || '').split(',').filter(function (id) { return id && cardOwner(r, id).split('·').indexOf(who) >= 0; }); }
 function drawMyCards(m) {
+  els('[data-pend] img', m).forEach(function (im) { im.onclick = function () { bigPic(im.src); }; });
   els('[data-mycard]', m).forEach(function (b) {
     var id = b.dataset.mycard, key = id + ':full', put = function (u) {
       var t = storedTurn(id);
@@ -6520,7 +6616,7 @@ function drawMyCards(m) {
     };
     if (receiptCache[key]) return put(receiptCache[key]);
     b.innerHTML = '<span class="small muted">카드 사진 불러오는 중…</span>';
-    call('getReceipt', { id: id, size: 'full' }).then(function (x) { receiptCache[key] = x.dataUrl; put(x.dataUrl); }).catch(function () { b.innerHTML = '<span class="small muted">카드 사진을 불러오지 못했습니다.</span>'; });
+    picLoad(id, 'full').then(put).catch(function () { b.innerHTML = '<span class="small muted">카드 사진을 불러오지 못했습니다.</span>'; });
   });
 }
 function cardOwner(r, id) { var hit = String(r.card_by || '').split(',').filter(function (x) { return x.indexOf(id + '=') === 0; })[0]; return hit ? hit.slice(id.length + 1) : ''; }
@@ -6549,7 +6645,7 @@ function showCards(rid) {
   els('[data-cwho]', sh).forEach(function (s) {
     s.onchange = function () {
       var who = {}; who[s.dataset.cwho] = s.value ? s.value.split('·') : [];
-      call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { S.D.rounds = x.rounds; saveCache(); s.classList.toggle('plm-auto', !s.value); renderMainBehind(); toast(s.value ? s.value + ' 님 카드로 적었어요.' : '이름을 지웠어요.'); })
+      call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { setRounds(x.rounds); saveCache(); s.classList.toggle('plm-auto', !s.value); renderMainBehind(); toast(s.value ? s.value + ' 님 카드로 적었어요.' : '이름을 지웠어요.'); })
         .catch(function (e) { toast(e.message); showCards(rid); });
     };
   });
@@ -6557,10 +6653,14 @@ function showCards(rid) {
     b.onclick = function () {
       confirmBox('이 스코어카드 사진을 삭제할까요? 입력된 점수는 그대로 남습니다.', '삭제').then(function (y) {
         if (!y) return showCards(rid);
-        call('removeCard', { round_id: rid, id: b.dataset.cdel }).then(function (x) {
-          S.D.rounds = x.rounds; saveCache(); toast('삭제했습니다.');
-          showCards(rid); renderMainBehind();
-        }).catch(function (e) { toast(e.message); showCards(rid); });
+        var id = b.dataset.cdel, was = {}, now = cardRound(id); if (now) ['cards', 'card_by', 'card_turn'].forEach(function (k) { was[k] = now[k]; });
+        GONE[id] = 1; setRounds(S.D.rounds); saveCache(); toast('삭제했습니다.'); showCards(rid); renderMainBehind();   // 화면에서 먼저 지우고 서버는 뒤에서 (2026-12-25 사용자: 삭제가 답답함)
+        call('removeCard', { round_id: rid, id: id }).then(function (x) { setRounds(x.rounds); saveCache(); picDrop(id); }).catch(function (e) {
+          if (/이미 지워진/.test(e.message)) return;
+          delete GONE[id]; var r2 = S.D.rounds.filter(function (q) { return q.round_id === rid; })[0];
+          if (r2 && was.cards) { var c = String(r2.cards || '').split(',').filter(Boolean); if (c.indexOf(id) < 0) c.push(id); r2.cards = c.join(','); }
+          saveCache(); renderMainBehind(); if (el('.sheet [data-cdel]') || el('.sheet #cx')) showCards(rid); toast('사진을 지우지 못해 되돌렸어요. ' + e.message, null, 5000);
+        });
       });
     };
   });
@@ -7390,7 +7490,7 @@ function expenseForm(e, preset) {
         el('#x-rst', sh).textContent = '영수증 올리는 중…';
         var saved = false, done = false;
         st.up = call('uploadReceipt', { dataUrl: dataUrl }).then(function (r) {
-          st.up = null; st.receipt = r.id; saved = true;
+          st.up = null; st.receipt = r.id; saved = true; picKeep(r.id, dataUrl);
           if (!done) el('#x-rst', sh).textContent = '✓ 영수증 저장됨 · 금액 읽는 중… ' + Math.round((Date.now() - t0) / 1000) + '초';
         }).catch(function (err) { st.up = null; el('#x-rst', sh).textContent = '영수증 저장 실패: ' + err.message; throw err; });
         st.up.catch(function () {});
@@ -7439,7 +7539,12 @@ function expenseForm(e, preset) {
     var back = sh.parentNode && sh.parentNode._ret;   // 일정 창에서 왔으면 지운 뒤 그 일정 창으로 (확인 창이 이 창을 덮어서 미리 기억)
     confirmBox('이 지출을 지울까요?', '삭제').then(function (y) {
       if (!y) { nextSheetRet = back || null; expenseForm(e); return; }   // 취소 → 고치기 창으로 돌아감
-      call('deleteExpense', { id: e.id }).then(function (r) { S.D.expenses = r.expenses; saveCache(); closeSheet(); renderMain(); if (back) back(); toast('지웠습니다.'); }).catch(function (err) { toast(err.message); });
+      var live = function (a) { return a.filter(function (x) { return !GONE[x.id]; }); };
+      GONE[e.id] = 1; S.D.expenses = live(S.D.expenses || []); saveCache(); closeSheet(); renderMain(); if (back) back(); toast('지웠습니다.');   // 화면에서 먼저, 서버는 뒤에서 (못 지우면 되돌림)
+      call('deleteExpense', { id: e.id }).then(function (r) { S.D.expenses = live(r.expenses); saveCache(); if (e.receipt_id) picDrop(e.receipt_id); }).catch(function (err) {
+        delete GONE[e.id]; if (!S.D.expenses.some(function (x) { return x.id === e.id; })) S.D.expenses = S.D.expenses.concat([e]);
+        saveCache(); if (!el('.sheet-bg')) renderMain(); toast('「' + (e.title || e.category || '지출') + '」을 지우지 못해 되돌렸어요. ' + err.message, null, 6000);
+      });
     });
   };
   if (el('#x-ok', sh)) el('#x-ok', sh).onclick = function () {
@@ -7496,11 +7601,28 @@ function expLongPress(row, fire) {
 }
 
 /* 사진 줄이기 (긴 쪽 maxPx, JPEG) */
+/* 폰 원본(수천만 화소)을 여는 데 오래 걸려서, 한 번 연 것을 긴 쪽 2400으로 1분 동안 기억 (2026-12-25). 많아야 3장 */
+var BIG = [];
+function bigDrop(f) { BIG = BIG.filter(function (b) { return b.f !== f; }); }
+function bigOf(file) {
+  var hit = BIG.filter(function (b) { return b.f === file; })[0]; if (hit) return hit.p;
+  var p = new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var s = Math.min(1, 2400 / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); res(cv);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); bigDrop(file); rej(new Error('사진을 읽지 못했습니다.')); };
+    img.src = url;
+  });
+  BIG.push({ f: file, p: p }); if (BIG.length > 3) BIG.shift();
+  setTimeout(function () { bigDrop(file); }, 60000);
+  return p;
+}
 function shrinkImage(file, maxPx, q, turn, box) {   // turn = 시계 방향 각도, box = 돌린 뒤 잘라 낼 [위,왼쪽,아래,오른쪽](0~1000)
   /* 큰 폰 사진을 글자(base64)로 바꾸지 않고 바로 읽음(ObjectURL) → 찍은 뒤 빨리 보임 (2026-12-13) */
   return new Promise(function (res, rej) {
-    var url = URL.createObjectURL(file), img = new Image();
-    img.onload = function () {
+    var url = '', img = new Image(), paint = function () {
       turn = turn || 0; var side = turn % 180 !== 0, W = side ? img.height : img.width, H = side ? img.width : img.height;
       var x0 = 0, y0 = 0, w = W, h = H;
       if (box) { x0 = Math.max(0, box[1] / 1000 - .03) * W; y0 = Math.max(0, box[0] / 1000 - .03) * H; w = Math.min(1, box[3] / 1000 + .03) * W - x0; h = Math.min(1, box[2] / 1000 + .03) * H - y0; }
@@ -7508,19 +7630,33 @@ function shrinkImage(file, maxPx, q, turn, box) {   // turn = 시계 방향 각�
       var cv = document.createElement('canvas'); cv.width = Math.round(w * s); cv.height = Math.round(h * s);
       var cx = cv.getContext('2d'); cx.scale(cv.width / w, cv.height / h); cx.translate(W / 2 - x0, H / 2 - y0); cx.rotate(turn * Math.PI / 180);
       cx.drawImage(img, -img.width / 2, -img.height / 2);
-      URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', q));
+      if (url) URL.revokeObjectURL(url); res(cv.toDataURL('image/jpeg', q));
     };
+    if (!box && maxPx <= 2000 && (maxPx > 600 || BIG.some(function (b) { return b.f === file; }))) return bigOf(file).then(function (cv) { img = cv; paint(); }).catch(rej);   // 잘라 읽을 때는 원본에서
+    url = URL.createObjectURL(file); img.onload = paint;
     img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('사진을 읽지 못했습니다.')); };
     img.src = url;
   });
 }
 var receiptCache = {};
+/* 받은 사진은 이 폰에 남겨 다음에는 서버에 묻지 않고 바로 보임 (2026-12-25 사용자: 사진이 느림). 나가면 지움 */
+var picBusy = {};
+function picKeep(id, u) { receiptCache[id + ':full'] = u; pput('rcp:' + id + ':full', u); }
+function picDrop(id) { ['full', 'thumb'].forEach(function (s) { delete receiptCache[id + ':' + s]; pdel('rcp:' + id + ':' + s); }); }
+function picLoad(id, size) {
+  var key = id + ':' + size, full = receiptCache[id + ':full']; if (receiptCache[key] || full) return Promise.resolve(receiptCache[key] || full);
+  if (picBusy[key]) return picBusy[key];
+  return picBusy[key] = pget('rcp:' + key).then(function (v) { return v || (size === 'thumb' ? pget('rcp:' + id + ':full') : null); }).then(function (v) {
+    return v || callRaw('getReceipt', { id: id, size: size }).then(function (r) { pput('rcp:' + key, r.dataUrl); return r.dataUrl; });
+  }).then(function (u) { delete picBusy[key]; receiptCache[key] = u; return u; }, function (e) { delete picBusy[key]; throw e; });
+}
+function picClear() { pdb().then(function (db) { if (!db) return; try { var s = db.transaction('p', 'readwrite').objectStore('p'); s.delete(IDBKeyRange.bound('rcp:', 'rcp:\uffff')); } catch (e) {} }); }
 function showReceipt(id, box, size, label) {
   label = label || '영수증';
   var key = id + ':' + size;
   if (receiptCache[key]) { box.innerHTML = '<img class="rimg" src="' + receiptCache[key] + '" data-full="' + esc(id) + '">'; bindFull(box); return; }
   box.innerHTML = '<span class="small muted">' + label + ' 불러오는 중…</span>';
-  call('getReceipt', { id: id, size: size }).then(function (r) { receiptCache[key] = r.dataUrl; showReceipt(id, box, size, label); }).catch(function () { box.innerHTML = '<span class="small muted">' + label + ': 불러오지 못했습니다.</span>'; });
+  picLoad(id, size).then(function (u) { receiptCache[key] = u; showReceipt(id, box, size, label); }).catch(function () { box.innerHTML = '<span class="small muted">' + label + ': 불러오지 못했습니다.</span>'; });
 }
 function bindFull(box) {
   els('[data-full]', box).forEach(function (im) {
@@ -7529,7 +7665,7 @@ function bindFull(box) {
       bg.innerHTML = '<div style="max-width:96vw;max-height:92vh;overflow:auto;background:#000;border-radius:12px"><div id="fullimg" style="color:#fff;padding:20px">불러오는 중…</div></div>';
       bg.onclick = function () { bg.remove(); };
       document.body.appendChild(bg);
-      call('getReceipt', { id: im.dataset.full, size: 'full' }).then(function (r) { bg.querySelector('#fullimg').innerHTML = '<img src="' + r.dataUrl + '" style="max-width:100%;display:block">'; }).catch(function () {});
+      picLoad(im.dataset.full, 'full').then(function (u) { bg.querySelector('#fullimg').innerHTML = '<img src="' + u + '" style="max-width:100%;display:block">'; }).catch(function () {});
     };
   });
 }
@@ -7797,8 +7933,8 @@ function voucherShareIn() {
 }
 function voucherShareTake() {
   caches.open('golf-share').then(function (c) {
-    return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { return r.blob().then(function (b) { return new File([b], decodeURIComponent(r.headers.get('x-name') || '바우처.pdf'), { type: b.type }); }); }); })); })
-      .then(function (fs) { return caches.delete('golf-share').then(function () { if (fs.length) voucherUpForm(fs); else toast('받은 파일이 없어요. [정보] › 바우처에서 넣어 주세요.'); }); });
+    return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { if (/shared-text$/.test(k.url)) return r.text(); return r.blob().then(function (b) { return new File([b], decodeURIComponent(r.headers.get('x-name') || '바우처.pdf'), { type: b.type }); }); }); })); })
+      .then(function (fs) { return caches.delete('golf-share').then(function () { var tx = fs.filter(function (f) { return typeof f === 'string'; })[0]; fs = fs.filter(function (f) { return typeof f !== 'string'; }); if (fs.length) voucherUpForm(fs); else if (tx) carFromShare(tx); else toast('받은 파일이 없어요. [정보] › 바우처에서 넣어 주세요.'); }); });
   }).catch(function () { toast('공유로 받은 파일을 읽지 못했어요. [정보] › 바우처에서 넣어 주세요.'); });
 }
 /* 🗂️ 지난 바우처 (관리자): 누를 때만 불러옴 */

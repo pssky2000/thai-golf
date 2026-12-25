@@ -21,6 +21,8 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(req.formData().then(function (fd) {
       var fs = fd.getAll('files').filter(function (f) { return f && f.size; }).slice(0, 10);
       return caches.delete(SHARE).then(function () { return caches.open(SHARE); }).then(function (c) {
+        var tx = ['title', 'text', 'url'].map(function (k) { return String(fd.get(k) || '').trim(); }).filter(Boolean).join('\n').slice(0, 3000);   // 문자·카톡 글 (2026-12-25: 예약 문자로 차량 채우기)
+        if (!fs.length && tx) return c.put('./shared-text', new Response(tx, { headers: { 'content-type': 'text/plain;charset=utf-8' } }));
         return Promise.all(fs.map(function (f, i) { return c.put('./shared-' + i, new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name || '바우처.pdf') } })); }));
       });
     }).catch(function () {}).then(function () { return Response.redirect('./?share=1', 303); }));

@@ -13,7 +13,7 @@
     "action": "./share-voucher",
     "method": "POST",
     "enctype": "multipart/form-data",
-    "params": { "files": [{ "name": "files", "accept": ["application/pdf", "image/jpeg", "image/png", "image/webp"] }] }
+    "params": { "title": "title", "text": "text", "url": "url", "files": [{ "name": "files", "accept": ["application/pdf", "image/jpeg", "image/png", "image/webp"] }] }
   },
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
