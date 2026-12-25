@@ -1243,6 +1243,13 @@ button.est-dbtn:active{background:rgba(127,127,127,.12)}
 .holes input.auto{background:var(--auto)}
 .holes input.mismatch,.sum-bad{outline:2px solid var(--bad)}
 .holes input.calc{outline:2px dashed var(--warn,#ffb454);outline-offset:-2px}
+.nm-btn{background:none;border:0;padding:8px 0;margin:-8px 0;font:inherit;font-weight:400;color:var(--pri);cursor:pointer}.nm-btn.on{padding:4px 0;margin:-4px 0;font-weight:800;background:var(--pri-soft);border-radius:4px;box-shadow:0 0 0 6px var(--pri-soft)}   /* 누르는 이름 = 초록 글씨, 보고 있는 사람 = 연초록 바탕 (밑줄은 이상해 보인다고 하셔서 뺌) */
+.holes output.hv{display:flex;align-items:center;justify-content:center;width:100%;height:42px;font-size:calc(17px*var(--fs));font-weight:700;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.cstrip{margin-top:10px;cursor:zoom-in}.cstrip img{display:block;width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:8px}
+.holes .h span b.hp{color:var(--ink);font-size:calc(13px*var(--fs));font-weight:700}.holes .h.sum span b.hp{color:var(--pri)}
+.holes .h .hs{font-style:normal;font-size:calc(12px*var(--fs));line-height:1.3;color:var(--ink);white-space:nowrap}
+.holes input.dif{outline:2px solid var(--bad);outline-offset:-2px}
+.dif-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.dif-pick .btn{width:100%;min-width:0;white-space:normal;line-height:1.35;padding:8px 6px}
 .rimg{max-width:100%;max-height:220px;border-radius:10px;margin-top:8px;cursor:zoom-in}
 .rc-box{border:1px dashed var(--pri);border-radius:14px;padding:10px;margin:6px 0 2px;background:var(--pri-soft)}
 .rc-row{display:flex;gap:10px;align-items:center;margin-top:8px}
@@ -1372,14 +1379,14 @@ var LS = {
 };
 var S = {
   token: LS.get('trip_token', null), me: null, D: null, boot: null,
-  tab: null, editMode: false, mapSel: {}, note: LS.get('trip_note', 'strokes'), mapSat: !!LS.get('trip_sat', ''), scoreRound: null, scoreFor: null, fxRange: LS.get('trip_fx_range', '3m'),
+  tab: null, editMode: false, mapSel: {}, note: LS.get('trip_note', 'strokes'), mapSat: !!LS.get('trip_sat', ''), scoreRound: null, scoreFor: null, scoreView: null, fxRange: LS.get('trip_fx_range', '3m'),
   queue: LS.get('trip_queue', []), saveState: '', fx: null, wx: null, routes: LS.get('trip_routes', {})
 };
 var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-300';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-301';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -5526,11 +5533,14 @@ function viewScore() {
               : i === 26 ? sumCell('추가', 'id="hx"', tt.x, hasP ? '(P' + (sumN(pars, 18, 27) || '-') + ')' : undefined) : '');
         }).join('') + '</div>' + extraBar(r) +
         '<div class="row" style="margin-top:12px;gap:14px;align-items:baseline"><span class="muted">합계' + (NH === 27 ? ' (27홀)' : '') + '</span><span><span class="sum" id="sum">' + (tt.f !== null || tt.b !== null || tt.x !== null ? tt.t : '-') + '</span> <span class="muted" id="sumrel">' + (relTotal(holes, pars) ? '(' + relTotal(holes, pars) + ')' : '') + '</span></span></div>') +
+    (myCards(r, who).length ? '<div class="mt10"><span class="small muted">📋 찍어 둔 카드 (누르면 크게)</span>' + myCards(r, who).map(function (id) { return '<div class="cstrip" data-mycard="' + esc(id) + '"></div>'; }).join('') + '</div>' : '') +
     '<div class="row between mt8"><span class="save-st muted" id="sst">' + esc(S.saveState) + '</span>' +
       '<div class="row" style="white-space:nowrap;justify-content:flex-end;flex-wrap:wrap;flex:1 1 0;min-width:0">' + (tt.f !== null || tt.b !== null || tt.x !== null || filled(holes) ? '<button class="btn sm bad" data-act="score-clear">🗑️ 지우기</button>' : '') +
       (who !== S.me.name ? '<button class="btn sm" data-for="">내 스코어로 돌아가기</button>' : '') + '</div></div></div>';
 
-  if (isRO()) return tabsR + '<div id="sc-tables">' + scoreTables(r) + '</div>' + photoCard(r.date, md(r.date) + ' ' + r.course + ' 사진', r.round_id);
+  if (S.scoreView && members.indexOf(S.scoreView) < 0) S.scoreView = null;
+  if (S.scoreView) editor = viewCard(r, S.scoreView, pars);
+  if (isRO()) return tabsR + (S.scoreView ? editor : '') + '<div id="sc-tables">' + scoreTables(r) + '</div>' + photoCard(r.date, md(r.date) + ' ' + r.course + ' 사진', r.round_id);
   return tabsR +
     '<div class="card scan"><b>📋 스코어카드 사진으로 입력</b><div class="small muted" style="margin:4px 0 8px">종이 스코어카드를 찍으면 점수를 읽어서 채워 줍니다. 각자 카드(1인 카드)는 <b>갤러리</b>에서 여러 장을 한꺼번에 골라도 돼요. 저장 전에 확인할 수 있어요.</div>' +
       '<div class="scan-btns"><label class="btn pri">카드 찍기<input type="file" accept="image/*" capture="environment" data-scan hidden></label>' +
@@ -5705,6 +5715,25 @@ function bindAwards(root) {
   });
 }
 
+/* 순위표에서 이름을 누르면 위에 그 사람 점수 보기 (2026-12-25 사용자). 보기만 — 고치려면 [대신 입력] */
+function viewCard(r, who, pars) {
+  var sc = scoreOf(r.round_id, who), t = totalOf(sc), any = t && (t.f !== null || t.b !== null || t.x !== null), h = sc && sc.mode === 'holes' ? parseHoles(sc) : [], cards = myCards(r, who);
+  var nine = function (a, lb, sum) {
+    if (a && !h.slice(a, a + 9).some(function (v) { return v; })) return '';
+    var hp = function (v) { return '<br><b class="hp">' + (v ? 'P' + v : '-') + '</b>'; };
+    return '<div class="holes rv">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (k) {
+      var v = h[a + k], p = pars[a + k];
+      return '<div class="h"><span>' + (a + k + 1) + hp(p) + '</span><output class="hv">' + (v || '-') + '</output><i class="hs">' + (v && p ? relStr(v - p) : '') + '</i></div>';
+    }).join('') + sumCell(lb, '', sum, '<b class="hp">' + (sumN(pars, a, a + 9) ? 'P' + sumN(pars, a, a + 9) : '-') + '</b>') + '</div>';
+  };
+  var rel = any && h.length ? relTotal(h, pars) : '';
+  return '<div class="card sc-me"><div class="row between" style="flex-wrap:nowrap"><b style="min-width:0">⛳ ' + esc(who) + ' 님 스코어</b>' + (isRO() ? '<button class="btn sm" data-see="">✕ 닫기</button>' : '<button class="btn sm" data-see="">내 스코어로</button>') + '</div>' +
+    (!any ? '<p class="muted mt10">이날 적은 점수가 없어요.</p>'
+      : (filled(h) ? nine(0, '전반', t.f) + nine(9, '후반', t.b) + (h.length > 18 ? nine(18, '추가', t.x) : '') : '<p class="mt10">전반 <b>' + (t.f === null ? '-' : t.f) + '</b> · 후반 <b>' + (t.b === null ? '-' : t.b) + '</b>' + (t.x !== null ? ' · 추가 <b>' + t.x + '</b>' : '') + '</p>') +
+        '<div class="row" style="margin-top:12px;gap:14px;align-items:baseline"><span class="muted">합계</span><span><span class="sum">' + t.t + '</span> <span class="muted">' + (rel ? '(' + rel + ')' : '') + '</span></span></div>') +
+    (cards.length ? '<div class="mt10"><span class="small muted">📋 찍어 둔 카드 (누르면 크게)</span>' + cards.map(function (id) { return '<div class="cstrip" data-mycard="' + esc(id) + '"></div>'; }).join('') + '</div>' : '') +
+    (isRO() || who === S.me.name ? '' : '<div class="row row-end mt8"><button class="btn sm" data-for="' + esc(who) + '">대신 입력</button></div>') + '</div>';
+}
 function scoreTables(r) {
   var members = S.D.members.map(function (m) { return m.name; });
   // 라운드 순위
@@ -5713,11 +5742,11 @@ function scoreTables(r) {
   var best = ranked.length ? ranked[0].t.t : null;
   var xcol = hasExtra(r) || rows.some(function (x) { return x.t && x.t.x !== null; });
   var table =
-    '<div class="card"><b>📋 ' + esc(r.course) + ' · ' + md(r.date) + ' 순위</b><div style="overflow-x:auto"><table class="tbl mt6"><tr><th>이름</th><th>전반</th><th>후반</th>' + (xcol ? '<th>추가</th>' : '') + '<th>합계</th><th></th></tr>' +
+    '<div class="card"><b>📋 ' + esc(r.course) + ' · ' + md(r.date) + ' 순위</b> <div class="small muted">이름을 누르면 위에 홀별 점수가 보여요</div><div style="overflow-x:auto"><table class="tbl mt6"><tr><th>이름</th><th>전반</th><th>후반</th>' + (xcol ? '<th>추가</th>' : '') + '<th>합계</th><th></th></tr>' +
     rows.sort(function (a, b) { return (a.t && a.t.done ? a.t.t : 999) - (b.t && b.t.done ? b.t.t : 999); }).map(function (x) {
       var t = x.t;
       var crown = t && t.done && t.t === best ? ' 👑' : '';
-      return '<tr' + (crown ? ' class="first"' : '') + '><td>' + esc(x.n) + crown + '</td><td>' + (t && t.f !== null ? t.f : '-') + '</td><td>' + (t && t.b !== null ? t.b : '-') + '</td>' + (xcol ? '<td>' + (t && t.x !== null ? t.x : '-') + '</td>' : '') + '<td><b>' + (t && (t.f !== null || t.b !== null || t.x !== null) ? t.t : '-') + '</b>' + (t && t.holes !== null && t.holes > 0 && t.holes < 18 ? '<div class="small muted">' + t.holes + '홀</div>' : '') + '</td>' +
+      return '<tr' + (crown ? ' class="first"' : '') + '><td><button class="nm-btn' + ((S.scoreView || (isRO() ? '' : S.scoreFor || S.me.name)) === x.n ? ' on' : '') + '" data-see="' + esc(x.n) + '">' + esc(x.n) + '</button>' + crown + '</td><td>' + (t && t.f !== null ? t.f : '-') + '</td><td>' + (t && t.b !== null ? t.b : '-') + '</td>' + (xcol ? '<td>' + (t && t.x !== null ? t.x : '-') + '</td>' : '') + '<td><b>' + (t && (t.f !== null || t.b !== null || t.x !== null) ? t.t : '-') + '</b>' + (t && t.holes !== null && t.holes > 0 && t.holes < 18 ? '<div class="small muted">' + t.holes + '홀</div>' : '') + '</td>' +
         '<td>' + (isRO() ? '' : x.n !== S.me.name ? '<button class="btn sm ghost" data-for="' + esc(x.n) + '">대신 입력</button>' : '<button class="btn sm ghost" data-editme>수정</button>') + '</td></tr>';
     }).join('') + '</table></div>' + shareRow('round:' + r.round_id, md(r.date) + ' ' + r.course + ' 결과 · 내기') + '</div>';
   return table + awardsHtml(r) + '<button class="btn sm ghost sc-alllink" data-round="all">🏅 전체 순위 · 내기 합계 보기 ›</button>';
@@ -5807,7 +5836,7 @@ function cardSure(res) {
   var ps = (res && res.players) || [], pv = Array.isArray(res && res.pars) && res.pars.length === 18 ? res.pars.map(Number) : null;
   if (!ps.length) return false;
   return ps.every(function (p) {
-    if (!Array.isArray(p.raw)) return false;
+    if (!Array.isArray(p.raw) || (p.dif || []).length) return false;   // ± 줄과 다른 홀이 있으면 한 번 더 확인
     var raw = holes18(p.raw), any = false; if (raw.length !== 18) return false;
     var half = function (a, z, want) {
       var n = raw.slice(a, z).filter(function (v) { return v !== null && v !== undefined && v !== ''; }).length;
@@ -5834,7 +5863,7 @@ function fitCard(res, r) {
   var bothOne = c[0] && c[1] && res.half.every(function (ti) { return res.tables[ti].start !== 10; });
   if (bothOne && (eq(saved[0], c[1].pars) || eq(saved[1], c[0].pars)) && !eq(saved[0], c[0].pars) && !eq(saved[1], c[1].pars)) {   // 카드 왼쪽 표가 후반 코스인 날
     c.reverse(); res.half.reverse();
-    res.players.forEach(function (p) { var a = holes18(p.raw); p.raw = a.slice(9, 18).concat(a.slice(0, 9)); var t = p.out; p.out = p.in; p.in = t; });
+    res.players.forEach(function (p) { var a = holes18(p.raw); p.raw = a.slice(9, 18).concat(a.slice(0, 9)); var t = p.out; p.out = p.in; p.in = t; swapPair(p); });
   }
   var half = c.map(function (x, h) { return x && x.pars.length === 9 ? x.pars : saved[h]; });
   res.pars = half[0].length === 9 && half[1].length === 9 ? half[0].concat(half[1]) : [];
@@ -5847,11 +5876,47 @@ function fitCard(res, r) {
   }
   return res;
 }
+/* 타수 줄과 ± 줄을 둘 다 적은 카드 (2026-12-25, 서버 pairRows_): p.pair = 반마다 ± 줄이 있나, p.fix = ± 줄로 고친 홀, p.dif = [{k, v: ± 줄로 계산한 타수}] 아직 다른 홀 */
+function rotBox(b, t) {   // 사진을 시계 방향으로 t도 돌린 뒤의 [위,왼쪽,아래,오른쪽]
+  if (!b || b.length !== 4) return b;
+  return t === 90 ? [b[1], 1000 - b[2], b[3], 1000 - b[0]] : t === 180 ? [1000 - b[2], 1000 - b[3], 1000 - b[0], 1000 - b[1]] : t === 270 ? [1000 - b[3], b[0], 1000 - b[1], b[2]] : b;
+}
+function turnBoxes(res, t) {
+  (res.tables || []).forEach(function (q) { q.box = rotBox(q.box, t); });
+  (res.players || []).forEach(function (p) { if (p.at) p.at = p.at.map(function (b) { return rotBox(b, t); }); });
+}
+/* 점수 위에 보여 줄 자리: 손글씨 줄(위아래로 조금 넉넉히) → 못 찾았으면 그 표 전체 → 그것도 없으면 null */
+function stripBox(res, p, h) {
+  var b = p.at && p.at[h], t = res.tables && res.half && res.tables[res.half[h]], tb = t && t.box && t.box.length === 4 ? t.box : null;
+  var ok = b && b[3] - b[1] > (b[2] - b[0]) * 1.5 && (!tb || ((b[0] + b[2]) / 2 > tb[0] - 20 && (b[0] + b[2]) / 2 < tb[2] + 20));
+  if (!ok) return tb;
+  var m = Math.max(12, (b[2] - b[0]) * .5); return [b[0] - m + 30, b[1], b[2] + m - 30, b[3]];   // shrinkImage가 사방 30을 더하므로 위아래는 뺌
+}
+/* 사진을 크게: 숫자가 보이게 화면보다 넓게 띄우고 손가락으로 밀어 봄 */
+function bigPic(src) {
+  var bg = document.createElement('div'); bg.className = 'sheet-bg full-pic'; bg.style.alignItems = 'center';
+  bg.innerHTML = '<div style="max-width:96vw;max-height:92vh;overflow:auto;background:#000;border-radius:12px"><img src="' + src + '" style="width:max(100%,900px);max-width:none;display:block"></div>';
+  bg.onclick = function () { bg.remove(); }; document.body.appendChild(bg);
+}
+function hasDif(p, h) { return (p.dif || []).some(function (d) { return (d.k > 8 ? 1 : 0) === h; }); }
+function swapPair(p) {
+  var t = function (k) { return (k + 9) % 18; };
+  if (p.pair) p.pair = [p.pair[1], p.pair[0]];
+  if (p.at) p.at = [p.at[1], p.at[0]];
+  if (p.fix) p.fix = p.fix.map(t);
+  if (p._calc) p._calc = p._calc.map(t);
+  if (p.dif) p.dif = p.dif.map(function (d) { return { k: t(d.k), v: d.v }; });
+}
+function takePair(p, h, fix, dif, pair) {   // 그 반의 ± 확인 결과를 새로 읽은 것으로 바꿈
+  var other = function (k) { return (k > 8 ? 1 : 0) !== h; };
+  p.fix = (p.fix || []).filter(other).concat(fix || []); p.dif = (p.dif || []).filter(function (d) { return other(d.k); }).concat(dif || []);
+  p.pair = (p.pair || [false, false]).slice(); p.pair[h] = !!pair;
+}
 /* 합계와 안 맞거나 빈칸이 있는 반(半) 찾기 → [{ i: 몇째 줄, h: 0 전반·1 후반 }]. 합계가 안 적힌 카드는 틀렸다고 보지 않음 */
 function halfOk(res, p, h) {
   var a = h * 9, z = a + 9, raw = holes18(p.raw || []), n = raw.slice(a, z).filter(function (v) { return v !== null && v !== undefined && v !== ''; }).length;
   if (!n) return true;
-  if (n < 9) return false;
+  if (n < 9 || hasDif(p, h)) return false;
   var w = h ? p.in : p.out, t = sumN(raw, a, z); if (w === null || w === undefined || w === '') return true;
   return Number(w) === t || (res.notation === 'relative' && (res.pars || []).length === 18 && Number(w) === t + sumN(res.pars.map(Number), a, z));
 }
@@ -5864,6 +5929,9 @@ function fillBad(res, other) {
   if (!other || (other.players || []).length !== res.players.length || other.notation !== res.notation || String(other.pars) !== String(res.pars)) return res;
   badHalves(res).forEach(function (b) {
     var o = other.players[b.i], p = res.players[b.i], w = b.h ? 'in' : 'out'; if (!halfOk(other, o, b.h) || sumN(o.raw, b.h * 9, b.h * 9 + 9) === null || o[w] === null || o[w] === undefined) return;
+    if (hasDif(p, b.h) && !(o.pair && o.pair[b.h])) return;   // ± 줄을 못 본 답으로는 덮지 않음
+    var mine = function (k) { return (k > 8 ? 1 : 0) === b.h; };
+    takePair(p, b.h, (o.fix || []).filter(mine), [], o.pair && o.pair[b.h]);
     for (var k = 0; k < 9; k++) p.raw[b.h * 9 + k] = o.raw[b.h * 9 + k];
     p[w] = o[w];
   });
@@ -5883,9 +5951,10 @@ function rereadBad(res, crop) {
       })[0]; if (!t) return;
       bad.filter(function (b) { return b.h === h; }).forEach(function (b) {
         var p = res.players[b.i], w = h ? 'in' : 'out', row = t.rows.filter(function (q) { return q.line === p.line; })[0] || (t.rows.length === 1 && res.players.length === 1 ? t.rows[0] : null); if (!row) return;
-        var q = { raw: p.raw.slice(), out: p.out, in: p.in }; for (var k = 0; k < 9; k++) q.raw[h * 9 + k] = row.raw[k];
+        if (hasDif(p, h) && !row.pair) return;
+        var q = { raw: p.raw.slice(), out: p.out, in: p.in, dif: (row.dif || []).map(function (d) { return { k: h * 9 + d.k, v: d.v }; }) }; for (var k = 0; k < 9; k++) q.raw[h * 9 + k] = row.raw[k];
         if (row.total !== null) q[w] = row.total;
-        if (halfOk(res, q, h)) { p.raw = q.raw; p[w] = q[w]; }
+        if (halfOk(res, q, h)) { p.raw = q.raw; p[w] = q[w]; takePair(p, h, (row.fix || []).map(function (k) { return h * 9 + k; }), [], row.pair); }
       });
     }).catch(function () {});
   });
@@ -5979,6 +6048,7 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
       return shrinkImage(file, 1600, 0.8, used[k]).then(function (small) {   // AI에는 조금 작은 사진 → 보내는 시간이 줄어듦
         return readCard(small, r, function (b) { return shrinkImage(file, 1600, 0.88, used[k], b); }, say, last);
       }).then(function (x) {
+        if (x && !x._turn && x.turn && !last) return show((used[k] + x.turn) % 360).then(function () { turnBoxes(x, x.turn); return x; });   // 누운 채로도 잘 읽었으면 다시 읽지 않고 보관 사진만 바로 세움
         if (!x || !x._turn) return x;
         say('사진이 돌아가 있어 바로 세워서 다시 읽는 중…');
         return show((used[k] + x._turn) % 360).then(function () { return read(true); });
@@ -5986,7 +6056,8 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
     };
     return (turns ? Promise.resolve(turns[k]) : cardTurn(file)).then(show).then(function () {
       say(''); var rd = read(!!turns && !same);
-      ups[k] = turns ? Promise.resolve('') : rd.catch(function () {}).then(function () { return call('uploadReceipt', { dataUrl: shots[k], kind: 'scorecard' }); }).then(function (x) { return x.id; }, function () { upFail++; return ''; });   // 방향이 정해진 뒤 올림 → 보관 사진도 바로 섬
+      ups[k] = turns ? Promise.resolve('') : rd.catch(function () {}).then(function () { return call('uploadReceipt', { dataUrl: shots[k], kind: 'scorecard' }); }).then(function (x) { return x.id; }, function () { upFail++; return ''; });
+      if (!turns) file._up = ups[k];   // 방향이 정해진 뒤 올림 → 보관 사진도 바로 섬
       return rd;
     }).then(function (res) {
       done++;
@@ -6020,18 +6091,18 @@ function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다�
     // 여러 장 합치기: 줄마다 몇 번째 사진인지 표시, 파·적는 방식은 처음 읽힌 값
     var merged = { players: [], pars: [], notation: '', cardNo: n > 1, fails: fails.map(function (x) { return x.k + 1; }) };
     ok.forEach(function (x) {
-      (x.res.players || []).forEach(function (pl) { merged.players.push(Object.assign({}, pl, { _card: x.k + 1 })); });
+      (x.res.players || []).forEach(function (pl) { merged.players.push(Object.assign({}, pl, { _card: x.k + 1, _strip: [0, 1].map(function (h) { return stripBox(x.res, pl, h); }) })); });
       if (!merged.pars.length && x.pars) merged.pars = x.pars;
       if (!merged.notation && x.res.notation) merged.notation = x.res.notation;
       if (!merged._names && x.res._names) { merged._names = x.res._names; merged._swap = x.res._swap; }
       if (x.res.more) merged.more = true;
     });
-    reviewScorecard(merged, r, shots.filter(Boolean), again);
+    reviewScorecard(merged, r, shots.filter(Boolean), again, files, used, shots);
   });
 }
 function scanScorecard(file) { scanScorecards([file]); }
 
-function reviewScorecard(res, r, shot, again) {
+function reviewScorecard(res, r, shot, again, files, used, pics) {
   var names = memberNames(), shots = Array.isArray(shot) ? shot : shot ? [shot] : [];
   var players = (res.players || []).map(function (p) { var raw = Array.isArray(p.raw) ? p.raw : p.holes; return Object.assign({}, p, { raw: Array.isArray(raw) ? holes18(raw) : null }); })
     .filter(function (p) { return p.raw; });
@@ -6053,11 +6124,12 @@ function reviewScorecard(res, r, shot, again) {
       '<button class="pick" data-v="strokes">타수 그대로 (파4 → 4, 보기 → 5)</button>' +
       '<button class="pick" data-v="relative">파 기준 ± (파 0, 보기 +1, 버디 −1)</button></div>' +
     '<p class="small muted" id="rv-mode-help"></p>' +
-    '<div class="card" id="rv-pars"><b>⛳ 홀별 파(PAR)</b> <span class="small muted" id="rv-pars-help"></span>' +
+    '';
+  var parCard = '<details class="card" id="rv-pars"' + (pars.every(Boolean) ? '' : ' open') + '><summary><b>⛳ 기준타수(파) 고치기</b> <span class="small muted" id="rv-pars-help"></span></summary>' +
       '<div class="holes">' + pars.map(function (v, k) { return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="1" class="' + (cardPars ? 'auto' : '') + '" data-par="' + k + '" value="' + (v || '') + '"></div>' +
         (k === 8 ? sumCell('전반', 'data-parsum="f"') : k === 17 ? sumCell('후반', 'data-parsum="b"') : ''); }).join('') + '</div>' +
-      '<div class="small mt4" id="rv-par-sum"></div></div>' +
-    '<p class="small"><b style="background:var(--auto);padding:0 4px;border-radius:4px">노란 칸</b>은 자동으로 읽은 값(카드에 적힌 그대로)입니다. 틀린 칸은 눌러서 고쳐 주세요.</p>' +
+      '<div class="small mt4" id="rv-par-sum"></div></details>';
+  html += '<p class="small"><b style="background:var(--auto);padding:0 4px;border-radius:4px">노란 칸</b>은 자동으로 읽은 값(카드에 적힌 그대로)입니다. 틀린 칸은 눌러서 고쳐 주세요.</p>' +
     (res.fails && res.fails.length ? '<p class="small warn-t">⚠️ ' + res.fails.join(', ') + '번째 사진은 읽지 못했어요. 그 사람 점수는 다시 찍거나 직접 입력해 주세요.</p>' : '') +
     (shots.length ? '<details><summary class="small">찍은 사진 보기' + (shots.length > 1 ? ' (' + shots.length + '장)' : '') + '</summary>' + shots.map(function (u) { return '<img class="rimg" src="' + u + '">'; }).join('') + (again ? '<div class="row between mt6"><span class="small muted">사진이 누워 보일 때만</span><button class="btn sm" id="rv-turn">↻ 돌리기</button></div>' : '') + '</details>' : '') +
     (res._swap ? '<button class="btn sm mt6" id="rv-swap">⇄ 전반·후반 바꾸기</button>' : '');
@@ -6066,20 +6138,22 @@ function reviewScorecard(res, r, shot, again) {
   var order = [S.me.name].concat(names.filter(function (n) { return n !== S.me.name; }));
   var pool = order.filter(function (n) { return !taken[n] && (n === S.me.name || noScore(n)); });   // 올린 사람 + 아직 점수 없는 사람만 (남의 점수를 잘못 덮지 않게)
   players.forEach(function (p) { if (names.indexOf(p.member) < 0 && pool.length) { p.member = pool.shift(); p._guess = true; } });
+  var strip = function (p, i, h) { return files && p._card && p.raw.slice(h * 9, h * 9 + 9).some(function (v) { return v !== null && v !== ''; }) && (h === 0 || p._strip[1] || !p._strip[0]) ? '<div class="cstrip" data-strip="' + i + ':' + h + '"></div>' : ''; };
   players.forEach(function (p, i) {
     var h = p.raw.slice(0, 18); while (h.length < 18) h.push(null);
     var mem = names.indexOf(p.member) >= 0 ? p.member : '';
     html += '<div class="card" data-pl="' + i + '"><div class="row between"><span class="small muted">' + (p._card ? p._card + '번째 사진 · ' : '') + '카드 이름: ' + esc(p.written || '없음') + (p._guess ? '<br><span class="warn-t">이름을 못 찾아 미리 골라 둠 — 맞는지 확인</span>' : '') + '</span>' +
       '<select class="inp' + (p._guess ? ' plm-auto' : '') + '" data-plm style="width:auto;min-height:40px">' + ['<option value="">(회원 선택)</option>'].concat(names.map(function (n) { return '<option' + (n === mem ? ' selected' : '') + '>' + esc(n) + '</option>'; })).join('') + '</select></div>' +
-      '<div class="holes">' + h.map(function (v, k) {
+      strip(p, i, 0) + '<div class="holes rv">' + h.map(function (v, k) {
         var shown = v === null || v === undefined ? '' : (Number(v) > 0 && st.mode === 'relative' ? '+' + v : String(v));
-        return (k === 9 ? '</div><div class="holes">' : '') + '<div class="h"><span>' + (k + 1) + '</span><input readonly maxlength="3" class="' + (shown !== '' ? 'auto' : '') + ((p._calc || []).indexOf(k) >= 0 ? ' calc' : '') + '" data-ph="' + k + '" value="' + shown + '"></div>' +
-          (k === 8 ? sumCell('전반', 'data-psum="f"') : k === 17 ? sumCell('후반', 'data-psum="b"') : '');
+        return (k === 9 ? '</div>' + strip(p, i, 1) + '<div class="holes rv">' : '') + '<div class="h"><span>' + (k + 1) + '<br><b class="hp" data-hp="' + k + '"></b></span><input readonly maxlength="3" class="' + (shown !== '' ? 'auto' : '') + ((p._calc || []).concat(p.fix || []).indexOf(k) >= 0 ? ' calc' : '') + '" data-ph="' + k + '" value="' + shown + '"><i class="hs" data-hs="' + k + '"></i></div>' +
+          (k === 8 ? sumCell('전반', 'data-psum="f"', '', '<b class="hp" data-hpsum="f"></b>') : k === 17 ? sumCell('후반', 'data-psum="b"', '', '<b class="hp" data-hpsum="b"></b>') : '');
       }).join('') + '</div>' +
       (p._calc ? '<p class="small warn-t mt6">🧮 ' + p._calc.map(function (k) { return (k + 1) + '번'; }).join(', ') + ' 홀은 잘 안 보여 카드 합계로 계산해 넣었어요(점선 칸). 맞는지 봐 주세요.</p>' : '') +
-      '<div class="small mt6" data-pchk></div></div>';
+      ((p.fix || []).length ? '<p class="small warn-t mt6">🧮 ' + p.fix.map(function (k) { return (k + 1) + '번'; }).join(', ') + ' 홀은 카드의 ± 줄을 보고 맞췄어요(점선 칸). 맞는지 봐 주세요.</p>' : '') +
+      '<div class="small mt6" data-pchk></div><div data-pdif></div></div>';
   });
-  html += '<p class="small err-msg" id="rv-msg"></p><div class="row row-end"><button class="btn" id="rv-x">취소</button><button class="btn pri" id="rv-ok">이대로 저장</button></div>';
+  html += parCard + '<p class="small err-msg" id="rv-msg"></p><div class="row row-end"><button class="btn" id="rv-x">취소</button><button class="btn pri" id="rv-ok">이대로 저장</button></div>';
   var sh = sheet(html);
 
   function parVals() { return els('[data-par]', sh).map(function (x) { var n = parseInt(x.value, 10); return n >= 3 && n <= 6 ? n : null; }); }
@@ -6108,16 +6182,36 @@ function reviewScorecard(res, r, shot, again) {
     var empty = raw.filter(function (v) { return v === null; }).length;
     card.querySelector('[data-pchk]').innerHTML = msg + (needPar ? ' <span class="bad-t">⚠️ 파가 빈 홀이 있어 계산할 수 없습니다</span>' : '') +
       (bad.length ? ' <span class="bad-t">⚠️ ' + bad.join(', ') + '와 다름</span>' : '') + (empty ? ' <span class="warn-t">빈 칸 ' + empty + '개</span>' : '');
+    els('[data-hp]', card).forEach(function (x) { var v = pv[Number(x.dataset.hp)]; x.textContent = v ? 'P' + v : '-'; });
+    [['f', 0], ['b', 9]].forEach(function (q) { var v = sumN(pv, q[1], q[1] + 9); el('[data-hpsum="' + q[0] + '"]', card).textContent = v ? 'P' + v : '-'; });
+    els('[data-hs]', card).forEach(function (x) { var v = s[Number(x.dataset.hs)]; x.textContent = st.mode === 'relative' ? (v === null || v !== v ? '-' : v + '타') : ''; });   // ± 카드는 실제 친 타수를 바로 아래에
     card.querySelector('[data-psum="f"]').textContent = f === null ? '-' : f;
     card.querySelector('[data-psum="b"]').textContent = b === null ? '-' : b;
     card.querySelector('[data-psum="f"]').classList.toggle('sum-bad', bf); card.querySelector('[data-psum="b"]').classList.toggle('sum-bad', bb);   // 어느 쪽이 틀렸는지
     card.classList.toggle('sum-bad', bad.length > 0 || needPar);
+    showDif(card, p);
     return { strokes: s, needPar: needPar };
+  }
+  /* 타수 줄과 ± 줄이 다른데 합계로도 가릴 수 없는 홀 → 빨간 칸 + 둘 중 고르기 */
+  function difOf(p) { return st.mode === 'strokes' ? (p.dif || []) : []; }
+  function showDif(card, p) {
+    var d = difOf(p), box = el('[data-pdif]', card);
+    els('[data-ph]', card).forEach(function (x) { x.classList.toggle('dif', d.some(function (q) { return q.k === Number(x.dataset.ph); })); });
+    var key = JSON.stringify(d); if (box.dataset.key === key) return; box.dataset.key = key;
+    if (!d.length) { box.innerHTML = ''; return; }
+    var line = function (f) { return d.map(function (q) { return (q.k + 1) + '번 <b>' + f(q) + '</b>'; }).join(' · '); };
+    box.innerHTML = '<p class="small bad-t mt6">⚠️ 카드의 타수 줄과 ± 줄이 달라요. 카드를 보고 맞는 쪽을 눌러 주세요.</p>' +
+      '<div class="dif-pick"><button class="btn" data-dk="0"><span class="small muted">타수 줄</span><br>' + line(function (q) { return el('[data-ph="' + q.k + '"]', card).value || '-'; }) + '</button>' +
+      '<button class="btn" data-dk="1"><span class="small muted">± 줄</span><br>' + line(function (q) { return q.v; }) + '</button></div>';
+    els('[data-dk]', box).forEach(function (b) { b.onclick = function () {
+      if (b.dataset.dk === '1') d.forEach(function (q) { el('[data-ph="' + q.k + '"]', card).value = q.v; });
+      p.dif = []; refresh();
+    }; });
   }
   function refresh() {
     els('#rv-mode .pick', sh).forEach(function (b) { b.classList.toggle('on', b.dataset.v === st.mode); });
     el('#rv-mode-help', sh).textContent = st.mode === 'relative'
-      ? '파 기준으로 적은 카드입니다. 아래 홀별 파에 더해서 실제 타수로 바꿔 저장합니다. (파 = 0 또는 -, 보기 = 1, 버디 = -1)'
+      ? '파 기준으로 적은 카드입니다. 기준타수에 더한 실제 타수(칸 아래 숫자)로 저장합니다. (파 = 0 또는 -, 보기 = 1, 버디 = -1)'
       : '적힌 숫자를 그대로 타수로 저장합니다.';
     var pv = parVals(), filledPars = pv.filter(Boolean).length;
     var pf = sumN(pv, 0, 9), pb = sumN(pv, 9, 18);
@@ -6129,31 +6223,46 @@ function reviewScorecard(res, r, shot, again) {
     var ns = ninesOf(r), nm = function (a) { var h = (ns || []).filter(function (n) { return n.pars.join() === a.join(); })[0]; return h ? h.name : ''; }, a = nm(pv.slice(0, 9)), b = nm(pv.slice(9, 18));
     el('#rv-course', sh).innerHTML = a && b ? '⛳ 카드의 코스: 전반 <b>' + esc(a) + '</b> · 후반 <b>' + esc(b) + '</b>' + (pv.join() !== savedPars.join() ? ' <span class="warn-t">앱에 적힌 코스와 달라요. 저장하면 앱 코스도 이렇게 바뀝니다.</span>' : '') : '';
   }
+  function drawStrips() {   // 카드에서 그 줄만 잘라 점수 바로 위에. 자리를 모르면 사진 전체를 한 번만
+    els('[data-strip]', sh).forEach(function (box) {
+      var q = box.dataset.strip.split(':').map(Number), p = players[q[0]], k = p._card - 1, b = p._strip[q[1]];
+      if (!b && q[1]) { box.innerHTML = ''; return; }
+      shrinkImage(files[k], 1400, .85, (used || [])[k] || 0, b).then(function (u) { box.innerHTML = '<img src="' + u + '" alt="찍은 카드">'; box.onclick = function () { bigPic((pics || [])[k] || u); }; }, function () {});
+    });
+  }
+  drawStrips();
   if (el('#rv-turn', sh)) el('#rv-turn', sh).onclick = again;
   if (el('#rv-swap', sh)) el('#rv-swap', sh).onclick = function () {   // 손으로 고친 값도 그대로 자리만 바꿈
     var sw = function (root, at) { for (var k = 0; k < 9; k++) { var x = el('[' + at + '="' + k + '"]', root), y = el('[' + at + '="' + (k + 9) + '"]', root), v = x.value; x.value = y.value; y.value = v; } };
     sw(sh, 'data-par'); st.parsEdited = true;
-    els('[data-pl]', sh).forEach(function (card) { sw(card, 'data-ph'); var p = players[Number(card.dataset.pl)], t = p.out; p.out = p.in; p.in = t; });
-    refresh();
+    els('[data-pl]', sh).forEach(function (card) { sw(card, 'data-ph'); var p = players[Number(card.dataset.pl)], t = p.out; p.out = p.in; p.in = t; swapPair(p); if (p._strip) p._strip.reverse(); });
+    drawStrips(); refresh();
   };
   els('#rv-mode .pick', sh).forEach(function (b) { b.onclick = function () { st.mode = b.dataset.v; refresh(); }; });
   els('[data-par]', sh).forEach(function (inp) { inp.oninput = function () { inp.value = inp.value.replace(/[^3-6]/g, '').slice(0, 1); inp.classList.remove('auto'); st.parsEdited = true; refresh(); }; });
-  els('[data-ph]', sh).forEach(function (inp) { inp.oninput = function () { inp.classList.remove('auto'); refresh(); }; });
+  els('[data-ph]', sh).forEach(function (inp) { inp.oninput = function () {
+    inp.classList.remove('auto'); var p = players[Number(inp.closest('[data-pl]').dataset.pl)];
+    if (p.dif) p.dif = p.dif.filter(function (d) { return d.k !== Number(inp.dataset.ph); });   // 손으로 고친 홀은 정해진 것
+    refresh();
+  }; });
   els('[data-plm]', sh).forEach(function (sel) { sel.onchange = function () { sel.classList.remove('plm-auto'); }; });
   refresh();
   el('#rv-x', sh).onclick = closeSheet;
   el('#rv-ok', sh).onclick = function () {
-    var list = [], used = {}, dup = false, missingPar = false;
+    var list = [], used = {}, dup = false, missingPar = false, whose = {};
     els('[data-pl]', sh).forEach(function (card) {
       var mem = card.querySelector('[data-plm]').value; if (!mem) return;
       if (used[mem]) dup = true; used[mem] = 1;
       var c = check(card, players[Number(card.dataset.pl)]);
       if (c.needPar) missingPar = true;
+      var pk = players[Number(card.dataset.pl)]._card; if (pk) (whose[pk - 1] = whose[pk - 1] || []).push(mem);
       list.push({ round_id: r.round_id, member: mem, mode: 'holes', holes: c.strokes.map(function (v) { return v === null || v !== v ? '' : v; }), front: '', back: '' });
     });
     if (dup) { el('#rv-msg', sh).textContent = '같은 회원이 두 줄에 골라져 있습니다.'; return; }
     if (!list.length) { el('#rv-msg', sh).textContent = '저장할 회원을 골라 주세요.'; return; }
-    if (missingPar) { el('#rv-msg', sh).textContent = '파 기준 방식은 홀별 파가 있어야 타수로 바꿀 수 있습니다. 위 "홀별 파"를 채워 주세요.'; return; }
+    var ask = els('[data-pl]', sh).some(function (card) { return card.querySelector('[data-plm]').value && difOf(players[Number(card.dataset.pl)]).length; });
+    if (ask) { el('#rv-msg', sh).textContent = '타수 줄과 ± 줄이 다른 홀이 있어요. 빨간 칸 아래에서 맞는 쪽을 먼저 눌러 주세요.'; return; }
+    if (missingPar) { el('#rv-msg', sh).textContent = '파 기준 방식은 홀별 파가 있어야 타수로 바꿀 수 있습니다. 아래 "기준타수(파) 고치기"를 채워 주세요.'; el('#rv-pars', sh).open = true; return; }
     var bad = list.some(function (x) { return x.holes.some(function (v) { return v !== '' && (v < 1 || v > 15); }); });
     if (bad) { el('#rv-msg', sh).textContent = '1타보다 작거나 15타보다 큰 홀이 있습니다. 적는 방식이 맞는지 확인해 주세요.'; return; }
     var others = list.filter(function (x) { return x.member !== S.me.name; }).map(function (x) { return x.member; });
@@ -6165,7 +6274,7 @@ function reviewScorecard(res, r, shot, again) {
       if (pv.filter(Boolean).length === 18 && (st.parsEdited || newCourse || savedPars.length !== 18)) {
         call('addCard', { round_id: r.round_id, id: '', pars: pv.concat(savedAll.slice(18, 27)), force: true }).then(function (x) { S.D.rounds = x.rounds; saveCache(); }).catch(function () {});
       }
-      call('saveScores', { list: list }).then(function (x) { S.D.scores = x.scores; saveCache(); closeSheet(); renderMain(); toast(list.length + '명 점수를 저장했습니다.'); })
+      call('saveScores', { list: list }).then(function (x) { S.D.scores = x.scores; saveCache(); closeSheet(); renderMain(); toast(list.length + '명 점수를 저장했습니다.'); markCards(r.round_id, files, whose); })
         .catch(function (e) { toast(e.message); });
     });
   };
@@ -6348,17 +6457,46 @@ function groupEntry(rid) {
 /* sub: 둘째 줄(기준타수 '(P36)' 등) — 홀 칸이 두 줄이면 합계 칸도 두 줄로 맞춰 같은 높이에 상자가 오게 */
 function sumCell(label, attr, v, sub) { return '<div class="h sum"><span>' + label + (sub !== undefined ? '<br>' + sub : '') + '</span><output ' + attr + '>' + (v === null || v === undefined || v === '' ? '-' : v) + '</output></div>'; }
 function sumN(a, s, e) { var t = 0, any = false; for (var i = s; i < e; i++) if (a[i] !== null && a[i] !== undefined && a[i] !== '') { t += Number(a[i]); any = true; } return any ? t : null; }
+/* 저장할 때 고른 회원을 그 카드 사진의 주인으로 적음 (2026-12-25 사용자: 사진만 봐서는 누구 것인지 모름) */
+function markCards(rid, files, whose) {
+  var ks = Object.keys(whose).filter(function (k) { return files && files[k] && files[k]._up; });
+  Promise.all(ks.map(function (k) { return files[k]._up; })).then(function (ids) {
+    var who = {}, any = false; ids.forEach(function (id, i) { if (id) { who[id] = whose[ks[i]]; any = true; } });
+    return any && call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { S.D.rounds = x.rounds; saveCache(); });
+  }).catch(function () {});
+}
+function myCards(r, who) { return String(r.cards || '').split(',').filter(function (id) { return id && cardOwner(r, id).split('·').indexOf(who) >= 0; }); }
+function drawMyCards(m) {
+  els('[data-mycard]', m).forEach(function (b) {
+    var id = b.dataset.mycard, key = id + ':full', put = function (u) { b.innerHTML = '<img src="' + u + '" alt="찍어 둔 카드">'; b.onclick = function () { bigPic(u); }; };
+    if (receiptCache[key]) return put(receiptCache[key]);
+    b.innerHTML = '<span class="small muted">카드 사진 불러오는 중…</span>';
+    call('getReceipt', { id: id, size: 'full' }).then(function (x) { receiptCache[key] = x.dataUrl; put(x.dataUrl); }).catch(function () { b.innerHTML = '<span class="small muted">카드 사진을 불러오지 못했습니다.</span>'; });
+  });
+}
+function cardOwner(r, id) { var hit = String(r.card_by || '').split(',').filter(function (x) { return x.indexOf(id + '=') === 0; })[0]; return hit ? hit.slice(id.length + 1) : ''; }
 function showCards(rid) {
   var r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0];
   var ids = String(r.cards || '').split(',').filter(Boolean);
+  var pick = function (id) {
+    var o = cardOwner(r, id), ns = memberNames(); if (o && ns.indexOf(o) < 0) ns = [o].concat(ns);   // 여러 명이 적힌 카드는 '이름·이름'
+    return '<select class="inp' + (o ? '' : ' plm-auto') + '" data-cwho="' + esc(id) + '" style="flex:1;min-width:0;min-height:40px;margin:0 8px"><option value="">누구 카드?</option>' + ns.map(function (n) { return '<option value="' + esc(n) + '"' + (n === o ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
+  };
   var sh = sheet('<h3>📋 ' + esc(r.course) + ' 스코어카드 ' + ids.length + '장</h3>' +
     (ids.length ? '' : '<p class="muted">올린 스코어카드가 없습니다.</p>') +
     ids.map(function (id, i) {
-      return '<div class="card" style="padding:10px;margin:8px 0"><div class="row between"><b class="small">' + (i + 1) + '번째</b>' +
+      return '<div class="card" style="padding:10px;margin:8px 0"><div class="row between"><b class="small">' + (i + 1) + '번째</b>' + pick(id) +
         '<button class="btn sm bad" data-cdel="' + esc(id) + '">🗑️ 삭제</button></div><div data-cbox="' + i + '"></div></div>';
     }).join('') + '<button class="btn mt8" id="cx">닫기</button>');
   el('#cx', sh).onclick = closeSheet;
-  ids.forEach(function (id, i) { showReceipt(id, el('[data-cbox="' + i + '"]', sh), 'full', (i + 1) + '번째 스코어카드'); });
+  ids.forEach(function (id, i) { showReceipt(id, el('[data-cbox="' + i + '"]', sh), 'full', (i + 1) + '번째 스코어카드' + (cardOwner(r, id) ? ' · ' + cardOwner(r, id) : '')); });
+  els('[data-cwho]', sh).forEach(function (s) {
+    s.onchange = function () {
+      var who = {}; who[s.dataset.cwho] = s.value ? s.value.split('·') : [];
+      call('addCard', { round_id: rid, id: '', who: who }).then(function (x) { S.D.rounds = x.rounds; saveCache(); s.classList.toggle('plm-auto', !s.value); toast(s.value ? s.value + ' 님 카드로 적었어요.' : '이름을 지웠어요.'); })
+        .catch(function (e) { toast(e.message); showCards(rid); });
+    };
+  });
   els('[data-cdel]', sh).forEach(function (b) {
     b.onclick = function () {
       confirmBox('이 스코어카드 사진을 삭제할까요? 입력된 점수는 그대로 남습니다.', '삭제').then(function (y) {
@@ -9608,7 +9746,7 @@ function bindMain() {
           if (!y) return;
           call('renameMember', { from: from, to: to }).then(function (r) {
             if (LS.get('trip_last_name', '') === r.from) LS.set('trip_last_name', r.to);
-            if (S.scoreFor === r.from) S.scoreFor = r.to;
+            if (S.scoreFor === r.from) S.scoreFor = r.to; if (S.scoreView === r.from) S.scoreView = r.to;
             return loadAll().then(function () {
               sheet('<h3>✏️ 이름을 바꿨습니다</h3><p><b>' + esc(r.from) + '</b> → <b>' + esc(r.to) + '</b> (기록 ' + r.changed + '칸)</p>' +
                 '<p>' + esc(r.to) + ' 님 임시 PIN: <b style="font-size:24px;letter-spacing:4px">' + esc(r.tempPin) + '</b></p>' +
@@ -9673,6 +9811,7 @@ function bindMain() {
   bindVouchers(m);
   if (el('#v-pre', m)) prefetchVouchers();
   els('[data-scan]', m).forEach(function (inp) { inp.onchange = function () { var fs = Array.prototype.slice.call(inp.files || []).slice(0, 8); if (fs.length) scanScorecards(fs); inp.value = ''; }; });
+  drawMyCards(m);
   els('[data-cards]', m).forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); showCards(a.dataset.cards); }; });
   // 경비
   els('[data-fv]', m).forEach(function (b) { b.onclick = function () { S.feeView = b.dataset.fv; renderMain(); }; });
@@ -9835,13 +9974,19 @@ function bindMain() {
 function bindFor(root) {
   // 순위표의 내 줄 '수정' → 위의 내 스코어 칸으로
   els('[data-editme]', root).forEach(function (b) {
-    b.onclick = function () { S.scoreFor = null; renderMain(); var c = el('.sc-me'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    b.onclick = function () { S.scoreFor = S.scoreView = null; renderMain(); var c = el('.sc-me'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  });
+  els('[data-see]', root).forEach(function (b) {
+    b.onclick = function () {
+      var n = b.dataset.see; S.scoreView = n && (n !== S.me.name || isRO()) ? n : null; if (n === S.me.name || !n) S.scoreFor = null;
+      renderMain(); var c = el('.sc-me'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   });
   els('[data-for]', root).forEach(function (b) {
     b.onclick = function () {
       var n = b.dataset.for;
       if (!n) { S.scoreFor = null; renderMain(); return; }
-      confirmBox(n + ' 님 점수를 대신 입력·수정합니다. 계속할까요?', '대신 입력').then(function (y) { if (y) { S.scoreFor = n; renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+      confirmBox(n + ' 님 점수를 대신 입력·수정합니다. 계속할까요?', '대신 입력').then(function (y) { if (y) { S.scoreFor = n; S.scoreView = null; renderMain(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
     };
   });
 }
