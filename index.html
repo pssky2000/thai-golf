@@ -1379,7 +1379,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxugM8eolhHJVlGLwgyOweGk7cGIWNm20UClpZa0yl2LYymnH3KEV6DdAmSQ3kUSMuWcw/exec';
-var APP_VER = '12.25-299';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = '12.25-300';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -5956,7 +5956,7 @@ function turnSheet(files, turns) {
   els('[data-tb]', sh).forEach(function (b) { b.onclick = function () { var k = Number(b.dataset.tb); tv[k] = (tv[k] + 90) % 360; draw(k); }; });
   el('#tn-ok', sh).onclick = function () { closeSheet(); scanScorecards(files, tv); };
 }
-function scanScorecards(files, turns) {   // turns = 직접 돌린 각도(다시 읽기, 사진은 이미 올라가 있어 또 올리지 않음)
+function scanScorecards(files, turns, same) {   // turns = 정해진 각도(다시 읽기, 사진은 이미 올라가 있어 또 올리지 않음), same = 사진 그대로 다시(방향은 한 번 더 확인)
   var rid = S.scoreRound, r = S.D.rounds.filter(function (x) { return x.round_id === rid; })[0];
   var n = files.length;
   var sh = sheet('<h3>📋 스코어카드 ' + (n > 1 ? n + '장 ' : '') + '읽는 중… <span id="sc-sec" class="small muted"></span></h3><p class="small muted">' + (n > 1 ? '여러 장을 한꺼번에 읽습니다. ' : '') + '보통 10~30초 걸려요. 창을 닫지 말아 주세요.</p>' +
@@ -5985,7 +5985,7 @@ function scanScorecards(files, turns) {   // turns = 직접 돌린 각도(다시
       });
     };
     return (turns ? Promise.resolve(turns[k]) : cardTurn(file)).then(show).then(function () {
-      say(''); var rd = read(!!turns);
+      say(''); var rd = read(!!turns && !same);
       ups[k] = turns ? Promise.resolve('') : rd.catch(function () {}).then(function () { return call('uploadReceipt', { dataUrl: shots[k], kind: 'scorecard' }); }).then(function (x) { return x.id; }, function () { upFail++; return ''; });   // 방향이 정해진 뒤 올림 → 보관 사진도 바로 섬
       return rd;
     }).then(function (res) {
@@ -6010,8 +6010,11 @@ function scanScorecards(files, turns) {   // turns = 직접 돌린 각도(다시
       var e0 = (fails[0] && fails[0].res._err) || '';
       if (!document.body.contains(sh)) { toast('스코어카드 점수를 읽지 못했어요.'); return; }
       el('h3', sh).textContent = '📋 점수를 읽지 못했어요';
-      el('p', sh).textContent = (e0 === 'NO_KEY' ? '자동 인식이 아직 설정 전이에요. 점수는 직접 입력해 주세요.' : e0 || '카드 전체가 나오게 다시 찍어 주세요.') + ' 찍은 사진은 따로 보관돼요.';
-      el('#sc-st', sh).innerHTML = (e0 === 'NO_KEY' ? '' : '<button class="btn pri w100 mt10" id="sc-turn">↻ 돌려서 다시 읽기</button>') + '<button class="btn w100 mt10" data-close>✕ 닫기</button>'; el('[data-close]', sh).onclick = closeSheet; if (el('#sc-turn', sh)) el('#sc-turn', sh).onclick = again;
+      el('p', sh).textContent = (e0 === 'NO_KEY' ? '자동 인식이 아직 설정 전이에요. 점수는 직접 입력해 주세요.' : e0 || '사진에서 점수 줄을 찾지 못했어요. 다시 읽어 보고, 안 되면 카드 전체가 나오게 다시 찍어 주세요.') + ' 찍은 사진은 따로 보관돼요.';
+      el('#sc-st', sh).innerHTML = (e0 === 'NO_KEY' ? '' : '<button class="btn pri w100 mt10" id="sc-again">다시 읽기</button>') + '<button class="btn w100 mt10" data-close>✕ 닫기</button>' +
+        (e0 === 'NO_KEY' ? '' : '<div class="row between mt10"><span class="small muted">위 사진이 누워 보일 때만</span><button class="btn sm" id="sc-turn">↻ 돌리기</button></div>');
+      el('[data-close]', sh).onclick = closeSheet;
+      if (el('#sc-again', sh)) { el('#sc-again', sh).onclick = function () { closeSheet(); scanScorecards(files, files.map(function (f, k) { return used[k] || 0; }), true); }; el('#sc-turn', sh).onclick = again; }
       return;
     }
     // 여러 장 합치기: 줄마다 몇 번째 사진인지 표시, 파·적는 방식은 처음 읽힌 값
@@ -6056,7 +6059,7 @@ function reviewScorecard(res, r, shot, again) {
       '<div class="small mt4" id="rv-par-sum"></div></div>' +
     '<p class="small"><b style="background:var(--auto);padding:0 4px;border-radius:4px">노란 칸</b>은 자동으로 읽은 값(카드에 적힌 그대로)입니다. 틀린 칸은 눌러서 고쳐 주세요.</p>' +
     (res.fails && res.fails.length ? '<p class="small warn-t">⚠️ ' + res.fails.join(', ') + '번째 사진은 읽지 못했어요. 그 사람 점수는 다시 찍거나 직접 입력해 주세요.</p>' : '') +
-    (shots.length ? '<details><summary class="small">찍은 사진 보기' + (shots.length > 1 ? ' (' + shots.length + '장)' : '') + '</summary>' + shots.map(function (u) { return '<img class="rimg" src="' + u + '">'; }).join('') + (again ? '<button class="btn sm mt6" id="rv-turn">↻ 돌려서 다시 읽기</button>' : '') + '</details>' : '') +
+    (shots.length ? '<details><summary class="small">찍은 사진 보기' + (shots.length > 1 ? ' (' + shots.length + '장)' : '') + '</summary>' + shots.map(function (u) { return '<img class="rimg" src="' + u + '">'; }).join('') + (again ? '<div class="row between mt6"><span class="small muted">사진이 누워 보일 때만</span><button class="btn sm" id="rv-turn">↻ 돌리기</button></div>' : '') + '</details>' : '') +
     (res._swap ? '<button class="btn sm mt6" id="rv-swap">⇄ 전반·후반 바꾸기</button>' : '');
   var taken = {}; players.forEach(function (p) { if (names.indexOf(p.member) >= 0) { if (taken[p.member]) p.member = ''; else taken[p.member] = 1; } });
   var noScore = function (n) { var t = totalOf(scoreOf(r.round_id, n)); return !t || (t.f === null && t.b === null); };
